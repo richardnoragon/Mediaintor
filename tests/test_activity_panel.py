@@ -108,3 +108,13 @@ class ActivityPanelTests(unittest.TestCase):
         self.assertIsNone(hub.bookinator)
         self.assertEqual(hub.activity.store.summary()['pending'], 1)
         self.assertTrue(hub.activity_panel.startup.isVisible())
+
+
+def tearDownModule():
+    # Dispose top-level Qt objects before QApplication/interpreter teardown.
+    from PyQt6.QtCore import QCoreApplication, QEvent
+    for widget in APP.topLevelWidgets():
+        if widget.parentWidget() is None:
+            widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    APP.processEvents()

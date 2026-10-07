@@ -1,5 +1,6 @@
 """Virtual catalog views: stable book identities, viewport icons, shared selection."""
 from collections import OrderedDict
+from .ratings import stars
 from PyQt6.QtCore import QAbstractTableModel, Qt, QModelIndex, pyqtSignal
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QListView, QTableView
@@ -11,10 +12,10 @@ class CatalogModel(QAbstractTableModel):
     def replace(self, books):
         self.beginResetModel(); self.books=books; self.icons.clear(); self.endResetModel()
     def rowCount(self, parent=QModelIndex()):return 0 if parent.isValid() else len(self.books)
-    def columnCount(self, parent=QModelIndex()):return 1 if self.grid else 5
+    def columnCount(self, parent=QModelIndex()):return 1 if self.grid else 6
     def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
         if orientation==Qt.Orientation.Horizontal and role==Qt.ItemDataRole.DisplayRole:
-            return ['Title','Author','Formats','Tags','Reading status'][section]
+            return ['Title','Author','Formats','Tags','Reading status','Rating'][section]
         return super().headerData(section,orientation,role)
     def data(self,index,role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid() or not 0<=index.row()<len(self.books):return None
@@ -23,7 +24,7 @@ class CatalogModel(QAbstractTableModel):
         if role==Qt.ItemDataRole.CheckStateRole and col==0 and book.uuid:
             return Qt.CheckState.Checked if book.uuid in self.owner.bulk_selection else Qt.CheckState.Unchecked
         if role in (Qt.ItemDataRole.DisplayRole,Qt.ItemDataRole.ToolTipRole):
-            values=(book.title,book.author,' / '.join(book.formats),', '.join(book.tags),self.owner.progress_summary(book))
+            values=(book.title,book.author,' / '.join(book.formats),', '.join(book.tags),self.owner.progress_summary(book),stars(getattr(self.owner, 'book_ratings', {}).get(book.uuid)))
             return '\n'.join(values) if self.grid else values[col]
         if role==Qt.ItemDataRole.DecorationRole and self.grid:
             key=(book.cover,book.title[:1])

@@ -14,14 +14,18 @@ def check_library(root: Path) -> Path:
         raise ValueError('Not a registered disposable test library.')
     if not (root / 'metadata.db').is_file():
         raise ValueError('Library metadata.db is missing.')
-    # Do not allow a marked copy to redirect Calibre to live files.
-    if any(p.is_symlink() for p in root.rglob('*')):
+    # Only explicit import links may reference external ebook files.
+    from .ebook_links import allowed_link
+    if any(p.is_symlink() and not allowed_link(root, p) for p in root.rglob('*')):
         raise ValueError('Disposable libraries cannot contain symbolic links.')
     return root
 
 
 def local_path(root: Path, value: str) -> Path:
     path = Path(value).resolve()
+    from .ebook_links import allowed_link
+    if Path(value).is_relative_to(root) and allowed_link(root, Path(value)):
+        return Path(value)
     if not path.is_relative_to(root):
         raise ValueError('Calibre returned a path outside the disposable library.')
     return path

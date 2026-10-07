@@ -97,12 +97,12 @@ class StoreTests(unittest.TestCase):
 
     def test_personal_activity_is_per_profile_and_does_not_bump_revision(self):
         movie_id = self.store.add_movie(dict(title='Alien'))
-        self.store.set_personal(movie_id, True, 9)
+        self.store.set_personal(movie_id, True, 5)
         other = MovieStore(self.store.path, str(uuid4()))
-        self.assertEqual((self.store.get(movie_id).watched, self.store.get(movie_id).rating), (True, 9))
+        self.assertEqual((self.store.get(movie_id).watched, self.store.get(movie_id).rating), (True, 5))
         self.assertEqual((other.get(movie_id).watched, other.get(movie_id).rating), (False, None))
         self.assertEqual(self.store.get(movie_id).revision, 0)
-        for bad in ((1, None), (True, 11), (True, 0)):
+        for bad in ((1, None), (True, 6), (True, 0), (True, True), (True, 1.5)):
             with self.assertRaises(MovieStoreError):
                 self.store.set_personal(movie_id, *bad)
 
@@ -142,7 +142,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(before, path.read_bytes())
         self.store.initialize()
         with sqlite3.connect(self.store.path) as db:
-            db.execute("UPDATE meta SET value='2' WHERE key='schema'")
+            db.execute("UPDATE meta SET value='99' WHERE key='schema'")
         with self.assertRaises(MovieStoreError):
             self.store.load()
         with self.assertRaises(MovieStoreError):

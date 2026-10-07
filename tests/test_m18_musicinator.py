@@ -70,7 +70,7 @@ class MusicTabTests(unittest.TestCase):
     def test_sample_mode_is_read_only(self):
         sample = Musicinator(defaults(), lambda: True); self.addCleanup(sample.deleteLater)
         self.assertEqual(len(sample.visible), 3)
-        self.assertFalse(sample.add_button.isEnabled()); self.assertFalse(sample.import_button.isEnabled())
+        self.assertFalse(sample.add_button.isEnabled()); self.assertFalse(sample.import_action.isEnabled())
 
     def test_add_edit_review_and_personal_values(self):
         editor = self.add_wall()
@@ -85,22 +85,22 @@ class MusicTabTests(unittest.TestCase):
         with patch('mediainator.music_ui.QMessageBox.question', return_value=Q.Discard):
             self.assertTrue(self.tab.review_close())
         self.assertFalse(editor.dirty())
-        self.tab.favourite.setChecked(True); self.tab.rating.setCurrentIndex(9)
+        self.tab.favourite.setChecked(True); self.tab.rating.setCurrentIndex(5)
         stored = self.store.get(album.id)
-        self.assertEqual((stored.favourite, stored.rating, stored.revision), (True, 9, 0))
+        self.assertEqual((stored.favourite, stored.rating, stored.revision), (True, 5, 0))
         self.assertIn('★ Favourite', self.tab.detail.text())
 
     def test_list_columns_sort_and_state(self):
         self.add_wall()
         other = self.store.add_album(dict(title='Animals', artists=['Pink Floyd'], year=1977))
-        self.store.set_personal(other, False, 10)
+        self.store.set_personal(other, False, 5)
         self.tab.reload()
         self.tab.view.setCurrentText('List'); self.assertEqual(self.state['music_view'], 'List')
         model = self.tab.table.model()
         self.assertEqual(model.headerData(COLUMNS.index('Rating'), Qt.Orientation.Horizontal), 'Rating')
         self.tab.sort.setCurrentText('Rating (highest first)')
         self.assertEqual([a.title for a in self.tab.visible], ['Animals', 'The Wall'])
-        self.assertEqual(model.data(model.index(0, COLUMNS.index('Rating'))), '10/10')
+        self.assertEqual(model.data(model.index(0, COLUMNS.index('Rating'))), '★★★★★')
         self.tab.sort.setCurrentText('Year (oldest first)')
         self.assertEqual([a.title for a in self.tab.visible], ['Animals', 'The Wall'])
         self.tab.search.setText('ezrin'); self.assertEqual([a.title for a in self.tab.visible], ['The Wall'])
@@ -139,9 +139,11 @@ class MusicTabTests(unittest.TestCase):
         self.assertEqual((len(wall.editions), digital.disc_count, len(digital.tracks), len(wall.files)), (2, 2, 2, 2))
         blue = next(a for a in self.tab.albums if a.title == 'Kind of Blue')
         self.assertEqual((blue.artists, blue.year, [t.number for t in blue.editions[0].tracks]), (('Miles Davis',), 1959, [1, 2]))
-        self.assertTrue(all((self.media / rel).exists() for rel in TAGS))
+        self.assertTrue(all(not (self.media / rel).exists() for rel in TAGS))
+        self.assertTrue(all(Path(f.path).is_file() for a in self.tab.albums for f in a.files))
 
     def test_play_writes_playlist_outside_music_and_locate_relocates(self):
+        self.state['import_mode'] = 'link'
         self.import_media().apply()
         album = next(a for a in self.tab.albums if a.title == 'Kind of Blue')
         self.state['selected_album'] = album.id; self.tab.render()
@@ -170,6 +172,7 @@ class MusicTabTests(unittest.TestCase):
         self.assertEqual((fields['label'], [(t['disc'], t['duration']) for t in tracks]), ('Remaster', [(1, 225.0), (2, 3723.0)]))
 
     def test_editions_dialog_add_edition_and_remove_keeps_files(self):
+        self.state['import_mode'] = 'link'
         self.import_media().apply()
         album = next(a for a in self.tab.albums if a.title == 'Kind of Blue')
         self.state['selected_album'] = album.id; self.tab.render()

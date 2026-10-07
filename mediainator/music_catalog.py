@@ -8,7 +8,7 @@ first, then other album artists, plus additional artists) and can be browsed, bu
 they are not separate records yet. Personal activity (favourite, rating) belongs to
 a profile and is kept separate from shared catalog information.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import re
 
 from .movie_catalog import normalize_title, sort_key
@@ -139,7 +139,8 @@ class Album:
     revision: int = 0
     editions: tuple[Edition, ...] = ()
     favourite: bool = False
-    rating: int | None = None                 # personal, 1–10
+    rating: int | None = None                 # personal, 1–5
+    catalog_metadata: dict = field(default_factory=dict)
 
     @property
     def primary_artist(self):
@@ -198,7 +199,7 @@ SAMPLE_ALBUMS = (
             (Edition('sample-e1', 'Original LP', 'Vinyl', 1956, 'Columbia Masterworks',
                      tracks=(Track('Aria', 1, 1), Track('Variatio 1', 1, 2)),
                      copies=(Copy('sample-c1', 'physical', location='Record shelf'),)),),
-            favourite=True, rating=9),
+            favourite=True, rating=5),
     _sample('sample-kind-of-blue', 'Kind of Blue', ('Miles Davis',), 1959, ('Jazz',),
             (Edition('sample-e2', 'CD', 'CD', 1997, tracks=(Track('So What', 1, 1), Track('Freddie Freeloader', 1, 2)),
                      copies=(Copy('sample-c2', 'physical', location='CD rack 2'),)),)),

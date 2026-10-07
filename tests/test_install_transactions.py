@@ -1,7 +1,7 @@
 """Terminate isolated installers between durable steps and explicitly repair."""
 import json,os,subprocess,tempfile,unittest
 from pathlib import Path
-from test_packaging import builder
+from tests.test_packaging import builder
 ROOT=Path(__file__).resolve().parent.parent
 
 class TransactionTests(unittest.TestCase):

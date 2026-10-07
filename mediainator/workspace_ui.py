@@ -13,6 +13,8 @@ class WorkspaceBusy(WorkspaceError):
 def check_idle(hub):
     controller=getattr(hub,'workspaces',None)
     if controller and controller.transaction is not None:raise WorkspaceError('A workspace restore is running; wait or cancel it')
+    for panel in getattr(hub, 'collections', {}).values():
+        if panel.busy(): raise WorkspaceBusy('Workspace changes are unavailable while a collection import is running.')
     panel=hub.bookinator
     if hub.closing:raise WorkspaceError('Wait until closing finishes')
     movies=getattr(hub,'movieinator',None)
@@ -30,15 +32,21 @@ def check_idle(hub):
 
 
 def capture(hub,allow_busy=False):
+    if hasattr(hub, "capture_workspace"):
+        return hub.capture_workspace()
     if not allow_busy:check_idle(hub)
     movies=getattr(hub,'movieinator',None)
     music=getattr(hub,'musicinator',None)
     papers=getattr(hub,'paperinator',None)
     modules=(['hub']+(['bookinator'] if hub.bookinator else [])+(['musicinator'] if music else [])+(['movieinator'] if movies else [])
              +(['paperinator'] if papers else []))
+    collections=getattr(hub, 'collections', {})
+    from .collection_specs import SPECS
+    modules += [m for m in SPECS if m in collections]
     current=hub.tabs.currentWidget()
     active=('bookinator' if hub.bookinator and current is hub.bookinator else 'musicinator' if music and current is music
             else 'movieinator' if movies and current is movies else 'paperinator' if papers and current is papers else 'hub')
+    active=next((m for m,p in collections.items() if p is current), active)
     selection=None
     if hub.bookinator and hub.library:
         book=next((b for b in hub.bookinator.books if b.id==hub.state.get('selected_book')),None)
@@ -75,6 +83,12 @@ def capture(hub,allow_busy=False):
     if movie_selection:value['movie_selection']=movie_selection
     if music_selection:value['music_selection']=music_selection
     if paper_selection:value['paper_selection']=paper_selection
+    from .collection_store import CollectionError
+    for module_id, panel in collections.items():
+        selected=hub.state.get('selected_' + module_id)
+        if panel.store and selected and any(i.id==selected for i in panel.items):
+            try: value[module_id + '_selection']=dict(catalog_uuid=panel.store.catalog_uuid(),item_id=selected)
+            except CollectionError: pass
     return value
 
 

@@ -42,7 +42,7 @@ class MovieTabTests(unittest.TestCase):
     def test_sample_mode_is_read_only(self):
         sample = Movieinator(defaults(), lambda: True); self.addCleanup(sample.deleteLater)
         self.assertEqual(len(sample.visible), 3)
-        self.assertFalse(sample.add_button.isEnabled()); self.assertFalse(sample.import_button.isEnabled())
+        self.assertFalse(sample.add_button.isEnabled()); self.assertFalse(sample.import_action.isEnabled())
 
     def test_add_edit_review_and_personal_status(self):
         editor = self.add_alien()
@@ -56,8 +56,8 @@ class MovieTabTests(unittest.TestCase):
         with patch('mediainator.movie_ui.QMessageBox.question', return_value=Q.Discard):
             self.assertTrue(self.tab.review_close())
         self.assertFalse(editor.dirty())
-        self.tab.watched.setChecked(True); self.tab.rating.setCurrentIndex(8)
-        self.assertEqual((self.store.get(movie.id).watched, self.store.get(movie.id).rating), (True, 8))
+        self.tab.watched.setChecked(True); self.tab.rating.setCurrentIndex(4)
+        self.assertEqual((self.store.get(movie.id).watched, self.store.get(movie.id).rating), (True, 4))
         self.assertEqual(self.store.get(movie.id).revision, 0)
 
     def test_save_button_validates_and_saves_existing_movie(self):
@@ -83,13 +83,13 @@ class MovieTabTests(unittest.TestCase):
         model = self.tab.table.model()
         column = COLUMNS.index('Rating')
         self.assertEqual(model.headerData(column, Qt.Orientation.Horizontal), 'Rating')
-        self.assertEqual(model.data(model.index(0, column)), 'No rating')
-        self.tab.rating.setCurrentIndex(8)
-        self.assertEqual(model.data(model.index(0, column)), '8/10')
+        self.assertEqual(model.data(model.index(0, column)), '-----')
+        self.tab.rating.setCurrentIndex(4)
+        self.assertEqual(model.data(model.index(0, column)), '★★★★☆')
         self.tab.reload()
-        self.assertEqual(model.data(model.index(0, column)), '8/10')
+        self.assertEqual(model.data(model.index(0, column)), '★★★★☆')
         self.tab.rating.setCurrentIndex(0)
-        self.assertEqual(model.data(model.index(0, column)), 'No rating')
+        self.assertEqual(model.data(model.index(0, column)), '-----')
 
     def test_search_filters_and_view_persist_in_state(self):
         self.add_alien()
@@ -114,7 +114,8 @@ class MovieTabTests(unittest.TestCase):
         dialog.apply()
         alien = next(m for m in self.tab.movies if m.title == 'Alien')
         self.assertEqual((len(alien.editions), len(alien.files)), (3, 2))
-        self.assertTrue(all((self.media / rel).exists() for rel in ('Alien (1979).mkv', 'Heat (1995)/movie.mkv')))
+        self.assertTrue(all(not (self.media / rel).exists() for rel in ('Alien (1979).mkv', 'Heat (1995)/movie.mkv')))
+        self.assertTrue(all(Path(f.path).is_file() for m in self.tab.movies for f in m.files))
 
     def test_remove_keeps_files(self):
         self.add_alien(); self.tab.editor.close()

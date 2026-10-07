@@ -1,8 +1,140 @@
 # Changelog
 
+## Local main verification — 2026-10-07
+
+**518 test executions in 55 isolated test files passed**, plus real Sample Lab import/edit/undo/report scenarios across all thirteen modules. All 215 original lab files remained unchanged. See the [integration evidence](test_data/2026-10-07_integration/README.md) for fixes, commands and remaining acceptance limits. Local `main` is the consolidated further-testing baseline; remote branches and release gates are unchanged.
+
+## Disposable sample lab — 2026-10-07
+
+- Added a reproducible sample-data generator for all thirteen modules: real EPUB/PDF/PNG/audio/video fixtures, populated catalogs, Trash and linked-file exercises, duplicate inputs, report presets and organization/undo scenarios.
+- Installed a separate Sample Lab launcher and profile with per-module import/export/report folders and a walkthrough.
+
+## Existing-profile startup fix — 2026-10-06
+
+- Synchronize installed modules before registering database connections, so adding a module such as Organize-inator does not cause a foreign-key failure on existing Hub databases. Registry and connections update in one transaction; existing preferences and content are retained.
+
+## Organize-inator — 2026-10-06
+
+- Added the thirteenth module with local document/video/music organization, companion matching, configurable layouts and background preview.
+- Added verified copy/move/link execution, per-file SQLite journals and undo with changed-file protection.
+- Integrated Hub lifecycle, Tools/Settings menus, database details and shared reports.
+
+## Currency-inator paper-money collector — 2026-10-06
+
+- Replaced the account ledger with collectible banknotes: issuer, denomination, series/date, catalog and serial numbers, signatures, watermark, grading, ownership and valuation fields.
+- Enabled image/PDF imports, attachments, recoverable Trash and collector reports/exports; added Tools and database details menus matching Coin-inator.
+- Removed financial UI and transaction/rate operations. Historical catalogs and attachments remain untouched; new banknotes use `banknotes.sqlite`.
+
+## Collection menus and database identity — 2026-10-06
+
+- Added Tools menus for Document, Game, Picture, Recipe, Stamp and Video report/import/export actions; moved Refresh there except in Document.
+- Moved Coin Refresh and Movie/Music reload into Tools; Movie/Music now label it Refresh.
+- Display configured database filenames or the no-database prompt in all ten affected modules, with path/profile/file details under Settings and in the Hub settings. Empty databases retain their identity.
+
+## Module menu layout — 2026-10-06
+
+- Moved report and import controls into Tools for Coin, Movie, Music and Paper; Coin export and Paper reload are also in Tools.
+- Moved Movie/Music player selection and Paper reader selection into Settings.
+- Corrected Movie/Music status-bar library prompts.
+
+## Book-inator menu layout — 2026-10-06
+
+- Moved Choose library into Settings, alongside Preferences.
+- Moved Generate report, Edit metadata, Import ebooks, Duplicates and Find / review into Tools, retaining library compatibility and selection checks.
+
 Current M5 status: **M5 COMPLETE; M5-G PASSED / CLOSED** following final evidence review and user desktop acceptance. [Gate review](test_data/m5_acceptance/gate_review.md). All M5-01–M5-07 tasks are complete. Earlier dated/stage checkpoints are historical; no release is implied.
 
 ## Unreleased — 0.1.0-alpha.1
+
+### Report output options (2026-10-06)
+
+- Add visible Save as RTF, Save as HTML, Copy to Clipboard and Print controls to the shared viewer used by all twelve modules.
+- Export RTF with basic text formatting and Unicode support; copy the whole report as HTML, RTF and plain text while retaining ordinary selection copying.
+- Keep atomic file saves and existing printing. Verify report tests and a LibreOffice RTF-to-text round-trip in a disposable profile.
+
+### Customizable module reports (2026-10-05)
+
+- Add shared report configuration and item context actions across all twelve modules, with selected/current-view/all-loaded scopes and Paper collection/note scopes.
+- Select fields, notes and attachment listings; optionally include full file paths. Generate escaped standalone HTML, save atomically, print, copy and search in the viewer.
+- Store five numbered, named preference slots per Hub user/module in central Reports.sqlite; one slot can be the default. Preserve user/module isolation and replace/delete preferences explicitly.
+- Report saved records rather than editor drafts; use read-only Calibre metadata enrichment and background HTML generation. Downloaded metadata fields, personal fields and domain-specific sections remain selectable.
+
+### Movie, Music, Paper and Stamp metadata downloads (2026-10-05)
+
+- Add explicit asynchronous lookup, record/artwork preview, Keep/Overwrite/Merge review and draft-only handoff in all four editors. Save continues through existing revision checks.
+- Add TMDb movie metadata, MusicBrainz release metadata with Cover Art Archive front covers, Crossref DOI/title lookup, and Wikidata stamp/edition lookup with optional primary images.
+- Store extended catalog fields and provenance in Movie/Music/Paper schema 3; migrate schemas 1/2 transactionally. Stamp adds typed collection fields. Keep personal data, owned editions/copies, local tracks and attachments separate.
+- Validate 164 targeted tests across provider/UI/migration and existing module suites. Live Crossref, MusicBrainz and Wikidata record lookups passed, including stamp artwork. TMDb authenticated lookup remains dependent on a user read access token.
+
+### Coin-inator catalog and metadata downloads (2026-10-05)
+
+- Register Coin-inator as a separate process/window with a profile-owned coin catalog, Hub settings, collection tracking and attachments. Currency-inator remains the financial ledger.
+- Add asynchronous Numista type search and optional issue selection, previews and Keep/Overwrite/Merge review. Downloads update drafts; explicit Save retains revision conflict checks.
+- Keep personal collection data out of incoming metadata, retain source identity/date and catalog image URLs, and use session-only API credentials. No automatic valuations or image downloads.
+- Validate with offline provider/UI fixtures and Hub/module lifecycle tests. Authenticated Numista retrieval requires the user's API key and has not been verified live.
+
+### Book metadata downloads (2026-10-05)
+
+- Add Download metadata to the book editor, with Open Library and Google Books search, edition preview, cover download and optional session-only Google API key.
+- Review downloads with Keep / Overwrite / Merge and explicitly save the resulting draft through the existing verified Calibre workflow. Missing provider values and personal ratings/progress are preserved.
+- Include optional bibliographic/source details in descriptions without requiring custom Calibre columns; document mappings and provider limitations in the user guide.
+- Run network requests off the UI thread with timeouts, size limits, cancellation and visible errors. Offline adapter/UI tests cover policy behavior, failures and cancellation; a live Open Library ISBN/author/cover check passed. Google returned HTTP 429 during the live check.
+
+### Central Hub database and module-owned data (2026-10-05)
+
+- Introduce Hub.db for local user/profile/device identity, shared preferences, module settings, module registration and library connections. Preserve the existing profile identity and retain settings.json as a one-time migration source.
+- Retain all ten existing module catalog stores; register their locations without moving content. Reject shared database paths across different modules. Keep multi-user access control deferred.
+- Add Bookinator.db for personal book ratings and reading-progress provenance, with one-time, non-destructive migration of legacy JSON. Calibre remains the authoritative book catalog.
+- Add Keep / Overwrite / Merge to book metadata review and conflict resolution. Merge fills empty fields, combines author/tag lists and requires scalar-conflict decisions; verified Calibre saving remains in place.
+- Validate migration failures, unknown schemas, retained originals, module isolation, concurrent preference saves, metadata review and existing process/reader workflows: 66 targeted tests pass across nine files, plus a disposable-profile entry-point migration smoke check.
+
+### Separate module processes and windows (2026-10-04)
+
+- Make the standard entry point launch a lightweight coordinating Hub and one independently locked process/window per module. Repeated launches focus the existing window; a replacement Hub reconnects to surviving windows.
+- Report Installed, Starting, Running, Unresponsive and Error from asynchronous startup, UI heartbeats and exit signals. Keep unavailable registry entries Not Installed.
+- Add Hub close/restart controls and explicitly confirmed force actions. Preserve module draft/import/reader reviews; restart only after the old process exits.
+- Merge settings changes atomically across windows, retain module geometry separately, scope activity recovery and Book reader ownership, and bound activity lock waits.
+- Adapt named workspaces to asynchronous requests and acknowledgements. Cancelled/failed restores preserve already completed window changes and pause workspace autosave; cross-window restoration is no longer an atomic tab-layout transaction.
+- Verify actual child processes, one instance and focus for all eleven modules, deliberate module suspension, crash/restart, reconnect, independent launch locks, concurrent launch convergence, settings propagation, draft cancellation and Hub shutdown. Focused validation: 74 tests pass across nine isolated test files, plus a standard-entry-point smoke check.
+
+### Hub launch status and responsive layout (2026-10-04)
+
+- Order module buttons alphabetically in a responsive grid, keeping labels readable and buttons rectangular.
+- Show Running beneath open modules; repeated launch focuses the existing instance. Cancelled close review retains the running indicator.
+- Verify launch, focus, close and cancelled-close status across the module registry. This earlier step retained a shared UI process; the separate-process revision above supersedes that limitation.
+
+### Hub module registration and settings (2026-10-04)
+
+- Present all eleven launch controls as text-only buttons using the exact module names; reopening focuses the existing tab.
+- Register applicable module preferences and expose them through Hub Settings → Modules without requiring module launch. Add General import defaults alongside shared Appearance settings.
+- Persist changes before updating open module controls; retain prior values on invalid input or save failure. Route registry close requests through the Hub's existing draft/task/reader review.
+- Verify every module's launch/focus/close cycle, editable settings, live/reopened views, shared defaults/appearance and save-failure behavior.
+
+### Project documentation organization (2026-10-04)
+
+- Follow the suggested TOC with project-specific Architecture, Contributing, Decisions, License, Roadmap, Security, Testing and User Guide documents, plus a root documentation index.
+- Extract detailed workflows, ratings/migrations, verification and milestone history from README; retain a short overview and quick start with links to the new homes.
+- Preserve the existing changelog and evidence links. Label superseded checkpoint/limitation statements as historical, and record the existing unresolved license status without selecting new terms.
+- Keep reference templates and packaged help in their existing locations; this change reorganizes development documentation only.
+
+### Seven collection modules (2026-10-04, development source)
+
+- Enable Game, Document, Stamp, Recipe, Video, Picture and Currency tiles with profile-owned SQLite catalogs, tailored metadata, Grid/List search and status filters, ratings, notes, recoverable Trash, export and file attachments.
+- Reuse preview/confirmation and saved Copy/Move/Link import preferences, verify files before deleting move sources, roll back failed imports, detect duplicate contents and relocate missing links.
+- Currency follows the owner's financial-account scope: decimal ledger, atomic transfers, dated manual exchange rates, EUR reporting, ledger/CSV export and account statement attachments. Games include video and tabletop games; Video covers home and online videos; Document remains separate from research papers.
+- Integrate module reopening, workspace capture/restore and selections, unsaved-edit close review, activity events and background import guards. Add `--collection-library` for writable disposable catalogs in sample mode.
+- Add domain, financial and Qt integration tests; existing planned-module test now uses an unknown id because Video-inator is explicitly available. No package or deployment performed.
+- Verification: 433 test assertions pass across 41 isolated test files, including 29 new collection/ledger/UI checks. The Activity panel reports all eight tests OK but segfaults during Qt teardown; the same crash reproduces on unchanged HEAD. The installer tests require unittest discovery to resolve their local helper import. Compilation and `git diff --check` pass.
+
+
+### Personal star ratings across the suite (2026-10-03)
+
+- Add a shared keyboard-accessible selector to Book, Movie, Music and Paper: 1–5 stars, five grey clickable dashes when unrated, and Clear rating. Newly imported or unfinished items can be rated immediately without changing reading, watched or favourite state.
+- Show ratings in catalog lists and details (also Book/Movie/Music grids). Save per-profile ratings immediately; report failed writes and restore stored values.
+- Store Book ratings outside Calibre, scoped to profile/library/book identity. Store Paper ratings on Knowledge Items, retained through Trash/restore.
+- Upgrade Movie/Music catalogs to schema 2; convert all profiles' 1–10 ratings once by dividing by two and rounding up, retaining nulls and unrelated fields. Upgrade Paper libraries to schema 2 with nullable 1–5 ratings. Transactions roll back failed migrations; older schema-1-only builds refuse upgraded files. Settings stay schema 1.
+- Record this as the required guideline for existing modules, future modules and updates unless a scoped exception is explicitly documented. Earlier 1–10 requirements are superseded.
+- Verification: 397 tests reported OK across 38 isolated test-file runs, including nine new rating tests covering mouse/keyboard selection, clearing, profile/library isolation, persistence, save rollback, all legacy scale values, migration rollback/ownership and Paper Trash/restore. All four module suites and the rating suite exited cleanly. The combined run reported 395 tests OK before a Qt shutdown segmentation fault; the isolated M14 and recovery processes also crashed after reporting OK. The same M14 shutdown crash reproduces on unchanged HEAD; recovery passes on a serial rerun (27 tests). This existing Qt teardown issue prevents claiming a completely clean aggregate process exit. `git diff --check` passed. Desktop visual acceptance pending. Source changes only; no package or release published.
 
 ### M18/M19 review fixes (2026-09-27)
 

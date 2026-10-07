@@ -71,7 +71,8 @@ class Movie:
     revision: int = 0
     editions: tuple[Edition, ...] = ()
     watched: bool = False
-    rating: int | None = None     # personal, 1–10
+    rating: int | None = None     # personal, 1–5
+    catalog_metadata: dict = field(default_factory=dict)
 
     @property
     def display_title(self):

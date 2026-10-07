@@ -6,6 +6,22 @@ Current M5 status: **M5 COMPLETE; M5-G PASSED / CLOSED** following final evidenc
 
 Status: Planning. Agreed behaviour unless explicitly marked open or deferred. See the [overview](mediainator%20hub%20overview.md) for product scope and [configuration](mediainator%20hub%20config.md) for options and defaults.
 
+## Personal ratings — required for all modules
+
+Owner-approved guideline, 2026-10-03. Applies to every present and future collection module and to updates. This supersedes the earlier Movie/Music 1–10 scale. An exception is valid only when its module requirements explicitly describe its scope and alternative behavior; no implicit exemptions.
+
+- Each primary collection item supports a personal, per-profile rating: **1, 2, 3, 4 or 5 whole stars**, or **no rating**. No rating is a missing value, not a zero-star score.
+- Display rated items as five star positions (filled stars for the chosen value, empty stars for the remainder). Display no rating as **five dashes (`-----`)**.
+- Users select a star position directly and can use **Clear rating** to return to no rating. Support keyboard operation and accessible labels identifying each value.
+- New and imported items start unrated. The unrated selector is grey but remains clickable, including unread, unwatched and otherwise unfinished items. Selecting a rating activates the stars; clearing returns to grey dashes.
+- Rating must not require or change reading, watched, completion or favourite status. Opening or completing an item must not invent a rating.
+- Save explicitly selected ratings immediately, preserve them across restart, isolate profiles and libraries, and explain save errors while retaining the stored value. Selection, refresh and import must not overwrite ratings. Recoverable removal/restore must preserve them.
+- Updates that change a rating scale must define and test migration. For the existing Movie/Music 1–10 scale, divide by two and round up, once, for every profile; preserve missing ratings and unrelated data. Failed migration rolls back fully.
+- Current item scope: Book = book; Movie = movie; Music = album; Paper = Knowledge Item. Existing exclusions for track/copy/version/note ratings remain. Read-only samples do not write personal data. Planned modules inherit this requirement when implemented.
+- Acceptance for new modules and updates includes selecting every value, clearing, grey-but-clickable imported items, restart persistence, profile isolation, failed-save behavior and preservation of independent item state. Test migrations when applicable.
+
+Implementation status: shared selector, list/detail displays and persistence in all four available modules; see [current project status](../README.md#personal-star-ratings--current-guideline-2026-10-03) and [changelog](../CHANGELOG.md).
+
 ## Launching, windows, and startup
 
 - The hub must launch before other modules. Users can launch individual modules or all modules through it.
@@ -193,3 +209,10 @@ Book-inator is the available M16 integration. Planned modules: Music-inator, Mov
 ### M16 Hub layout and appearance-save transaction
 
 Owner approved: ecosystem module tiles above the existing collapsible Activity panel, with a dedicated Settings entry. The tool-tile sketch is illustrative; Book-inator tools remain inside Book-inator. Settings changes preview immediately, then persist atomically. Failure restores the last saved appearance and selector values, explains the failure and offers Retry / Close. Retry retries the requested change; Close dismisses the error. Reset confirmation affects only the four appearance controls and uses the same rollback behavior. KDE/system scaling remains the foundation. No layout, workspace, module configuration or tool preferences are reset.
+
+
+### Seven additional modules — current owner scope (2026-10-04)
+
+The owner now authorizes implementation of Game-inator (video and tabletop games), Document-inator (general documents), Stamp-inator, Recipe-inator, Video-inator (home and YouTube-style videos), Picture-inator and Currency-inator. This supersedes the earlier M16-only planned-module restriction and the earlier statement that Video-inator was a naming mistake. Movie-inator remains the movie catalog. Currency-inator now means **collectible banknotes and paper money** (owner correction, 2026-10-06), superseding the initial financial-account scope.
+
+These modules now have a shared profile-owned catalog implementation, domain-specific metadata, ratings, imports/attachments with Copy/Move/Link, search, notes, recoverable Trash, export, Hub tabs, close review and workspace integration. Currency adds banknote-specific metadata, condition, serial numbers and collection tracking. See the current README for concrete supported behavior and external-service boundaries. Historical milestone acceptance is unchanged.

@@ -62,3 +62,11 @@ Tests must cover consecutive successful changes followed by failure, failed rese
 - UI factors: Small 0.9, Default 1.0, Large 1.2, Extra Large 1.4. Density padding: 2/4/7 logical pixels before UI adjustment. Font baseline captured once per process; table row minima derive from font metrics. Book thumbnails remain local.
 - Curated accents: Blue #245ca6, Green #226b43, Purple #75449c, Orange #914900, Red #aa3038. Selection foreground chooses black/white from WCAG relative luminance. System accent uses startup Qt highlight; restart picks up desktop accent changes. System theme follows Qt color-scheme notifications, using the startup platform palette when no scheme is reported.
 - KDE visual acceptance is still required for real platform styling, display scaling, keyboard focus and small-window reachability. Offscreen tests do not establish desktop acceptance.
+
+## Module execution model — October 2026 revision
+
+The current implementation extends M16 to **separate windows, separate processes, one instance per module, focus existing instance**. The Hub owns lifecycle requests and remains responsive during module failure. Registry states are Not Installed, Installed, Starting, Running, Unresponsive and Error; Busy remains optional future work. An unavailable module has no launch action.
+
+The coordinator uses asynchronous QProcess signals and local-socket messages. Child UI timers produce heartbeats; the default liveness deadline is six seconds after readiness and 45 seconds during startup. A late heartbeat recovers Running automatically. Close and Restart run existing close review; force actions require confirmation and restart only after exit. Per-module locks and reconnectable socket endpoints prevent duplicate instances after a Hub restart. A module may retain unsaved work if the Hub crashes.
+
+Shared preferences use atomic delta merges rather than competing whole-file overwrites. Activity recovery and reader ownership are module-scoped. See [Architecture](ARCHITECTURE.md) for implementation boundaries and staged cross-window workspace semantics. Automated acceptance includes real child processes, duplicate launch rejection, focus acknowledgement, SIGSTOP/SIGCONT isolation, crash detection, restart, reconnect, settings merges and close cancellation. Desktop focus behavior remains subject to the window manager's activation policy.

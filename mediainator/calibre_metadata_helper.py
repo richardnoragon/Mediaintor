@@ -22,8 +22,9 @@ def execute(request):
     if not singleinstance('db'):
         raise RuntimeError('Waiting for library access: close Calibre and other library tools, then Retry.')
     root = Path(request['library']).resolve(strict=True)
-    if not (root/'metadata.db').is_file() or any(p.is_symlink() for p in root.rglob('*')):
-        raise ValueError('A local Calibre library without symlinks is required.')
+    from mediainator.ebook_links import allowed_link
+    if not (root/'metadata.db').is_file() or any(p.is_symlink() and not allowed_link(root,p) for p in root.rglob('*')):
+        raise ValueError('A local Calibre library with only registered ebook links is required.')
     db = LibraryDatabase(str(root)); api = db.new_api; book = int(request.get('book', 0))
     def read():
         if not api.has_id(book):

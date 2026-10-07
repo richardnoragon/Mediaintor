@@ -10,7 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QObject, QSize, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PyQt6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox,
@@ -21,6 +21,9 @@ from PyQt6.QtWidgets import (
 from .music_catalog import (BROWSE_MODES, EDITION_FORMATS, PERSONAL_FILTERS, SAMPLE_ALBUMS,
                             album_sort_key, browse_values, find_albums, format_duration, parse_duration, sort_key)
 from .music_store import ConflictError, MusicStoreError, validate_album
+
+from .rating_ui import RatingSelector
+from .ratings import stars
 
 SORTS = ('Artist A–Z', 'Album A–Z', 'Album Z–A', 'Year (newest first)', 'Year (oldest first)', 'Rating (highest first)')
 COLUMNS = ('Artist', 'Album', 'Year', 'Genres', 'Formats', 'Tracks', 'Rating', 'Favourite')
@@ -49,10 +52,6 @@ def split_names(text):
 
 def split_list(text):
     return [part.strip() for part in text.split(',') if part.strip()]
-
-
-def stars(rating):
-    return '★' * rating + '☆' * (10 - rating) + f' {rating}/10' if rating else 'No rating'
 
 
 def activity_bridge(owner):
@@ -109,11 +108,11 @@ class AlbumModel(QAbstractTableModel):
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             values = (album.display_artist, album.title, str(album.year or ''), ', '.join(album.genres),
                       ' / '.join(album.formats) or 'No editions', str(album.track_count or ''),
-                      f'{album.rating}/10' if album.rating is not None else 'No rating',
+                      stars(album.rating),
                       '★' if album.favourite else '')
             if self.grid:
                 title = album.title + (f' ({album.year})' if album.year else '')
-                return '\n'.join(p for p in (('★ ' if album.favourite else '') + title, album.display_artist, values[4]) if p)
+                return '\n'.join(p for p in (('★ ' if album.favourite else '') + title, album.display_artist, values[4], stars(album.rating)) if p)
             return values[index.column()]
         if role == Qt.ItemDataRole.DecorationRole and self.grid:
             if album.id not in self.icons:
@@ -191,12 +190,13 @@ class Musicinator(QWidget):
 
         actions = QHBoxLayout()
         self.add_button = QPushButton('Add album…'); self.add_button.clicked.connect(self.add_album)
-        self.import_button = QPushButton('Import files / scan folder…'); self.import_button.clicked.connect(self.open_import)
-        self.player_button = QPushButton(); self.player_button.clicked.connect(self.choose_player)
-        self.reload_button = QPushButton('Reload catalog'); self.reload_button.clicked.connect(lambda: self.reload(explicit=True))
-        for button in (self.add_button, self.import_button, self.player_button, self.reload_button):
+        self.import_action = QAction('Import files / scan folder…', self); self.import_action.triggered.connect(self.open_import)
+        self.player_action = QAction('', self); self.player_action.triggered.connect(self.choose_player)
+        self.reload_action = QAction('Refresh', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
+        for button in (self.add_button, self.import_action, self.player_action, self.reload_action):
             button.setEnabled(store is not None)
-            actions.addWidget(button)
+            if isinstance(button, QPushButton):
+                actions.addWidget(button)
         actions.addStretch()
         layout.addLayout(actions)
         self.update_player_label()
@@ -251,9 +251,9 @@ class Musicinator(QWidget):
         layout.addWidget(self.detail)
         personal = QHBoxLayout()
         self.favourite = QCheckBox('★ Favourite'); self.favourite.setToolTip('Your own favourite mark. Other profiles keep their own.')
-        self.rating = QComboBox(); self.rating.addItems(['No rating'] + [f'{n} / 10' for n in range(1, 11)])
+        self.rating = RatingSelector()
         self.rating.setAccessibleName('Your rating')
-        personal.addWidget(self.favourite); personal.addWidget(QLabel('Your rating:')); personal.addWidget(self.rating); personal.addStretch()
+        personal.addWidget(self.favourite); personal.addWidget(self.rating); personal.addStretch()
         layout.addLayout(personal)
         self.files = QHBoxLayout(); layout.addLayout(self.files)
         manage = QHBoxLayout()
@@ -296,7 +296,7 @@ class Musicinator(QWidget):
             self.albums = self.store.load()
             self.signature = self.store.signature()
             self.load_error = ''
-            self.note.setText(f'Music catalog · {len(self.albums)} albums · Files stay where they are; nothing is moved, retagged or deleted.')
+            self.note.setText(f'Music catalog · {len(self.albums)} albums · Import files by copying, moving or linking them.')
             activity_resolve(self, 'Music catalog', str(self.store.path))
         except MusicStoreError as exc:
             self.load_error = str(exc)
@@ -304,11 +304,11 @@ class Musicinator(QWidget):
             activity_record(self, 'Music catalog', str(self.store.path), outcome='failure', pending=True,
                             source=dict(kind='music_catalog', path=str(self.store.path)), details=dict(error=str(exc)),
                             deduplicate=True)
-            for button in (self.add_button, self.import_button):
+            for button in (self.add_button, self.import_action):
                 button.setEnabled(False)
             self.rebuild_filters(); self.render()
             return False
-        for button in (self.add_button, self.import_button):
+        for button in (self.add_button, self.import_action):
             button.setEnabled(True)
         self.rebuild_filters()
         self.render()
@@ -482,7 +482,7 @@ class Musicinator(QWidget):
         facts = [p for p in (', '.join(album.genres), f'{album.track_count} tracks' if album.track_count else '') if p]
         if facts:
             lines.append(' · '.join(facts))
-        personal = [p for p in ('★ Favourite' if album.favourite else '', 'Your rating: ' + stars(album.rating) if album.rating else '') if p]
+        personal = [p for p in ('★ Favourite' if album.favourite else '', 'Your rating: ' + stars(album.rating)) if p]
         if personal:
             lines.append(' · '.join(personal))
         if not album.editions:
@@ -524,8 +524,8 @@ class Musicinator(QWidget):
     # -- playback -------------------------------------------------------------------------
     def update_player_label(self):
         command = self.state.get('music_player', '')
-        self.player_button.setText('Player: ' + (command.split()[0] if command.strip() else 'System default') + '…')
-        self.player_button.setToolTip('Albums open in an external player. Music-inator does not track or close it '
+        self.player_action.setText('Player: ' + (command.split()[0] if command.strip() else 'System default') + '…')
+        self.player_action.setToolTip('Albums open in an external player. Music-inator does not track or close it '
                                       'and keeps no listening history.')
 
     def choose_player(self):
@@ -737,6 +737,8 @@ class AlbumEditor(QDialog):
                               ('Cover image', cover_row), ('Private notes', self.notes)):
             form.addRow(label, widget)
         layout.addLayout(form)
+        from .catalog_download_ui import attach_catalog_ui
+        attach_catalog_ui(self, layout, 'music')
         self.first_edition = None
         if album is None:
             box = QGroupBox('First edition (optional)'); edition_form = QFormLayout(box)
@@ -769,6 +771,8 @@ class AlbumEditor(QDialog):
     # draft values
     def fill(self, album):
         self.baseline = self.values_of(album)
+        from .catalog_download_ui import fill_catalog_ui
+        fill_catalog_ui(self, self.baseline)
         artists = self.baseline['artists']
         self.title.setText(self.baseline['title']); self.artist.setText(artists[0] if artists else '')
         self.other_artists.setPlainText('\n'.join(artists[1:])); self.additional.setPlainText('\n'.join(self.baseline['additional_artists']))
@@ -779,9 +783,9 @@ class AlbumEditor(QDialog):
     @staticmethod
     def values_of(album):
         if album is None:
-            return dict(title='', artists=[], additional_artists=[], year=None, genres=[], cover='', notes='')
+            return dict(title='', artists=[], additional_artists=[], year=None, genres=[], cover='', notes='', catalog_metadata={})
         return dict(title=album.title, artists=list(album.artists), additional_artists=list(album.additional_artists),
-                    year=album.year, genres=list(album.genres), cover=album.cover, notes=album.notes)
+                    year=album.year, genres=list(album.genres), cover=album.cover, notes=album.notes, catalog_metadata=album.catalog_metadata)
 
     def raw_values(self):
         text = self.year.text().strip()
@@ -789,7 +793,7 @@ class AlbumEditor(QDialog):
         primary = self.artist.text().strip()
         artists = ([primary] if primary else []) + split_names(self.other_artists.toPlainText())
         return dict(title=self.title.text(), artists=artists, additional_artists=split_names(self.additional.toPlainText()),
-                    year=year, genres=split_list(self.genres.text()), cover=self.cover.text(), notes=self.notes.toPlainText())
+                    year=year, genres=split_list(self.genres.text()), cover=self.cover.text(), notes=self.notes.toPlainText(), catalog_metadata=self.catalog_metadata)
 
     def changes(self):
         values = self.raw_values()
@@ -1268,8 +1272,10 @@ class MusicImportDialog(QDialog):
         self.setAcceptDrops(True)
         self.resize(980, 620)
         layout = QVBoxLayout(self)
-        intro = QLabel('Choose audio files or folders, or drop them here. Files are catalogued where they are: nothing is '
-                       'copied, moved, renamed, retagged or deleted. Tags are used first, then folder and file names. '
+        from .import_options import ImportOptions
+        self.file_options = ImportOptions(owner); layout.addWidget(self.file_options)
+        intro = QLabel('Choose audio files or folders, or drop them here. Choose how files are stored. '
+                       'Tags are used first, then folder and file names. '
                        'Each album folder becomes one copy; copies with the same track list share an edition. '
                        'Review the preview, then confirm.')
         intro.setWordWrap(True); layout.addWidget(intro)
@@ -1473,6 +1479,7 @@ class MusicImportDialog(QDialog):
         if not decisions:
             self.status.setText('Nothing selected to import.'); return
         store = self.owner.store
+        file_mode = self.file_options.mode()
         self.applying = True; self.stop_requested = False
         self.confirm.setEnabled(False); self.stop_button.setEnabled(True)
         done, failed, details = 0, 0, []
@@ -1489,10 +1496,10 @@ class MusicImportDialog(QDialog):
                         raise MusicStoreError(' '.join(problems[:3]) + ' Build the preview again to review the current files.')
                     editions = self.target_editions(group, target)
                     if target:
-                        store.apply_group('attach', editions, album_id=target)
+                        store.apply_group('attach', editions, album_id=target, file_mode=file_mode)
                     else:
                         store.apply_group('create', editions, title=title, artists=[artist] if artist else [],
-                                          year=year, genres=group.genres)
+                                          year=year, genres=group.genres, file_mode=file_mode)
                     known = store.known_paths()
                 except MusicStoreError as exc:
                     failed += 1

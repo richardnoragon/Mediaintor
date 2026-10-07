@@ -1,5 +1,7 @@
 # M17 technical design — Movie-inator foundation
 
+**Rating update (2026-10-03):** the [suite rating guideline](mediaintor%20hub/mediainator%20hub%20features.md#personal-ratings--required-for-all-modules) now applies: optional 1–5 stars, grey clickable dashes when unrated, Clear rating, independent of completion. Schema 1 ratings migrate once to schema 2 by dividing by two and rounding up, for all profiles, in one transaction; null stays null. This supersedes the original 1–10 decision. Old schema-1-only builds refuse upgraded catalogs.
+
 Status: first implementation candidate; Qt/KDE verification pending. Constraints: Python 3.14, PyQt6 6.10, no new dependencies. `ffprobe` is optional.
 
 ## Modules
@@ -18,12 +20,12 @@ Hub changes: `modules.py` (available + launch), `window.py` (`open_movies`, `rem
 
 `AppLocalData/Movies/catalog.sqlite` for the live Hub; `--movie-catalog PATH` overrides; non-live Hubs without an explicit catalog use read-only samples and create nothing.
 
-Schema 1 (`meta.schema = '1'`, plus `catalog_uuid`, `created_at`):
+Schema 2 (`meta.schema = '2'`, plus `catalog_uuid`, `created_at`):
 
 - `movies(id, title, original_title, year, directors, cast_list, genres, runtime, synopsis, cover, notes, revision, added_at, modified_at)`; lists stored as JSON arrays.
 - `editions(id, movie_id → movies ON DELETE CASCADE, label, format ∈ Digital/DVD/Blu-ray/4K UHD/VHS/Other, notes, position)`.
 - `copies(id, edition_id → editions CASCADE, kind ∈ file/physical, path UNIQUE (canonical, resolved), location, size, container, duration, width, height, video_codec, audio JSON, subtitles JSON, added_at)`.
-- `personal(profile_id, movie_id → movies CASCADE, watched, rating 1–10, modified_at)`, primary key (profile, movie).
+- `personal(profile_id, movie_id → movies CASCADE, watched, rating 1–5, modified_at)`, primary key (profile, movie).
 
 Every write is one `BEGIN IMMEDIATE` transaction (5 s busy timeout) that rolls back completely on any error. A file with foreign tables, a missing/unsupported schema or a newer schema is refused and left byte-identical. An empty file left by a rolled-back first write is treated as an empty catalog.
 

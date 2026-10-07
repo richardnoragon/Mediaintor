@@ -1,8 +1,8 @@
 """Music-inator catalog storage (SQLite). No Qt.
 
 The catalog is owned by Media-inator and lives beside other application data, never
-inside music folders. Audio files are referenced in place: nothing here moves,
-renames, retags or deletes a file. Personal activity (favourite, rating) is stored
+inside music folders. Imports may copy, move or reference audio files; catalog
+removal leaves files on disk and tags are unchanged. Personal activity (favourite, rating) is stored
 per profile. Every change runs in one IMMEDIATE transaction; an album's revision
 number detects edits made elsewhere since a draft was loaded.
 """
@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 from .movie_store import now
 from .music_catalog import COPY_KINDS, EDITION_FORMATS, Album, AudioFile, Copy, Edition, Track
 
-SCHEMA = 1
+SCHEMA = 3
 TEXT_LIMIT = 20000
 LIST_LIMIT = 200
 TRACK_LIMIT = 2000
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS albums(
     id TEXT PRIMARY KEY, title TEXT NOT NULL, artists TEXT NOT NULL DEFAULT '[]',
     additional_artists TEXT NOT NULL DEFAULT '[]', year INTEGER, genres TEXT NOT NULL DEFAULT '[]',
-    cover TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
+    cover TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', catalog_metadata TEXT NOT NULL DEFAULT '{}',
     revision INTEGER NOT NULL DEFAULT 0, added_at TEXT NOT NULL, modified_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS editions(
     id TEXT PRIMARY KEY, album_id TEXT NOT NULL REFERENCES albums(id) ON DELETE CASCADE,
@@ -69,7 +69,7 @@ CREATE INDEX IF NOT EXISTS copies_edition ON copies(edition_id);
 CREATE INDEX IF NOT EXISTS files_copy ON files(copy_id)
 """
 
-ALBUM_FIELDS = ('title', 'artists', 'additional_artists', 'year', 'genres', 'cover', 'notes')
+ALBUM_FIELDS = ('title', 'artists', 'additional_artists', 'year', 'genres', 'cover', 'notes', 'catalog_metadata')
 EDITION_FIELDS = ('label', 'format', 'release_year', 'record_label', 'catalog_number', 'disc_count', 'notes')
 
 
@@ -122,7 +122,11 @@ def validate_album(fields):
         if key not in fields:
             continue
         value = fields[key]
-        if key == 'title':
+        if key == 'catalog_metadata':
+            from .download_metadata import validate_catalog_metadata
+            try: out[key] = validate_catalog_metadata(value)
+            except ValueError as exc: raise MusicStoreError(str(exc)) from exc
+        elif key == 'title':
             out[key] = _text(value, 'title', required=True, limit=500)
         elif key == 'cover':
             out[key] = _text(value, 'cover', limit=4096)
@@ -237,10 +241,20 @@ class MusicStore:
             row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
             if row is None or not row[0].isdigit():
                 raise MusicStoreError('The music catalog is damaged (no schema version). It was not changed.')
-            if int(row[0]) != SCHEMA:
+            if int(row[0]) not in (1, 2, SCHEMA):
                 raise MusicStoreError('The music catalog was created by a newer or unsupported version. It was not changed.')
             if db.execute("SELECT value FROM meta WHERE key='kind'").fetchone() is None:
                 raise MusicStoreError('This file is not a Music-inator catalog. It was not changed.')
+            if int(row[0]) == 1:
+                invalid = db.execute("SELECT 1 FROM personal WHERE rating IS NOT NULL AND "
+                                     "(typeof(rating) != 'integer' OR rating NOT BETWEEN 1 AND 10) LIMIT 1").fetchone()
+                if invalid:
+                    raise MusicStoreError('Invalid legacy rating; catalog was not changed.')
+                db.execute('UPDATE personal SET rating=(rating + 1) / 2 WHERE rating IS NOT NULL')
+                db.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
+            if int(row[0]) in (1, 2):
+                db.execute("ALTER TABLE albums ADD COLUMN catalog_metadata TEXT NOT NULL DEFAULT '{}'")
+                db.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
             return
         if existing:
             raise MusicStoreError('This file is not a Music-inator catalog. It was not changed.')
@@ -282,6 +296,10 @@ class MusicStore:
             if 'meta' not in names:
                 raise MusicStoreError('This file is not a Music-inator catalog.')
             row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+            if row is not None and row[0] in ('1', '2'):
+                db.close()
+                self.initialize()
+                return self._read()
             if row is None or row[0] != str(SCHEMA):
                 raise MusicStoreError('The music catalog was created by a newer or unsupported version. It was not changed.')
             if db.execute("SELECT value FROM meta WHERE key='kind'").fetchone() is None:
@@ -341,7 +359,7 @@ class MusicStore:
         return tuple(Album(
             a['id'], a['title'], tuple(json.loads(a['artists'])), tuple(json.loads(a['additional_artists'])), a['year'],
             tuple(json.loads(a['genres'])), a['cover'], a['notes'], a['revision'], tuple(by_album.get(a['id'], ())),
-            bool(a['favourite']), a['rating']) for a in albums)
+            bool(a['favourite']), a['rating'], json.loads(a['catalog_metadata'])) for a in albums)
 
     def get(self, album_id):
         found = ()
@@ -375,7 +393,7 @@ class MusicStore:
     def _album_row(fields):
         dump = lambda key: json.dumps(fields.get(key, []), ensure_ascii=False)
         return dict(title=fields['title'], artists=dump('artists'), additional_artists=dump('additional_artists'),
-                    year=fields.get('year'), genres=dump('genres'), cover=fields.get('cover', ''), notes=fields.get('notes', ''))
+                    year=fields.get('year'), genres=dump('genres'), cover=fields.get('cover', ''), notes=fields.get('notes', ''), catalog_metadata=json.dumps(fields.get('catalog_metadata', {}), ensure_ascii=False))
 
     def add_album(self, fields, editions=()):
         """Create an album. `editions` is a list of dict(edition fields…, tracks=[…], copies=[copy dicts])."""
@@ -385,8 +403,8 @@ class MusicStore:
         album_id = str(uuid4())
         with self._write() as db:
             stamp = now()
-            db.execute('''INSERT INTO albums(id,title,artists,additional_artists,year,genres,cover,notes,revision,added_at,modified_at)
-                VALUES(:id,:title,:artists,:additional_artists,:year,:genres,:cover,:notes,0,:at,:at)''',
+            db.execute('''INSERT INTO albums(id,title,artists,additional_artists,year,genres,cover,notes,catalog_metadata,revision,added_at,modified_at)
+                VALUES(:id,:title,:artists,:additional_artists,:year,:genres,:cover,:notes,:catalog_metadata,0,:at,:at)''',
                        dict(self._album_row(fields), id=album_id, at=stamp))
             for position, edition in enumerate(editions):
                 self._insert_edition(db, album_id, edition, position)
@@ -485,12 +503,12 @@ class MusicStore:
             self._bump(db, album_id, expected_revision)
             merged = validate_album({**self._current_fields(db, album_id), **fields})
             db.execute('''UPDATE albums SET title=:title, artists=:artists, additional_artists=:additional_artists,
-                year=:year, genres=:genres, cover=:cover, notes=:notes WHERE id=:id''', dict(self._album_row(merged), id=album_id))
+                year=:year, genres=:genres, cover=:cover, notes=:notes, catalog_metadata=:catalog_metadata WHERE id=:id''', dict(self._album_row(merged), id=album_id))
 
     def _current_fields(self, db, album_id):
         album = self._load(db, album_id)[0]
         return dict(title=album.title, artists=list(album.artists), additional_artists=list(album.additional_artists),
-                    year=album.year, genres=list(album.genres), cover=album.cover, notes=album.notes)
+                    year=album.year, genres=list(album.genres), cover=album.cover, notes=album.notes, catalog_metadata=album.catalog_metadata)
 
     def remove_album(self, album_id):
         """Remove the catalog entry only. Audio files are never touched."""
@@ -573,7 +591,7 @@ class MusicStore:
         """This profile's favourite flag and rating. Catalog revision is unchanged."""
         if type(favourite) is not bool:
             raise MusicStoreError('Invalid favourite value.')
-        rating = _int(rating, 'rating', 1, 10)
+        rating = _int(rating, 'rating', 1, 5)
         with self._write() as db:
             if db.execute('SELECT 1 FROM albums WHERE id=?', (album_id,)).fetchone() is None:
                 raise MusicStoreError('This album is no longer in the catalog.')
@@ -581,7 +599,15 @@ class MusicStore:
                 ON CONFLICT(profile_id,album_id) DO UPDATE SET favourite=excluded.favourite, rating=excluded.rating,
                 modified_at=excluded.modified_at''', (self.profile_id, album_id, int(favourite), rating, now()))
 
-    def apply_group(self, action, editions, *, title=None, artists=(), year=None, genres=(), album_id=None):
+    def apply_group(self, action, editions, *, file_mode='link', **fields):
+        from .file_import import placed_editions
+        try:
+            with placed_editions(editions, self.path.parent / (self.path.stem + '-files'), file_mode) as placed:
+                return self._apply_group(action, placed, **fields)
+        except (OSError, ValueError) as exc:
+            raise MusicStoreError(str(exc)) from exc
+
+    def _apply_group(self, action, editions, *, title=None, artists=(), year=None, genres=(), album_id=None):
         """Apply one confirmed scan/import group in a single transaction.
 
         editions: [dict(edition fields, tracks, copies, edition_id=optional)]. 'create'

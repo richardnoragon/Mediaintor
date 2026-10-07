@@ -1,0 +1,9 @@
+test_records_and_rename (tests.test_progress.ProgressTests.test_records_and_rename) ... ok
+test_untrusted_shapes (tests.test_progress.ProgressTests.test_untrusted_shapes) ... ok
+test_unsafe_files_and_unreliable_times (tests.test_progress.RobustnessTests.test_unsafe_files_and_unreliable_times) ... ok
+test_persistent_rename_and_target_precedence (tests.test_progress.StoreTests.test_persistent_rename_and_target_precedence) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK

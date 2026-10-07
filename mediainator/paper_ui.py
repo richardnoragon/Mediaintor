@@ -10,7 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from PyQt6.QtCore import QObject, Qt, QThread, QTimer, QUrl, pyqtSignal
-from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtGui import QAction, QDesktopServices
 from PyQt6.QtWidgets import (
     QAbstractItemView, QButtonGroup, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
     QGridLayout, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMenu,
@@ -25,8 +25,11 @@ from .paper_model import (
 )
 from .paper_store import ChangedFileError, ConflictError, PaperStoreError, validate_item
 
+from .rating_ui import RatingSelector
+from .ratings import stars
+
 MODULE = 'paperinator'
-COLUMNS = ('Title', 'Authors', 'Year', 'Type', 'Reading', 'Handling', 'Flags', 'Tags')
+COLUMNS = ('Title', 'Authors', 'Year', 'Type', 'Reading', 'Handling', 'Flags', 'Tags', 'Rating')
 FILTERS = (('types', 'Type', ITEM_TYPES), ('reading', 'Reading', READING), ('handling', 'Handling', HANDLING),
            ('flags', 'Flags', FLAGS), ('tags', 'Tags', ()))
 NO_CHANGE = 'No change'
@@ -159,13 +162,14 @@ class Paperinator(QWidget):
 
         actions = QHBoxLayout()
         self.add_button = QPushButton('Add item…'); self.add_button.clicked.connect(self.add_item)
-        self.import_button = QPushButton('Import PDFs / folder…'); self.import_button.clicked.connect(self.open_import)
+        self.import_action = QAction('Import PDFs / folder…', self); self.import_action.triggered.connect(self.open_import)
         self.new_note_button = QPushButton('New note…'); self.new_note_button.clicked.connect(lambda: self.new_note())
-        self.reader_button = QPushButton(); self.reader_button.clicked.connect(self.choose_reader)
-        self.reload_button = QPushButton('Reload library'); self.reload_button.clicked.connect(lambda: self.reload(explicit=True))
-        for button in (self.add_button, self.import_button, self.new_note_button, self.reader_button, self.reload_button):
+        self.reader_action = QAction('', self); self.reader_action.triggered.connect(self.choose_reader)
+        self.reload_action = QAction('Reload library', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
+        for button in (self.add_button, self.import_action, self.new_note_button, self.reader_action, self.reload_action):
             button.setEnabled(store is not None)
-            actions.addWidget(button)
+            if isinstance(button, QPushButton):
+                actions.addWidget(button)
         actions.addStretch()
         actions.addWidget(QLabel('Start with:'))
         self.startup = QComboBox(); self.startup.addItems(STARTUP_VIEWS); self.startup.setAccessibleName('Paper-inator startup view')
@@ -282,6 +286,9 @@ class Paperinator(QWidget):
             box = QCheckBox(flag); self.flag_boxes[flag] = box; quick.addWidget(box)
         quick.addStretch()
         lower_layout.addLayout(quick)
+        self.rating = RatingSelector()
+        self.rating.currentIndexChanged.connect(self.rating_changed)
+        lower_layout.addWidget(self.rating)
         self.detail = SafeBrowser(); self.detail.setAccessibleName('Item details')
         self.detail.anchorClicked.connect(self.link_clicked)
         lower_layout.addWidget(self.detail, 1)
@@ -431,7 +438,7 @@ class Paperinator(QWidget):
         return True
 
     def set_writable(self, writable):
-        for button in (self.add_button, self.import_button, self.new_note_button):
+        for button in (self.add_button, self.import_action, self.new_note_button):
             button.setEnabled(writable and self.store is not None)
 
     def writable(self):
@@ -607,7 +614,7 @@ class Paperinator(QWidget):
         self.table.setRowCount(len(self.visible))
         for row, item in enumerate(self.visible):
             values = (item.title, item.display_authors if item.authors else '', str(item.year or ''), item.type, item.reading,
-                      item.handling, ', '.join(item.flags), ', '.join(item.tags))
+                      item.handling, ', '.join(item.flags), ', '.join(item.tags), stars(item.rating))
             for column, value in enumerate(values):
                 cell = QTableWidgetItem(value)
                 cell.setData(Qt.ItemDataRole.UserRole, item.id)
@@ -660,6 +667,8 @@ class Paperinator(QWidget):
             button.setEnabled(editable and (len(items) == 1 or key in ('organize', 'trash')))
         self.item_buttons['open'].setEnabled(len(items) == 1 and items[0].default_document is not None)
         self.rendering = True
+        self.rating.setEnabled(editable and len(items) == 1)
+        self.rating.setCurrentIndex((items[0].rating or 0) if len(items) == 1 else 0)
         for widget in (self.reading, self.handling, *self.flag_boxes.values()):
             widget.setEnabled(editable)
         if items:
@@ -701,6 +710,7 @@ class Paperinator(QWidget):
             facts.append('Keywords: ' + escape(', '.join(item.keywords)))
         if item.tags:
             facts.append('Tags: ' + escape(', '.join(item.tags)))
+        facts.append('Your rating: ' + stars(item.rating))
         facts.append(f'Reading: {item.reading} · Handling: {item.handling}' + (' · ' + ', '.join(item.flags) if item.flags else ''))
         missing = item.incomplete()
         if missing:
@@ -742,6 +752,17 @@ class Paperinator(QWidget):
         return ''.join(parts)
 
     # -- states and organization -------------------------------------------------------------
+    def rating_changed(self, value):
+        if self.rendering or not self.writable() or len(self.selected_ids()) != 1:
+            return
+        item_id = self.selected_ids()[0]
+        try:
+            self.store.set_rating(item_id, value or None)
+        except PaperStoreError as exc:
+            QMessageBox.warning(self, 'Rating not saved', f'{exc}\nThe previous value was kept.')
+        self.keep_selection = [item_id]
+        self.reload()
+
     def quick_state(self, reading=None, handling=None, flags=None):
         if self.rendering or not self.writable():
             return
@@ -842,8 +863,8 @@ class Paperinator(QWidget):
     # -- documents ------------------------------------------------------------------------------
     def update_reader_label(self):
         command = self.state.get('paper_reader', '')
-        self.reader_button.setText('Reader: ' + (command.split()[0] if command.strip() else 'System default') + '…')
-        self.reader_button.setToolTip('Documents open in an external reader. Paper-inator does not track or close it; '
+        self.reader_action.setText('Reader: ' + (command.split()[0] if command.strip() else 'System default') + '…')
+        self.reader_action.setToolTip('Documents open in an external reader. Paper-inator does not track or close it; '
                                       'positions and annotations made there are not synchronised.')
 
     def choose_reader(self):
@@ -1500,6 +1521,8 @@ class ItemEditor(DraftEditor):
                               ('Abstract', self.abstract)):
             form.addRow(label, widget)
         layout.addLayout(form)
+        from .catalog_download_ui import attach_catalog_ui
+        attach_catalog_ui(self, layout, 'paper')
         self.add_buttons(layout)
         self.fill(item)
         for widget in (self.title, self.year, self.venue, self.doi, self.url, self.keywords, self.tags):
@@ -1519,13 +1542,15 @@ class ItemEditor(DraftEditor):
     def values_of(item):
         if item is None:
             return dict(type='Research paper', title='', authors=[], year=None, venue='', abstract='', keywords=[], doi='',
-                        identifiers=[], url='', tags=[])
+                        identifiers=[], url='', tags=[], catalog_metadata={})
         return dict(type=item.type, title=item.title, authors=list(item.authors), year=item.year, venue=item.venue,
                     abstract=item.abstract, keywords=list(item.keywords), doi=item.doi,
-                    identifiers=[list(x) for x in item.identifiers], url=item.url, tags=list(item.tags))
+                    identifiers=[list(x) for x in item.identifiers], url=item.url, tags=list(item.tags), catalog_metadata=item.catalog_metadata)
 
     def fill(self, item):
         self.baseline = self.values_of(item)
+        from .catalog_download_ui import fill_catalog_ui
+        fill_catalog_ui(self, self.baseline)
         b = self.baseline
         self.type.setCurrentText(b['type']); self.title.setText(b['title']); self.authors.setPlainText('\n'.join(b['authors']))
         self.year.setText(str(b['year'] or '')); self.venue.setText(b['venue']); self.doi.setText(b['doi']); self.url.setText(b['url'])
@@ -1539,7 +1564,7 @@ class ItemEditor(DraftEditor):
                     year=year_value(self.year.text()), venue=self.venue.text(), abstract=self.abstract.toPlainText(),
                     keywords=split_commas(self.keywords.text()), doi=self.doi.text(),
                     identifiers=parse_identifiers(self.identifiers.toPlainText()), url=self.url.text(),
-                    tags=split_commas(self.tags.text()))
+                    tags=split_commas(self.tags.text()), catalog_metadata=self.catalog_metadata)
 
     def changes(self):
         values = self.raw_values()
@@ -1786,17 +1811,16 @@ class VersionFieldsDialog(QDialog):
 
 
 class FileChoiceDialog(QDialog):
-    """Explicit choice between a managed copy and a referenced file, plus the file's role."""
+    """Choose copy, move or link, plus the file's role."""
 
     def __init__(self, parent, path):
         super().__init__(parent)
         self.setWindowTitle('Add file')
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(f'File: {path}'))
-        self.managed = QRadioButton('Managed copy — copy the file into the Paper-inator library (the original stays as it is)')
-        self.referenced = QRadioButton('Referenced file — leave the file where it is and record its location')
-        group = QButtonGroup(self); group.addButton(self.managed); group.addButton(self.referenced)
-        layout.addWidget(self.managed); layout.addWidget(self.referenced)
+        from .import_options import ImportOptions
+        self.file_options = ImportOptions(getattr(parent, 'owner', parent))
+        layout.addWidget(self.file_options)
         form = QFormLayout()
         self.role = QComboBox(); self.role.addItems(['document', 'attachment'])
         self.label = QLineEdit(); self.label.setPlaceholderText('Optional display name, e.g. Supplementary data')
@@ -1806,12 +1830,9 @@ class FileChoiceDialog(QDialog):
         self.buttons.accepted.connect(self.accept); self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
         self.ok = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
-        self.ok.setEnabled(False)
-        for radio in (self.managed, self.referenced):
-            radio.toggled.connect(lambda *_: self.ok.setEnabled(self.mode() is not None))
 
     def mode(self):
-        return 'managed' if self.managed.isChecked() else 'referenced' if self.referenced.isChecked() else None
+        return {'copy': 'managed', 'move': 'move', 'link': 'referenced'}[self.file_options.mode()]
 
 
 class VersionsDialog(QDialog):
@@ -2252,14 +2273,8 @@ class PaperImportDialog(QDialog):
                        'versions of items you already have are shown for your decision. Nothing is written until you confirm.')
         intro.setWordWrap(True); layout.addWidget(intro)
         self.sources = QLabel('No files or folders chosen.'); self.sources.setWordWrap(True); layout.addWidget(self.sources)
-        handling = QGroupBox('File handling (required)'); handling_layout = QVBoxLayout(handling)
-        self.managed = QRadioButton('Managed copy — copy each file into the Paper-inator library. Your originals stay '
-                                    'exactly as they are.')
-        self.referenced = QRadioButton('Referenced file — leave each file where it is and record its location. Moving '
-                                       'it later needs Locate….')
-        self.mode_group = QButtonGroup(self); self.mode_group.addButton(self.managed); self.mode_group.addButton(self.referenced)
-        handling_layout.addWidget(self.managed); handling_layout.addWidget(self.referenced)
-        layout.addWidget(handling)
+        from .import_options import ImportOptions
+        self.file_options = ImportOptions(owner); layout.addWidget(self.file_options)
         bar = QHBoxLayout()
         for label, slot in (('Add files…', self.choose_files), ('Add folder…', self.choose_folder),
                             ('Clear', self.clear), ('Build preview', self.build_preview)):
@@ -2276,8 +2291,7 @@ class PaperImportDialog(QDialog):
         self.status = QLabel(); self.status.setWordWrap(True); layout.addWidget(self.status)
         self.confirm = QPushButton('Confirm and import'); self.confirm.setEnabled(False); self.confirm.clicked.connect(self.apply)
         layout.addWidget(self.confirm)
-        for radio in (self.managed, self.referenced):
-            radio.toggled.connect(self.update_confirm)
+        self.file_options.choice.currentIndexChanged.connect(self.update_confirm)
         self.tools_note()
 
     def tools_note(self):
@@ -2288,7 +2302,7 @@ class PaperImportDialog(QDialog):
                                 'and document text cannot be searched. Importing still works.')
 
     def mode(self):
-        return 'managed' if self.managed.isChecked() else 'referenced' if self.referenced.isChecked() else None
+        return {'copy': 'managed', 'move': 'move', 'link': 'referenced'}[self.file_options.mode()]
 
     def busy(self):
         return bool(self.applying or (self.thread is not None and self.thread.isRunning()))

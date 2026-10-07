@@ -120,8 +120,17 @@ A target-side record takes precedence; corrupt/conflicting records require revie
 
 class ProgressStore:
     """Application-owned rename provenance; never writes viewer or library data."""
-    def __init__(self, path, library_id, annotation_dir):
+    def __init__(self, path, library_id, annotation_dir, database=None, profile_id=None):
         self.path, self.library_id, self.annotation_dir = Path(path), library_id, Path(annotation_dir)
+        self.database = None
+        self.profile_id = profile_id
+        if database is not None:
+            if not profile_id: raise ValueError('A profile is required for Book-inator progress.')
+            from .book_store import BookStore
+            self.database = BookStore(database)
+            if self.database.migrated(self.path):
+                self.records = self.database.progress(profile_id)
+                return
         try:
             with self.path.open('rb') as stream:
                 raw = stream.read(8 * MAX_RECORD_BYTES + 1)
@@ -133,6 +142,9 @@ class ProgressStore:
             self.records = data['records']
         except FileNotFoundError:
             self.records = {}
+        if self.database is not None:
+            self.database.migrate_progress(self.path, profile_id, self.records)
+            self.records = self.database.progress(profile_id)
 
     def key(self, book_uuid, fmt):
         return json.dumps([self.library_id, book_uuid, fmt.upper()])
@@ -148,7 +160,10 @@ class ProgressStore:
             if self.records.get(key) != row:
                 from .import_store import atomic_json
                 updated = dict(self.records); updated[key] = row
-                atomic_json(self.path, dict(schema=1, records=updated))
+                if self.database is not None:
+                    self.database.set_progress(self.profile_id, key, row)
+                else:
+                    atomic_json(self.path, dict(schema=1, records=updated))
                 self.records = updated
             return current
         old = self.records.get(key)

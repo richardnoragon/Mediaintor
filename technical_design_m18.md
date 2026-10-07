@@ -1,5 +1,7 @@
 # M18 technical design — Music-inator foundation
 
+**Rating update (2026-10-03):** the [suite rating guideline](mediaintor%20hub/mediainator%20hub%20features.md#personal-ratings--required-for-all-modules) now applies: optional 1–5 stars, grey clickable dashes when unrated, Clear rating, independent of completion. Schema 1 ratings migrate once to schema 2 by dividing by two and rounding up, for all profiles, in one transaction; null stays null. This supersedes the original 1–10 decision. Old schema-1-only builds refuse upgraded catalogs.
+
 Status: first implementation candidate; automated real Qt/KDE verification passed; owner desktop acceptance pending. Constraints: Python 3.14, PyQt6 6.10, no new dependencies. `ffprobe` is optional. Same structure as [M17](technical_design_m17.md).
 
 ## Modules
@@ -18,14 +20,14 @@ Hub changes: `modules.py` (Music-inator available + launch), `window.py` (`music
 
 `AppLocalData/Music/catalog.sqlite` for the live Hub; `--music-catalog PATH` overrides; non-live Hubs without an explicit catalog use read-only samples and create nothing. Play album writes only `…/Music/playlists/now-playing.m3u8` beside the catalog.
 
-Schema 1 (`meta.schema = '1'`, `meta.kind = 'music'`, `catalog_uuid`, `created_at`). The `kind` key means a Movie-inator catalog (or any other SQLite file) passed as `--music-catalog` is refused and left byte-identical.
+Schema 2 (`meta.schema = '2'`, `meta.kind = 'music'`, `catalog_uuid`, `created_at`). The `kind` key means a Movie-inator catalog (or any other SQLite file) passed as `--music-catalog` is refused and left byte-identical.
 
 - `albums(id, title, artists JSON, additional_artists JSON, year, genres JSON, cover, notes, revision, added_at, modified_at)` — `artists[0]` is the primary artist.
 - `editions(id, album_id → albums CASCADE, label, format ∈ CD/Vinyl/Cassette/Digital/SACD/DVD-Audio/Blu-ray Audio/Other, release_year, record_label, catalog_number, disc_count, notes, position)`.
 - `tracks(id, edition_id → editions CASCADE, disc 1–99, number 1–999|NULL, title, artist, duration, position)` — the edition's track list, independent of files.
 - `copies(id, edition_id → editions CASCADE, kind ∈ digital/physical, location, quality, notes, added_at)`.
 - `files(id, copy_id → copies CASCADE, path UNIQUE (canonical, resolved), size, disc, number, title, duration, codec, bitrate, sample_rate, bit_depth, channels, position)` — a digital copy has ≥1 file; a physical copy has none.
-- `personal(profile_id, album_id → albums CASCADE, favourite, rating 1–10, modified_at)`, primary key (profile, album).
+- `personal(profile_id, album_id → albums CASCADE, favourite, rating 1–5, modified_at)`, primary key (profile, album).
 
 Every write is one `BEGIN IMMEDIATE` transaction (5 s busy timeout) that rolls back completely on any error. Foreign, kind-less, damaged or newer files are refused and left unchanged; an empty file left by a rolled-back first write is treated as an empty catalog.
 

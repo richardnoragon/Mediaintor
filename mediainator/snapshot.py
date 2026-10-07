@@ -10,10 +10,11 @@ class SnapshotError(Exception):
 
 
 def inventory(root, check=lambda: None):
+    from .ebook_links import allowed_link
     entries = {}
     for path in root.rglob('*'):
         check()
-        if path.is_symlink():
+        if path.is_symlink() and not allowed_link(root, path):
             raise SnapshotError('Library contains symbolic links. Choose a library with local files for M1.')
         if path.is_file():
             relative = str(path.relative_to(root))

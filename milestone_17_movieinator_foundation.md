@@ -1,5 +1,7 @@
 # M17 — Movie-inator Foundation
 
+**Rating update (2026-10-03):** the [suite rating guideline](mediaintor%20hub/mediainator%20hub%20features.md#personal-ratings--required-for-all-modules) now applies: optional 1–5 stars, grey clickable dashes when unrated, Clear rating, independent of completion. Schema 1 ratings migrate once to schema 2 by dividing by two and rounding up, for all profiles, in one transaction; null stays null. This supersedes the original 1–10 decision. Old schema-1-only builds refuse upgraded catalogs.
+
 Status: **First implementation candidate in source (2026-09-26). Development only; M17-G OPEN.** Pure catalog/storage/scan tests pass. Qt/Hub tests are written but must be run on the owner's KDE machine; installed-package and desktop acceptance have not happened. No promotion, packaging or publication.
 
 ## Purpose
@@ -23,7 +25,7 @@ Follow-up owner decisions (2026-09-26, same day):
 | --- | --- |
 | Catalog location | Internal catalog in Media-inator app data only for M17. A relocatable catalog is a later advanced option. |
 | Editions from scanning | Distinct formats/qualities/sources stay separate editions (e.g. `Digital (MKV 1080p)`, `Digital (MKV 4K)`, `Digital (MKV 1080p, Blu-ray rip)`); multi-part CD1/CD2 files share one edition. |
-| Rating | Personal rating 1–10, stored as the number and shown as stars plus `n/10`. |
+| Rating | Personal rating 1–5, stored as the number and shown as five star positions; no rating as `-----`. |
 | Process | After the internal test run passes: isolated M17 install, acceptance checklist, disposable testing, sign-off — as for earlier milestones. |
 | Future (not M17) | Consider a *Last watched* date alongside the Watched flag. |
 
@@ -31,7 +33,7 @@ Implementation choices made by Claude within those decisions:
 
 - Catalog stored in Media-inator application data (`AppLocalData/Movies/catalog.sqlite`), shared catalog fields separate from per-profile watched/rating.
 - Each distinct scanned file becomes its own edition labelled from container, resolution (SD/720p/1080p/4K) and any release source in the file name (Remux, Blu-ray rip, WEB, DVD rip, TV recording); trailing CD1/CD2/Part N files share one edition.
-- Personal rating 1–10 alongside the watched flag.
+- Personal rating 1–5 alongside the watched flag.
 - Player: desktop default application unless a player command is set; the launched player is not tracked or closed.
 - Edition/copy changes save immediately (with confirmation for removals); movie details use a draft with Save / Discard / Cancel.
 - `--sample` / test Hubs show a read-only sample catalog; `--movie-catalog PATH` selects a disposable catalog for testing.

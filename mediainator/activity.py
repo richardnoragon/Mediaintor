@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
+import time
 from pathlib import Path
 from uuid import uuid4
 from .import_store import atomic_json
@@ -19,7 +20,15 @@ def locked(folder):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / '.lock').open('a') as stream:
-        fcntl.flock(stream, fcntl.LOCK_EX)
+        deadline = time.monotonic() + .25
+        while True:
+            try:
+                fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError as exc:
+                if time.monotonic() >= deadline:
+                    raise OSError('Activity history is in use by another module; retry shortly.') from exc
+                time.sleep(.005)
         try:
             yield
         finally:
@@ -58,7 +67,9 @@ class ActivityStore:
 
     def records(self):
         with locked(self.folder):
-            return deepcopy(list(self._read()['operations'].values()))
+            records = list(self._read()['operations'].values())
+            scope = getattr(self, 'scope', None)
+            return deepcopy([r for r in records if scope is None or r['module'] in (scope, 'hub')])
 
     def record(self, operation, key, *, module='bookinator', outcome, pending=False,
                recovery=False, details=None, source=None, legacy=False, original=None,
@@ -117,11 +128,13 @@ class ActivityStore:
         return self.record(operation, batch['library']+'\0'+batch['id'], outcome=outcome, pending=bool(pending),
                            source=source, details=details, legacy=legacy, original=batch.get('original'), deduplicate=True, attempt_id=attempt_id)
 
-    def recover_interrupted(self):
+    def recover_interrupted(self, module=None):
         """Mark previous process attempts interrupted; no work is reconstructed or run."""
         with locked(self.folder):
             data=self._read();changed=False
             for record in data['operations'].values():
+                if module is not None and record['module'] != module:
+                    continue
                 if record['attempts'] and record['attempts'][-1]['outcome']=='running':
                     record['attempts'][-1]['outcome']='interrupted'
                     record['attempts'][-1]['details']['interruption']='Previous process ended without a verified activity outcome; review authoritative journal/recovery state.'

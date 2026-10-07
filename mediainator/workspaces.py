@@ -11,7 +11,8 @@ from PyQt6.QtCore import QSaveFile, QIODevice
 
 LIMIT = 1024 * 1024
 # Hub first, then open modules in registry order.
-WORKSPACE_MODULES = ('bookinator', 'musicinator', 'movieinator', 'paperinator')
+from .collection_specs import SPECS
+WORKSPACE_MODULES = ('bookinator', 'musicinator', 'movieinator', 'paperinator', *SPECS)
 MODULE_SETS = tuple(['hub'] + [m for i, m in enumerate(WORKSPACE_MODULES) if mask >> i & 1]
                     for mask in range(2 ** len(WORKSPACE_MODULES)))
 # Optional per-module selections: key → (module, identity fields). Absent keys keep
@@ -19,6 +20,7 @@ MODULE_SETS = tuple(['hub'] + [m for i, m in enumerate(WORKSPACE_MODULES) if mas
 MODULE_SELECTIONS = {'movie_selection': ('movieinator', {'catalog_uuid', 'movie_id'}),
                      'music_selection': ('musicinator', {'catalog_uuid', 'album_id'}),
                      'paper_selection': ('paperinator', {'library_uuid', 'item_id'})}
+MODULE_SELECTIONS.update({m + '_selection': (m, {'catalog_uuid', 'item_id'}) for m in SPECS})
 class WorkspaceError(ValueError):
     pass
 

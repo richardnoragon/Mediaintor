@@ -62,6 +62,10 @@ class MetadataEditor(QDialog):
         self.resize(650,780)
         layout=QVBoxLayout(self); self.status=QLabel(); self.status.setWordWrap(True); layout.addWidget(self.status)
         self.review_status=QLabel();layout.addWidget(self.review_status)
+        download_metadata = QPushButton('Download metadata…')
+        download_metadata.clicked.connect(self.download_metadata); layout.addWidget(download_metadata)
+        review_metadata = QPushButton('Review metadata changes…')
+        review_metadata.clicked.connect(self.review_metadata_changes); layout.addWidget(review_metadata)
         mark_reviewed=QPushButton('Mark Reviewed');mark_reviewed.clicked.connect(self.mark_reviewed);layout.addWidget(mark_reviewed)
         form=QFormLayout(); layout.addLayout(form)
         self.title=QLineEdit(); form.addRow('Title',self.title)
@@ -219,34 +223,31 @@ class MetadataEditor(QDialog):
     def paragraph(self):
         cursor=self.description.textCursor(); block=cursor.blockFormat(); block.setObjectIndex(-1); cursor.setBlockFormat(block)
 
+    def download_metadata(self):
+        if self.busy or self.baseline is None: return
+        from .book_metadata_dialog import DownloadDialog
+        dialog = DownloadDialog(self.draft(), self)
+        if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected is not None:
+            self.apply_pending(dialog.selected)
+            self.status.setText('Downloaded metadata reviewed. Select Save metadata to write the draft to Calibre.')
+
+    def review_metadata_changes(self):
+        if self.busy or self.baseline is None: return
+        try:
+            from .metadata_choices import review
+            draft = self.draft(); pending = changes(self.baseline, draft)
+            if 'series' in pending: pending['series_index'] = draft['series_index']
+            selected = review(self, self.baseline, pending)
+            if selected is not None: self.apply_pending(selected)
+        except (ValueError, TypeError) as exc:
+            self.status.setText(str(exc))
+
     def resolve(self,result,draft):
-        dialog=QDialog(self); dialog.setWindowTitle('Resolve metadata conflicts'); layout=QVBoxLayout(dialog)
-        layout.addWidget(QLabel('Calibre changed externally. Choose a value for each conflicting field.'))
-        table=QTableWidget(len(result['conflicts']),4); table.setHorizontalHeaderLabels(['Field','My value','Calibre value','Use'])
-        choices={}
-        for row,f in enumerate(result['conflicts']):
-            table.setItem(row,0,QTableWidgetItem(f))
-            for col,record in ((1,draft),(2,result['current'])):
-                item=QTableWidgetItem(str(record[f]) if f!='cover' else ('Image present' if record[f] else 'No cover'))
-                if f=='cover' and record[f]:
-                    from PyQt6.QtGui import QIcon
-                    pix=QPixmap();pix.loadFromData(base64.b64decode(record[f]));item.setIcon(QIcon(pix))
-                table.setItem(row,col,item)
-            combo=QComboBox();combo.addItems(['Keep My Value','Use Calibre Value']);table.setCellWidget(row,3,combo);choices[f]=combo
-        table.resizeColumnsToContents();layout.addWidget(table)
-        bar=QHBoxLayout()
-        for label,index in [('Keep All Mine',0),('Use All Calibre Values',1)]:
-            b=QPushButton(label);b.clicked.connect(lambda _,i=index:[c.setCurrentIndex(i) for c in choices.values()]);bar.addWidget(b)
-        layout.addLayout(bar)
-        buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel)
-        buttons.accepted.connect(dialog.accept);buttons.rejected.connect(dialog.reject);layout.addWidget(buttons)
-        dialog.resize(800,350)
-        if dialog.exec()!=QDialog.DialogCode.Accepted:return None
-        pending=changes(self.baseline,draft)
-        selected=deepcopy(result['current'])
-        for field,value in pending.items():selected[field]=value
-        for field,combo in choices.items():selected[field]=draft[field] if combo.currentIndex()==0 else result['current'][field]
-        if not selected['series']:selected['series_index']=None
+        from .metadata_choices import review
+        pending = changes(self.baseline, draft)
+        if 'series' in pending: pending['series_index'] = draft['series_index']
+        selected = review(self, result['current'], pending)
+        if selected is None: return None
         self.fill(result['current']); self.apply_pending(selected)
         return selected
 

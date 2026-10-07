@@ -38,6 +38,9 @@ def defaults() -> dict:
         "profile_name": "Personal",
         "device_id": str(uuid4()),
         "view": "Grid",
+        "import_mode": "move",
+        # Retained for compatibility with settings saved by the former financial module.
+        "reporting_currency": "EUR",
         "bookinator_open": True,
         "selected_book": None,
         "geometry": "",
@@ -88,9 +91,37 @@ def validate(data: object) -> dict:
     for key in ('expanded', 'needs_review'):
         if type(search.get(key, False)) is not bool:
             raise SettingsError('Invalid filter panel settings.')
+    if data.get('import_mode', 'move') not in ('copy', 'move', 'link'):
+        raise SettingsError('Invalid import file handling preference.')
+    windows = data.get('module_geometry', {})
+    if not isinstance(windows, dict):
+        raise SettingsError('Invalid module window geometry.')
+    for key, value in windows.items():
+        if not isinstance(key, str) or not isinstance(value, str) or len(value) > 32768:
+            raise SettingsError('Invalid module window geometry.')
+        try: bytes.fromhex(value)
+        except ValueError as exc: raise SettingsError('Invalid module window geometry.') from exc
     validate_movie_settings(data)
     validate_music_settings(data)
     validate_paper_settings(data)
+    from .collection_specs import SPECS
+    for module_id, spec in SPECS.items():
+        if type(data.get(module_id + '_open', False)) is not bool:
+            raise SettingsError('Invalid collection module selection.')
+        if data.get(module_id + '_view', 'Grid') not in ('Grid', 'List'):
+            raise SettingsError('Invalid collection view.')
+        if data.get('selected_' + module_id) is not None and not isinstance(data['selected_' + module_id], str):
+            raise SettingsError('Invalid collection selection.')
+        search = data.get(module_id + '_search', {})
+        if (not isinstance(search, dict) or not isinstance(search.get('text', ''), str)
+                or search.get('status', 'All statuses') not in ('All statuses', *spec.statuses)
+                or search.get('sort', 'Title A–Z') not in ('Title A–Z', 'Title Z–A', 'Rating')):
+            raise SettingsError('Invalid collection search preferences.')
+    for key, choices in [('organize_videos', ('Movies', 'Home Videos', 'Uncategorized')), ('organize_music', ('Preserve folders', 'Album')), ('organize_documents', ('By type', 'Flat', 'By name')), ('organize_subtitles', ('Language suffixes', 'Exact name'))]:
+        if data.get(key, choices[0]) not in choices: raise SettingsError('Invalid organization preference.')
+    currency = data.get('reporting_currency', 'EUR')
+    if not isinstance(currency, str) or len(currency) != 3 or not currency.isascii() or not currency.isalpha() or currency != currency.upper():
+        raise SettingsError('Invalid reporting currency.')
     return data
 
 

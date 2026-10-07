@@ -1,5 +1,7 @@
 # M19 technical design — Paper-inator Knowledge Foundation
 
+**Rating update (2026-10-03):** Knowledge Items follow the [suite guideline](mediaintor%20hub/mediainator%20hub%20features.md#personal-ratings--required-for-all-modules). Schema 1 migrates transactionally to schema 2, adding nullable `items.rating` with a 1–5 constraint. Existing items start unrated. Rating changes update `modified_at` without changing metadata revision or reading/handling/flags. Ratings survive Trash/restore. Library ownership is checked before migration. Old schema-1-only builds refuse upgraded libraries.
+
 Status: first implementation candidate; automated real Qt/KDE verification passed; owner desktop acceptance pending. Constraints: Python 3.14, PyQt6 6.10, **no new Python dependencies**. Poppler command-line tools (`pdfinfo`, `pdftotext`) are optional. No network code. Governing documents: [constitution](paperinator/paperinator%20constition.md), [technical overview](paperinator/paperinator%20technical%20overview.md). Structure follows [M17](technical_design_m17.md) and [M18](technical_design_m18.md).
 
 ## Modules
@@ -25,7 +27,7 @@ Hub changes: `modules.py` (Paper-inator available + launch), `window.py` (`paper
 
 `--paper-library ROOT` replaces `<AppLocalData>/Paper`. Non-live Hubs without it use the read-only sample library and create nothing. Profile separation is organizational, not a security boundary (constitution §4).
 
-Schema 1: `meta` (`schema`, `kind='paper'`, `library_uuid`, `profile_id`, `created_at`, `fts`). A foreign, kind-less, damaged, newer or **other-profile** database is refused and left byte-identical.
+Schema 2: `meta` (`schema`, `kind='paper'`, `library_uuid`, `profile_id`, `created_at`, `fts`). A foreign, kind-less, damaged, newer or **other-profile** database is refused and left byte-identical.
 
 | Table | Contents |
 | --- | --- |

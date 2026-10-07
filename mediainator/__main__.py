@@ -3,8 +3,9 @@ import argparse
 from pathlib import Path
 from PyQt6.QtCore import QStandardPaths, QLockFile
 from PyQt6.QtWidgets import QApplication, QMessageBox
-from .settings import SettingsError, SettingsStore
-from .window import Hub
+from .settings import SettingsError
+from .process_hub import ProcessHub as Hub
+from .process_settings import ProcessSettingsStore
 
 
 def main():
@@ -15,6 +16,7 @@ def main():
     parser.add_argument('--movie-catalog', type=Path, help='Movie-inator catalog file to use instead of the default (e.g. a disposable test catalog)')
     parser.add_argument('--music-catalog', type=Path, help='Music-inator catalog file to use instead of the default (e.g. a disposable test catalog)')
     parser.add_argument('--paper-library', type=Path, help='Paper-inator library folder to use instead of the default (e.g. a disposable test library); each profile gets its own subfolder')
+    parser.add_argument('--collection-library', type=Path, help='Root for the seven collection modules; enables writable disposable collections in sample mode')
     args = parser.parse_args()
     app = QApplication(sys.argv)
     app.setApplicationName("Media-inator")
@@ -29,7 +31,7 @@ def main():
     if not lock.tryLock(0):
         QMessageBox.warning(None, "Media-inator cannot start", "Close the other Media-inator window and try again. If none is open, check that your settings folder is writable. Do not delete settings or recovery data.")
         return 1
-    store = SettingsStore(folder / "settings.json")
+    store = ProcessSettingsStore(folder / "Hub.db")
     try:
         state = store.load()
     except SettingsError as exc:
@@ -42,11 +44,16 @@ def main():
         except (OSError, ValueError) as exc:
             QMessageBox.critical(None, "Cannot use test library", str(exc))
             return 1
-    window = Hub(store, state, args.test_library, live=not (args.sample or args.test_library),
-                 app_data=Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)),
-                 movie_catalog=args.movie_catalog.expanduser().resolve() if args.movie_catalog else None,
-                 music_catalog=args.music_catalog.expanduser().resolve() if args.music_catalog else None,
-                 paper_library=args.paper_library.expanduser().resolve() if args.paper_library else None)
+    try:
+        window = Hub(store, state, args.test_library, live=not (args.sample or args.test_library),
+                     app_data=Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)),
+                     movie_catalog=args.movie_catalog.expanduser().resolve() if args.movie_catalog else None,
+                     music_catalog=args.music_catalog.expanduser().resolve() if args.music_catalog else None,
+                     paper_library=args.paper_library.expanduser().resolve() if args.paper_library else None,
+                     collection_library=args.collection_library.expanduser().resolve() if args.collection_library else None)
+    except (SettingsError, OSError) as exc:
+        QMessageBox.critical(None, 'Cannot open Hub storage', str(exc))
+        return 1
     app.commitDataRequest.connect(window.commit_shutdown)
     window.show()
     return app.exec()

@@ -147,6 +147,9 @@ class KnowledgeItem:
     opened_at: str = ''
     trash_batch: str | None = None
 
+    rating: int | None = None
+    catalog_metadata: dict = field(default_factory=dict)
+
     @property
     def first_author(self):
         return self.authors[0] if self.authors else ''

@@ -99,3 +99,13 @@ class M14UiTests(unittest.TestCase):
         h.bookinator.library=None
 
 if __name__=='__main__':unittest.main()
+
+
+def tearDownModule():
+    # Dispose top-level Qt objects before QApplication/interpreter teardown.
+    from PyQt6.QtCore import QCoreApplication, QEvent
+    for widget in APP.topLevelWidgets():
+        if widget.parentWidget() is None:
+            widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    APP.processEvents()

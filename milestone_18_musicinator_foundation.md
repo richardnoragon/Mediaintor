@@ -1,5 +1,7 @@
 # M18 — Music-inator Foundation
 
+**Rating update (2026-10-03):** the [suite rating guideline](mediaintor%20hub/mediainator%20hub%20features.md#personal-ratings--required-for-all-modules) now applies: optional 1–5 stars, grey clickable dashes when unrated, Clear rating, independent of completion. Schema 1 ratings migrate once to schema 2 by dividing by two and rounding up, for all profiles, in one transaction; null stays null. This supersedes the original 1–10 decision. Old schema-1-only builds refuse upgraded catalogs.
+
 Review update (2026-09-26): real PyQt6 full suite **381 passed**, M18/M19 native Wayland tests **35 passed**, and installed M18/M19 tests **86 passed** after test-harness corrections. Targeted review also reproduced preservation defects; **acceptance remains OPEN**. See [compliance review and outstanding items](test_data/m18_m19_review/review.md). Earlier stand-in-only status below is historical evidence, not the latest verification result.
 
 Status: **Implemented and automatically verified candidate (2026-09-27); follow-up owner desktop checks passed; M18-G formal closure pending.** See [final implementation and test evidence](test_data/m18_m19_review/completion.md). Isolated acceptance launchers are available; Everyday is unchanged.
@@ -15,7 +17,7 @@ Make Music-inator the third working Hub module, following the Book-inator and Mo
 | Canonical model | **Album → Edition → Copy**, consistent with Movie → Edition → Copy. An edition (original CD, 2011 Remaster, Deluxe Box, Japanese pressing, vinyl) has its own disc structure and track list, because remasters and deluxe editions often differ in tracks, bonus material and discs. A copy is a physical item or a set of digital files (FLAC files, MP3 files, CD rip, physical CD). |
 | Artists | Stored as album fields, searchable and filterable, **not** separate records in M18: primary artist, other album artists and additional artists. Full artist pages (merging, name changes, featuring artists, soundtracks) are a later milestone (M19/M20) and can be derived from these fields without migrating the model. |
 | Browsing | The user can browse by **Albums, Artists, Genres or Years**; the data structure stays Album → Edition → Copy. |
-| Personal data (per profile) | **Rating 1–10** (shown as stars plus `n/10`) and **Favourite** (yes/no). Rating = quality, Favourite = personal meaning. |
+| Personal data (per profile) | **Rating 1–5** (shown as five star positions; no rating as `-----`) and **Favourite** (yes/no). Rating = quality, Favourite = personal meaning. |
 | Playback | **Play album** opens the album in the configured player or the system default. External player only. |
 | Explicitly not in M18 | Listening history, listened status, track ratings, built-in player, scrobbling, play counts, playlists, library synchronisation, Last.fm. |
 | Process | Full M18 candidate: decisions, milestone document, technical design, code, Hub integration, tests, help/README/CHANGELOG and constitution update; Qt tests run on the owner's KDE machine, as for M17. |

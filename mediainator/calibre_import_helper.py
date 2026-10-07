@@ -7,6 +7,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 import json, hashlib, uuid, zipfile, struct, tempfile, shutil
 import xml.etree.ElementTree as ET
 from mediainator.import_store import fingerprint, atomic_json, FINAL
+from mediainator.ebook_links import allowed_link, create_link
+from mediainator.file_import import finish_move
 
 
 def parse(path):
@@ -56,7 +58,7 @@ def execute(request):
     if __version__!='9.2.1':raise ValueError('Import adapter requires validated Calibre 9.2.1.')
     if not singleinstance('db'):raise RuntimeError('Waiting for library access. Close Calibre and readers, then Retry.')
     root=Path(request['library']).resolve(strict=True)
-    if not (root/'metadata.db').is_file() or any(p.is_symlink() for p in root.rglob('*')):raise ValueError('A local library without symlinks is required.')
+    if not (root/'metadata.db').is_file() or any(p.is_symlink() and not allowed_link(root,p) for p in root.rglob('*')):raise ValueError('A local library with only registered ebook links is required.')
     db=LibraryDatabase(str(root));api=db.new_api
     try:
         library_uuid=api.library_id
@@ -93,6 +95,12 @@ def execute(request):
         if batch['library_uuid']!=library_uuid or Path(batch['library']).resolve()!=root:raise ValueError('Recovery journal belongs to another library.')
         item=batch['items'][request['index']]
         if item['state'] in FINAL:return {'item':item}
+        mode=item.get('file_mode','copy')
+        if mode not in ('copy','move','link'):raise ValueError('Invalid file handling choice.')
+        def finish_file(target):
+            destination=api.format_abspath(target,item['format'])
+            if mode=='move':finish_move(item['source'],destination,item['hash'])
+            elif mode=='link':create_link(root,destination,item['source'],item['hash'])
         # Reconcile commit-before-ack and a partial metadata-only record by stable operation identity.
         wanted=item.get('destination_uuid') or item['operation_uuid']
         matches=[r for r in records if r['uuid']==wanted]
@@ -100,6 +108,7 @@ def execute(request):
         if len(matches)>1:raise ValueError('Ambiguous record identity; manual review required.')
         if target is not None and item.get('format') in api.formats(target):
             if fingerprint(api.format_abspath(target,item['format']))==item.get('hash'):
+                finish_file(target)
                 item.update(state='complete',destination_uuid=wanted,destination=target,warning='Verified existing completed import.')
                 atomic_json(path,batch);return {'item':item}
             item.update(state='failed',warning='Destination format is occupied by different contents. No overwrite.');atomic_json(path,batch);return {'item':item}
@@ -127,6 +136,7 @@ def execute(request):
             added=api.add_format(target,item['format'],str(staged),replace=False,run_hooks=False)
             if not added:raise ValueError('Destination format became occupied. No overwrite.')
             if fingerprint(api.format_abspath(target,item['format']))!=item['hash']:raise ValueError('Imported file contents could not be verified.')
+        finish_file(target)
         # Refresh the batch fingerprint for our own verified mutation, preserving detection of later external changes.
         records=[dict(id=i,uuid=api.field_for('uuid',i),title=api.field_for('title',i),authors=list(api.field_for('authors',i)),formats=list(api.formats(i))) for i in api.all_book_ids()]
         hashes={}

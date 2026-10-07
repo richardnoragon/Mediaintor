@@ -1,5 +1,7 @@
 # Media-inator Hub Overview
 
+**Current suite guideline (2026-10-03):** all present/future modules and updates require optional personal 1–5 star ratings, five grey clickable dashes when unrated, and Clear rating, unless an exception is explicitly specified. [Normative requirement](mediainator%20hub%20features.md#personal-ratings--required-for-all-modules). Implemented in source for Book, Movie, Music and Paper; earlier 1–10 rating decisions are superseded.
+
 M10 delivery scope: workspace persistence covers existing Hub/Book-inator tabs, active tab, selected book and geometry only. Shared search/filter preferences remain independent; hidden selections are explained with an explicit Clear All option. Critical operations block switching. External readers remain untouched, and docking/floating windows are not introduced. Broader reader restoration and windowing requirements below remain future scope. [Final M10 plan](../milestone_10_workspace_restore.md).
 
 Status: Planning. These documents record agreed product behaviour and open decisions, not implementation or released functionality. Initial direction: personal use, Linux, Book-inator first, one device, synchronisation later. Detailed feature deliverables remain open; see [First Release Scope](../first_release_scope.md).

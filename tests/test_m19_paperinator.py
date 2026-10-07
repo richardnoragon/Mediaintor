@@ -82,7 +82,7 @@ class PaperTabTests(unittest.TestCase):
 
     def test_sample_mode_is_read_only(self):
         tab = Paperinator(defaults(), lambda: True, None); self.addCleanup(tab.deleteLater)
-        self.assertFalse(tab.add_button.isEnabled()); self.assertFalse(tab.import_button.isEnabled())
+        self.assertFalse(tab.add_button.isEnabled()); self.assertFalse(tab.import_action.isEnabled())
         self.assertEqual(len(tab.visible), 3)
         self.assertIsNone(tab.add_item()); self.assertIsNone(tab.new_note())
         self.assertIn('Read-only', tab.note.text())
@@ -280,8 +280,10 @@ class PaperTabTests(unittest.TestCase):
                 APP.processEvents()
                 time.sleep(0.01)
         self.assertFalse(dialog.busy())
+        APP.processEvents()  # Deliver the queued scan-finished UI update.
         self.assertEqual(dialog.tree.topLevelItemCount(), 3)
-        self.assertFalse(dialog.confirm.isEnabled())                 # file handling must be chosen explicitly
+        self.assertTrue(dialog.confirm.isEnabled())                  # Move is the default
+        self.assertEqual(dialog.mode(), 'move')
         rows = {dialog.tree.topLevelItem(i).text(1): dialog.tree.topLevelItem(i) for i in range(3)}
         known = next(r for t, r in rows.items() if t.startswith('copy of known'))
         self.assertEqual(dialog.tree.itemWidget(known, 5).currentData(), 'skip')
@@ -289,7 +291,7 @@ class PaperTabTests(unittest.TestCase):
         box = dialog.tree.itemWidget(version, 5)
         self.assertIn('Add as new version of', box.itemText(1))
         box.setCurrentIndex(1)
-        dialog.managed.setChecked(True)
+        dialog.file_options.choice.setCurrentIndex(dialog.file_options.choice.findData('copy'))
         self.assertTrue(dialog.confirm.isEnabled())
         dialog.apply()
         deadline = time.monotonic() + 10
@@ -317,7 +319,7 @@ class PaperTabTests(unittest.TestCase):
         dialog.tree.setCurrentItem(dialog.tree.topLevelItem(0))
         document = pdf(self.docs / 'pre.pdf', b'pre')
         def choose(d):
-            d.referenced.setChecked(True); return ACCEPTED
+            d.file_options.choice.setCurrentIndex(d.file_options.choice.findData('link')); return ACCEPTED
         with patch('mediainator.paper_ui.QFileDialog.getOpenFileName', return_value=(str(document), '')), \
                 patch.object(FileChoiceDialog, 'exec', choose):
             dialog.add_file()

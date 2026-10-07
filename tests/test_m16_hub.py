@@ -83,7 +83,7 @@ class M16Tests(unittest.TestCase):
             if not module.available:
                 self.assertFalse(hub.module_tiles[module.id].isEnabled())
                 self.assertFalse(launch_module(module.id, hub))
-        self.assertFalse(launch_module('videoinator', hub))
+        self.assertFalse(launch_module('unknown-module', hub))
         launch_module('bookinator', hub); book = hub.bookinator
         launch_module('bookinator', hub)
         self.assertIs(hub.bookinator, book); self.assertEqual(hub.tabs.count(), 2)

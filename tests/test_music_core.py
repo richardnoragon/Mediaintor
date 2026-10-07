@@ -137,12 +137,12 @@ class StoreTests(unittest.TestCase):
 
     def test_personal_is_per_profile_and_keeps_revision(self):
         album_id = self.store.add_album(dict(title='The Wall'))
-        self.store.set_personal(album_id, True, 9)
+        self.store.set_personal(album_id, True, 5)
         other = MusicStore(self.store.path, str(uuid4()))
-        self.assertEqual((self.store.get(album_id).favourite, self.store.get(album_id).rating), (True, 9))
+        self.assertEqual((self.store.get(album_id).favourite, self.store.get(album_id).rating), (True, 5))
         self.assertEqual((other.get(album_id).favourite, other.get(album_id).rating), (False, None))
         self.assertEqual(self.store.get(album_id).revision, 0)
-        for bad in ((1, None), (True, 11), (True, 0)):
+        for bad in ((1, None), (True, 6), (True, 0), (True, True), (True, 1.5)):
             with self.assertRaises(MusicStoreError):
                 self.store.set_personal(album_id, *bad)
 
@@ -210,7 +210,7 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(before, movies.read_bytes())
         self.store.initialize()
         with sqlite3.connect(self.store.path) as db:
-            db.execute("UPDATE meta SET value='2' WHERE key='schema'")
+            db.execute("UPDATE meta SET value='99' WHERE key='schema'")
         with self.assertRaises(MusicStoreError):
             self.store.load()
         with self.assertRaises(MusicStoreError):

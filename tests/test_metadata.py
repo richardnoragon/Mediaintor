@@ -100,13 +100,14 @@ class MetadataTests(unittest.TestCase):
 
     def test_conflict_dialog_global_choices_and_cancel(self):
         from PyQt6.QtCore import QTimer
-        from PyQt6.QtWidgets import QPushButton
+        from PyQt6.QtWidgets import QComboBox, QDialogButtonBox
         draft=dict(RECORD,title='Mine',tags=['Mine'])
         result={'current':dict(RECORD,title='External',tags=['External']),'conflicts':['title','tags']}
         def choose_external():
             dialog=APP.activeModalWidget()
-            next(b for b in dialog.findChildren(QPushButton) if b.text()=='Use All Calibre Values').click()
-            dialog.accept()
+            policy=dialog.findChild(QComboBox, 'metadata_policy')
+            policy.setCurrentIndex(policy.findData('keep'))
+            dialog.findChild(QDialogButtonBox).button(QDialogButtonBox.StandardButton.Ok).click()
         QTimer.singleShot(0,choose_external)
         resolved=self.editor.resolve(result,draft)
         self.assertEqual(resolved['title'],'External');self.assertEqual(resolved['tags'],['External'])

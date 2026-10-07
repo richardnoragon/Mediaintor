@@ -67,7 +67,7 @@ class GuidanceTests(unittest.TestCase):
             hub=Hub(store,store.load(),live=True)
             hub.prerequisites.checked(Result('missing','missing','Install prerequisite.'))
             self.assertFalse(hub.prerequisites.choose.isEnabled())
-            self.assertFalse(hub.bookinator.import_button.isEnabled())
+            self.assertFalse(hub.bookinator.import_action.isEnabled())
             self.assertIn('metadata.db',hub.prerequisites.guide.text())
             with patch.object(hub,'open_books') as opening:
                 hub.prerequisites.checked(Result('verified','9.2.1','Ready.'))

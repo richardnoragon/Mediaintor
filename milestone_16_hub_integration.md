@@ -2,6 +2,12 @@
 
 Status: **M16-G PASSED; promoted to Everyday.** Build `0.1.0a1-c663cfd06375b1f1`. M15 is stopped Rollback; M14 and older installations are unchanged. See `test_data/m16_hub/acceptance.json` and `promotion.json`. Earlier stage notes below are historical and superseded.
 
+## Current source extension — separate-process modules (2026-10-04)
+
+The owner has confirmed separate top-level module windows and processes. The source now implements one instance per module, focus on repeated launch, asynchronous Hub lifecycle controls, heartbeat-based Unresponsive status, and reviewed close/restart. A frozen module must not block the Hub or another module. Busy remains optional future work. See [the revised technical design](technical_design_m16.md) and [Architecture](ARCHITECTURE.md) for the implementation and workspace behavior.
+
+This extension is available through the Latest Testing source launcher; it does not change the historical Everyday promotion recorded above. Desktop acceptance of the new execution model remains separate.
+
 ## Purpose
 
 Make the Hub the ecosystem's common control centre and module launcher, not a second book catalog. Support future modules without embedding their specialist collection behavior in the Hub.

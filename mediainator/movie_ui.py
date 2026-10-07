@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, QObject, QSize, Qt, QThread, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QIcon, QPainter, QPixmap
+from PyQt6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QAbstractItemView, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFileDialog, QFormLayout, QGroupBox,
     QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListView, QMenu, QMessageBox, QPlainTextEdit, QPushButton,
@@ -17,6 +17,9 @@ from PyQt6.QtWidgets import (
 
 from .movie_catalog import EDITION_FORMATS, SAMPLE_MOVIES, STATUSES, WATCHED, find_movies, sort_key
 from .movie_store import ConflictError, MovieStoreError, validate_movie
+
+from .rating_ui import RatingSelector
+from .ratings import stars
 
 SORTS = ('Title A–Z', 'Title Z–A', 'Year (newest first)', 'Year (oldest first)')
 COLUMNS = ('Title', 'Year', 'Director', 'Genres', 'Formats', 'Status', 'Rating')
@@ -99,9 +102,9 @@ class MovieModel(QAbstractTableModel):
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
             values = (movie.title, str(movie.year or ''), ', '.join(movie.directors), ', '.join(movie.genres),
                       ' / '.join(movie.formats) or 'No editions', movie.status,
-                      f'{movie.rating}/10' if movie.rating is not None else 'No rating')
+                      stars(movie.rating))
             if self.grid:
-                return '\n'.join((movie.display_title, values[4], movie.status))
+                return '\n'.join((movie.display_title, values[4], movie.status, stars(movie.rating)))
             return values[index.column()]
         if role == Qt.ItemDataRole.DecorationRole and self.grid:
             if movie.id not in self.icons:
@@ -178,12 +181,13 @@ class Movieinator(QWidget):
 
         actions = QHBoxLayout()
         self.add_button = QPushButton('Add movie…'); self.add_button.clicked.connect(self.add_movie)
-        self.import_button = QPushButton('Import files / scan folder…'); self.import_button.clicked.connect(self.open_import)
-        self.player_button = QPushButton(); self.player_button.clicked.connect(self.choose_player)
-        self.reload_button = QPushButton('Reload catalog'); self.reload_button.clicked.connect(lambda: self.reload(explicit=True))
-        for button in (self.add_button, self.import_button, self.player_button, self.reload_button):
+        self.import_action = QAction('Import files / scan folder…', self); self.import_action.triggered.connect(self.open_import)
+        self.player_action = QAction('', self); self.player_action.triggered.connect(self.choose_player)
+        self.reload_action = QAction('Refresh', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
+        for button in (self.add_button, self.import_action, self.player_action, self.reload_action):
             button.setEnabled(store is not None)
-            actions.addWidget(button)
+            if isinstance(button, QPushButton):
+                actions.addWidget(button)
         actions.addStretch()
         layout.addLayout(actions)
         self.update_player_label()
@@ -228,9 +232,9 @@ class Movieinator(QWidget):
         layout.addWidget(self.detail)
         personal = QHBoxLayout()
         self.watched = QCheckBox('Watched'); self.watched.setToolTip('Your own watched status. Other profiles keep their own.')
-        self.rating = QComboBox(); self.rating.addItems(['No rating'] + [f'{n} / 10' for n in range(1, 11)])
+        self.rating = RatingSelector()
         self.rating.setAccessibleName('Your rating')
-        personal.addWidget(self.watched); personal.addWidget(QLabel('Your rating:')); personal.addWidget(self.rating); personal.addStretch()
+        personal.addWidget(self.watched); personal.addWidget(self.rating); personal.addStretch()
         layout.addLayout(personal)
         self.files = QHBoxLayout(); layout.addLayout(self.files)
         manage = QHBoxLayout()
@@ -271,7 +275,7 @@ class Movieinator(QWidget):
             self.movies = self.store.load()
             self.signature = self.store.signature()
             self.load_error = ''
-            self.note.setText(f'Movie catalog · {len(self.movies)} movies · Files stay where they are; nothing is moved or deleted.')
+            self.note.setText(f'Movie catalog · {len(self.movies)} movies · Import files by copying, moving or linking them.')
             activity_resolve(self, 'Movie catalog', str(self.store.path))
         except MovieStoreError as exc:
             self.load_error = str(exc)
@@ -279,11 +283,11 @@ class Movieinator(QWidget):
             activity_record(self, 'Movie catalog', str(self.store.path), outcome='failure', pending=True,
                             source=dict(kind='movie_catalog', path=str(self.store.path)), details=dict(error=str(exc)),
                             deduplicate=True)
-            for button in (self.add_button, self.import_button):
+            for button in (self.add_button, self.import_action):
                 button.setEnabled(False)
             self.rebuild_filters(); self.render()
             return False
-        for button in (self.add_button, self.import_button):
+        for button in (self.add_button, self.import_action):
             button.setEnabled(True)
         self.rebuild_filters()
         self.render()
@@ -416,8 +420,7 @@ class Movieinator(QWidget):
                              ', '.join(movie.genres), f'{movie.runtime} min' if movie.runtime else '') if p]
         if facts:
             lines.append(' · '.join(facts))
-        if movie.rating:
-            lines.append('Your rating: ' + '★' * movie.rating + '☆' * (10 - movie.rating) + f' {movie.rating}/10')
+        lines.append('Your rating: ' + stars(movie.rating))
         if movie.cast:
             lines.append('Cast: ' + ', '.join(movie.cast[:8]) + (' …' if len(movie.cast) > 8 else ''))
         if movie.synopsis:
@@ -441,7 +444,7 @@ class Movieinator(QWidget):
         try:
             self.store.set_personal(movie.id, watched, rating)
         except MovieStoreError as exc:
-            QMessageBox.warning(self, 'Watched status not saved', f'{exc}\nThe previous value was kept.')
+            QMessageBox.warning(self, 'Watched status or rating not saved', f'{exc}\nThe previous value was kept.')
             self.rendering = True
             self.watched.setChecked(movie.watched); self.rating.setCurrentIndex(movie.rating or 0)
             self.rendering = False
@@ -451,8 +454,8 @@ class Movieinator(QWidget):
     # -- playback -------------------------------------------------------------------------
     def update_player_label(self):
         command = self.state.get('movie_player', '')
-        self.player_button.setText('Player: ' + (command.split()[0] if command.strip() else 'System default') + '…')
-        self.player_button.setToolTip('Movies open in an external player. Movie-inator does not track or close it.')
+        self.player_action.setText('Player: ' + (command.split()[0] if command.strip() else 'System default') + '…')
+        self.player_action.setToolTip('Movies open in an external player. Movie-inator does not track or close it.')
 
     def choose_player(self):
         from .movie_player import PlayerError, validate_command
@@ -648,6 +651,8 @@ class MovieEditor(QDialog):
                               ('Private notes', self.notes)):
             form.addRow(label, widget)
         layout.addLayout(form)
+        from .catalog_download_ui import attach_catalog_ui
+        attach_catalog_ui(self, layout, 'movie')
         self.first_edition = None
         if movie is None:
             box = QGroupBox('First edition (optional)'); edition_form = QFormLayout(box)
@@ -678,6 +683,8 @@ class MovieEditor(QDialog):
     # draft values
     def fill(self, movie):
         self.baseline = self.values_of(movie)
+        from .catalog_download_ui import fill_catalog_ui
+        fill_catalog_ui(self, self.baseline)
         self.title.setText(self.baseline['title']); self.original_title.setText(self.baseline['original_title'])
         self.year.setText(str(self.baseline['year'] or '')); self.runtime.setText(str(self.baseline['runtime'] or ''))
         self.directors.setPlainText('\n'.join(self.baseline['directors'])); self.cast.setPlainText('\n'.join(self.baseline['cast']))
@@ -689,10 +696,10 @@ class MovieEditor(QDialog):
     def values_of(movie):
         if movie is None:
             return dict(title='', original_title='', year=None, runtime=None, directors=[], cast=[], genres=[],
-                        synopsis='', cover='', notes='')
+                        synopsis='', cover='', notes='', catalog_metadata={})
         return dict(title=movie.title, original_title=movie.original_title, year=movie.year, runtime=movie.runtime,
                     directors=list(movie.directors), cast=list(movie.cast), genres=list(movie.genres),
-                    synopsis=movie.synopsis, cover=movie.cover, notes=movie.notes)
+                    synopsis=movie.synopsis, cover=movie.cover, notes=movie.notes, catalog_metadata=movie.catalog_metadata)
 
     def raw_values(self):
         def number(text):
@@ -703,7 +710,7 @@ class MovieEditor(QDialog):
         return dict(title=self.title.text(), original_title=self.original_title.text(), year=number(self.year.text()),
                     runtime=number(self.runtime.text()), directors=split_names(self.directors.toPlainText()),
                     cast=split_names(self.cast.toPlainText()), genres=split_list(self.genres.text()),
-                    synopsis=self.synopsis.toPlainText(), cover=self.cover.text(), notes=self.notes.toPlainText())
+                    synopsis=self.synopsis.toPlainText(), cover=self.cover.text(), notes=self.notes.toPlainText(), catalog_metadata=self.catalog_metadata)
 
     def changes(self):
         values = self.raw_values()
@@ -1025,8 +1032,10 @@ class MovieImportDialog(QDialog):
         self.setAcceptDrops(True)
         self.resize(900, 600)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel('Choose video files or folders, or drop them here. Files are catalogued where they are: '
-                                'nothing is copied, moved, renamed or deleted. Files with the same title and year become '
+        from .import_options import ImportOptions
+        self.file_options = ImportOptions(owner); layout.addWidget(self.file_options)
+        layout.addWidget(QLabel('Choose video files or folders, or drop them here. Choose how files are stored. '
+                                'Files with the same title and year become '
                                 'one movie with several editions. Review the preview, then confirm.'))
         self.sources = QLabel('No files or folders chosen.'); self.sources.setWordWrap(True); layout.addWidget(self.sources)
         bar = QHBoxLayout()
@@ -1203,6 +1212,7 @@ class MovieImportDialog(QDialog):
         if not decisions:
             self.status.setText('Nothing selected to import.'); return
         store = self.owner.store
+        file_mode = self.file_options.mode()
         self.applying = True; self.stop_requested = False
         self.confirm.setEnabled(False); self.stop_button.setEnabled(True)
         done, failed, details = 0, 0, []
@@ -1217,9 +1227,9 @@ class MovieImportDialog(QDialog):
                     if problems:
                         raise MovieStoreError(' '.join(problems) + ' Build the preview again to review the current files.')
                     if target:
-                        store.apply_group('attach', group.editions(), movie_id=target)
+                        store.apply_group('attach', group.editions(), movie_id=target, file_mode=file_mode)
                     else:
-                        store.apply_group('create', group.editions(), title=title, year=year, runtime=group.runtime())
+                        store.apply_group('create', group.editions(), title=title, year=year, runtime=group.runtime(), file_mode=file_mode)
                     known = store.known_paths()
                 except MovieStoreError as exc:
                     failed += 1

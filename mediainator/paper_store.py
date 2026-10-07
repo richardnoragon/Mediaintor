@@ -8,7 +8,7 @@ Each Hub profile owns one library directory:
 
 Referenced files stay where they are: nothing here moves, renames, overwrites or
 deletes a referenced file, and an original from which a managed copy was made is
-never touched. Normal removal is a recoverable trash batch in the database; managed
+retained unless Move was explicitly selected. Normal removal is a recoverable trash batch in the database; managed
 files are deleted only by an explicit, previewed permanent deletion, coordinated by an
 operation record so an interruption can be completed on the next start.
 
@@ -33,7 +33,7 @@ from .paper_model import (
     KnowledgeItem, Library, Note, SavedSearch, TrashBatch, Version, clean_doi, default_criteria, safe_filename,
 )
 
-SCHEMA = 1
+SCHEMA = 3
 KIND = 'paper'
 TEXT_LIMIT = 20000
 NOTE_LIMIT = 1_000_000
@@ -62,11 +62,11 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS items(
     id TEXT PRIMARY KEY, type TEXT NOT NULL, title TEXT NOT NULL, authors TEXT NOT NULL DEFAULT '[]', year INTEGER,
     venue TEXT NOT NULL DEFAULT '', abstract TEXT NOT NULL DEFAULT '', keywords TEXT NOT NULL DEFAULT '[]',
-    doi TEXT NOT NULL DEFAULT '', identifiers TEXT NOT NULL DEFAULT '[]', url TEXT NOT NULL DEFAULT '',
+    catalog_metadata TEXT NOT NULL DEFAULT '{}', doi TEXT NOT NULL DEFAULT '', identifiers TEXT NOT NULL DEFAULT '[]', url TEXT NOT NULL DEFAULT '',
     tags TEXT NOT NULL DEFAULT '[]', reading TEXT NOT NULL DEFAULT 'Unread', handling TEXT NOT NULL DEFAULT 'Inbox',
     needs_review INTEGER NOT NULL DEFAULT 0, key_reference INTEGER NOT NULL DEFAULT 0, favorite INTEGER NOT NULL DEFAULT 0,
     preferred_version_id TEXT, revision INTEGER NOT NULL DEFAULT 0, added_at TEXT NOT NULL, modified_at TEXT NOT NULL,
-    opened_at TEXT NOT NULL DEFAULT '', trash_batch TEXT);
+    opened_at TEXT NOT NULL DEFAULT '', trash_batch TEXT, rating INTEGER CHECK(rating BETWEEN 1 AND 5));
 CREATE TABLE IF NOT EXISTS versions(
     id TEXT PRIMARY KEY, item_id TEXT NOT NULL REFERENCES items(id) ON DELETE CASCADE, label TEXT NOT NULL,
     kind TEXT NOT NULL, year INTEGER, doi TEXT NOT NULL DEFAULT '', venue TEXT NOT NULL DEFAULT '',
@@ -106,7 +106,7 @@ CREATE INDEX IF NOT EXISTS connections_source ON connections(source_type, source
 CREATE INDEX IF NOT EXISTS connections_target ON connections(target_type, target_id)
 """
 
-ITEM_FIELDS = ('type', 'title', 'authors', 'year', 'venue', 'abstract', 'keywords', 'doi', 'identifiers', 'url', 'tags')
+ITEM_FIELDS = ('type', 'title', 'authors', 'year', 'venue', 'abstract', 'keywords', 'doi', 'identifiers', 'url', 'tags', 'catalog_metadata')
 VERSION_FIELDS = ('label', 'kind', 'year', 'doi', 'venue', 'notes')
 NOTE_FIELDS = ('title', 'body', 'kind', 'item_id')
 CRITERIA_KEYS = set(default_criteria())
@@ -193,7 +193,11 @@ def validate_item(fields):
         if key not in fields:
             continue
         value = fields[key]
-        if key == 'type':
+        if key == 'catalog_metadata':
+            from .download_metadata import validate_catalog_metadata
+            try: out[key] = validate_catalog_metadata(value)
+            except ValueError as exc: raise PaperStoreError(str(exc)) from exc
+        elif key == 'type':
             if value not in ITEM_TYPES:
                 raise PaperStoreError('Unsupported item type.')
             out[key] = value
@@ -343,11 +347,11 @@ class PaperStore:
         except sqlite3.Error:
             pass
 
-    def _check_meta(self, db):
+    def _check_meta(self, db, allow_legacy=False):
         row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
         if row is None or not row[0].isdigit():
             raise PaperStoreError('The Paper-inator library is damaged (no schema version). It was not changed.')
-        if int(row[0]) != SCHEMA:
+        if int(row[0]) != SCHEMA and not (allow_legacy and int(row[0]) in (1, 2)):
             raise PaperStoreError('The Paper-inator library was created by a newer or unsupported version. It was not changed.')
         kind = db.execute("SELECT value FROM meta WHERE key='kind'").fetchone()
         if kind is None or kind[0] != KIND:
@@ -359,7 +363,14 @@ class PaperStore:
     def _ensure(self, db):
         existing = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if 'meta' in existing:
-            self._check_meta(db)
+            self._check_meta(db, allow_legacy=True)
+            version = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0]
+            if version == '1':
+                db.execute('ALTER TABLE items ADD COLUMN rating INTEGER CHECK(rating BETWEEN 1 AND 5)')
+                db.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
+            if version in ('1', '2'):
+                db.execute("ALTER TABLE items ADD COLUMN catalog_metadata TEXT NOT NULL DEFAULT '{}'")
+                db.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
             return
         if existing:
             raise PaperStoreError('This file is not a Paper-inator library. It was not changed.')
@@ -403,7 +414,11 @@ class PaperStore:
                 return None
             if 'meta' not in names:
                 raise PaperStoreError('This file is not a Paper-inator library.')
-            self._check_meta(db)
+            self._check_meta(db, allow_legacy=True)
+            if db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()[0] in ('1', '2'):
+                db.close()
+                self.initialize()
+                return self._read()
         except sqlite3.Error as exc:
             db.close()
             raise PaperStoreError(f'Cannot read the Paper-inator library: {exc}') from exc
@@ -464,7 +479,7 @@ class PaperStore:
                 tuple(json.loads(i['keywords'])), i['doi'], tuple(tuple(x) for x in json.loads(i['identifiers'])), i['url'],
                 tuple(json.loads(i['tags'])), i['reading'], i['handling'], bool(i['needs_review']), bool(i['key_reference']),
                 bool(i['favorite']), i['preferred_version_id'], tuple(versions.get(i['id'], ())), i['revision'],
-                i['added_at'], i['modified_at'], i['opened_at'], i['trash_batch'])
+                i['added_at'], i['modified_at'], i['opened_at'], i['trash_batch'], i['rating'], json.loads(i['catalog_metadata']))
             (trashed_items if item.trash_batch else items).append(item)
         notes, trashed_notes = [], []
         for n in db.execute('SELECT * FROM notes'):
@@ -553,7 +568,7 @@ class PaperStore:
         return dict(type=fields.get('type', 'Research paper'), title=fields['title'], authors=dump('authors'),
                     year=fields.get('year'), venue=fields.get('venue', ''), abstract=fields.get('abstract', ''),
                     keywords=dump('keywords'), doi=fields.get('doi', ''), identifiers=dump('identifiers'),
-                    url=fields.get('url', ''), tags=dump('tags'))
+                    url=fields.get('url', ''), tags=dump('tags'), catalog_metadata=json.dumps(fields.get('catalog_metadata', {}), ensure_ascii=False))
 
     def _insert_item(self, db, fields, states=None):
         states = states or {}
@@ -562,9 +577,9 @@ class PaperStore:
         reading = states.get('reading', 'Unread'); handling = states.get('handling', 'Inbox')
         if reading not in READING or handling not in HANDLING:
             raise PaperStoreError('Invalid reading or handling state.')
-        db.execute('''INSERT INTO items(id,type,title,authors,year,venue,abstract,keywords,doi,identifiers,url,tags,reading,
+        db.execute('''INSERT INTO items(id,type,title,authors,year,venue,abstract,keywords,doi,identifiers,url,tags,catalog_metadata,reading,
             handling,needs_review,key_reference,favorite,revision,added_at,modified_at)
-            VALUES(:id,:type,:title,:authors,:year,:venue,:abstract,:keywords,:doi,:identifiers,:url,:tags,:reading,:handling,
+            VALUES(:id,:type,:title,:authors,:year,:venue,:abstract,:keywords,:doi,:identifiers,:url,:tags,:catalog_metadata,:reading,:handling,
             :needs_review,:key_reference,:favorite,0,:at,:at)''',
                    dict(self._item_row(fields), id=item_id, at=stamp, reading=reading, handling=handling,
                         needs_review=int(bool(states.get('needs_review'))), key_reference=int(bool(states.get('key_reference'))),
@@ -602,11 +617,21 @@ class PaperStore:
                 raise ConflictError('This item was changed elsewhere since you opened it.', self._item_object(db, item_id))
             current = dict(type=row['type'], title=row['title'], authors=json.loads(row['authors']), year=row['year'],
                            venue=row['venue'], abstract=row['abstract'], keywords=json.loads(row['keywords']),
-                           doi=row['doi'], identifiers=json.loads(row['identifiers']), url=row['url'], tags=json.loads(row['tags']))
+                           doi=row['doi'], identifiers=json.loads(row['identifiers']), url=row['url'], tags=json.loads(row['tags']), catalog_metadata=json.loads(row['catalog_metadata']))
             merged = dict(current, **fields)
             db.execute('''UPDATE items SET type=:type, title=:title, authors=:authors, year=:year, venue=:venue,
-                abstract=:abstract, keywords=:keywords, doi=:doi, identifiers=:identifiers, url=:url, tags=:tags,
+                abstract=:abstract, keywords=:keywords, doi=:doi, identifiers=:identifiers, url=:url, tags=:tags, catalog_metadata=:catalog_metadata,
                 revision=revision+1, modified_at=:at WHERE id=:id''', dict(self._item_row(merged), id=item_id, at=now()))
+
+    def set_rating(self, item_id, rating):
+        from .ratings import validate_rating
+        try:
+            validate_rating(rating)
+        except ValueError as exc:
+            raise PaperStoreError(str(exc)) from exc
+        with self._write() as db:
+            self._active_item(db, item_id)
+            db.execute('UPDATE items SET rating=?, modified_at=? WHERE id=?', (rating, now(), item_id))
 
     def set_states(self, item_ids, reading=None, handling=None, flags=None):
         """Change reading progress, handling state and/or flags of the given items. The
@@ -767,6 +792,9 @@ class PaperStore:
         """Prepare a file for insertion; yields a dict for the files row. For managed
         copies the verified copy is moved into place just before commit and removed
         again (it is our own copy) if the transaction fails."""
+        moving = mode == 'move'
+        if moving:
+            mode = 'managed'
         source = canonical(source)
         if not os.path.isfile(source):
             raise PaperStoreError(f'The file is no longer available: {source}')
@@ -795,6 +823,12 @@ class PaperStore:
                 final.unlink(missing_ok=True)
             staged.unlink(missing_ok=True)
             raise
+        if moving:
+            from .file_import import finish_move
+            try:
+                finish_move(source, final, sha)
+            except (OSError, ValueError) as exc:
+                raise PaperStoreError('Document saved; source retained: ' + str(exc)) from exc
 
     def _insert_file(self, db, version_id, row, role='document', label='', text=''):
         if role not in FILE_ROLES:

@@ -1,8 +1,8 @@
 """Movie-inator catalog storage (SQLite). No Qt.
 
 The catalog is owned by Media-inator and lives beside other application data, never
-inside media folders. Video files are referenced in place: nothing here moves,
-renames or deletes a file. Personal activity (watched, rating) is stored per profile.
+inside media folders. Imports may copy, move or reference video files; catalog
+removal leaves files on disk. Personal activity (watched, rating) is stored per profile.
 Every change runs in one IMMEDIATE transaction; a movie's revision number detects
 edits made elsewhere since a draft was loaded.
 """
@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 
 from .movie_catalog import COPY_KINDS, EDITION_FORMATS, Copy, Edition, Movie
 
-SCHEMA = 1
+SCHEMA = 3
 TEXT_LIMIT = 20000
 LIST_LIMIT = 200
 
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS movies(
     id TEXT PRIMARY KEY, title TEXT NOT NULL, original_title TEXT NOT NULL DEFAULT '',
     year INTEGER, directors TEXT NOT NULL DEFAULT '[]', cast_list TEXT NOT NULL DEFAULT '[]',
     genres TEXT NOT NULL DEFAULT '[]', runtime INTEGER, synopsis TEXT NOT NULL DEFAULT '',
-    cover TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '',
+    cover TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', catalog_metadata TEXT NOT NULL DEFAULT '{}',
     revision INTEGER NOT NULL DEFAULT 0, added_at TEXT NOT NULL, modified_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS editions(
     id TEXT PRIMARY KEY, movie_id TEXT NOT NULL REFERENCES movies(id) ON DELETE CASCADE,
@@ -61,7 +61,7 @@ CREATE INDEX IF NOT EXISTS editions_movie ON editions(movie_id);
 CREATE INDEX IF NOT EXISTS copies_edition ON copies(edition_id);
 """
 
-MOVIE_FIELDS = ('title', 'original_title', 'year', 'directors', 'cast', 'genres', 'runtime', 'synopsis', 'cover', 'notes')
+MOVIE_FIELDS = ('title', 'original_title', 'year', 'directors', 'cast', 'genres', 'runtime', 'synopsis', 'cover', 'notes', 'catalog_metadata')
 
 
 def _text(value, name, required=False, limit=TEXT_LIMIT):
@@ -107,7 +107,11 @@ def validate_movie(fields):
         if key not in fields:
             continue
         value = fields[key]
-        if key == 'title':
+        if key == 'catalog_metadata':
+            from .download_metadata import validate_catalog_metadata
+            try: out[key] = validate_catalog_metadata(value)
+            except ValueError as exc: raise MovieStoreError(str(exc)) from exc
+        elif key == 'title':
             out[key] = _text(value, 'title', required=True, limit=500)
         elif key in ('original_title', 'cover'):
             out[key] = _text(value, key.replace('_', ' '), limit=4096)
@@ -188,8 +192,18 @@ class MovieStore:
             row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
             if row is None or not row[0].isdigit():
                 raise MovieStoreError('The movie catalog is damaged (no schema version). It was not changed.')
-            if int(row[0]) != SCHEMA:
+            if int(row[0]) not in (1, 2, SCHEMA):
                 raise MovieStoreError('The movie catalog was created by a newer or unsupported version. It was not changed.')
+            if int(row[0]) == 1:
+                invalid = db.execute("SELECT 1 FROM personal WHERE rating IS NOT NULL AND "
+                                     "(typeof(rating) != 'integer' OR rating NOT BETWEEN 1 AND 10) LIMIT 1").fetchone()
+                if invalid:
+                    raise MovieStoreError('Invalid legacy rating; catalog was not changed.')
+                db.execute('UPDATE personal SET rating=(rating + 1) / 2 WHERE rating IS NOT NULL')
+                db.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
+            if int(row[0]) in (1, 2):
+                db.execute("ALTER TABLE movies ADD COLUMN catalog_metadata TEXT NOT NULL DEFAULT '{}'")
+                db.execute("UPDATE meta SET value=? WHERE key='schema'", (str(SCHEMA),))
             return
         if existing:
             raise MovieStoreError('This file is not a Movie-inator catalog. It was not changed.')
@@ -230,6 +244,10 @@ class MovieStore:
             if 'meta' not in names:
                 raise MovieStoreError('This file is not a Movie-inator catalog.')
             row = db.execute("SELECT value FROM meta WHERE key='schema'").fetchone()
+            if row is not None and row[0] in ('1', '2'):
+                db.close()
+                self.initialize()
+                return self._read()
             if row is None or row[0] != str(SCHEMA):
                 raise MovieStoreError('The movie catalog was created by a newer or unsupported version. It was not changed.')
         except sqlite3.Error as exc:
@@ -279,7 +297,7 @@ class MovieStore:
             m['id'], m['title'], m['year'], m['original_title'], tuple(json.loads(m['directors'])),
             tuple(json.loads(m['cast_list'])), tuple(json.loads(m['genres'])), m['runtime'], m['synopsis'],
             m['cover'], m['notes'], m['revision'], tuple(by_movie.get(m['id'], ())),
-            bool(m['watched']), m['rating']) for m in movies)
+            bool(m['watched']), m['rating'], json.loads(m['catalog_metadata'])) for m in movies)
 
     def get(self, movie_id):
         found = ()
@@ -315,7 +333,7 @@ class MovieStore:
                     cast_list=json.dumps(fields.get('cast', []), ensure_ascii=False),
                     genres=json.dumps(fields.get('genres', []), ensure_ascii=False),
                     runtime=fields.get('runtime'), synopsis=fields.get('synopsis', ''),
-                    cover=fields.get('cover', ''), notes=fields.get('notes', ''))
+                    cover=fields.get('cover', ''), notes=fields.get('notes', ''), catalog_metadata=json.dumps(fields.get('catalog_metadata', {}), ensure_ascii=False))
 
     def add_movie(self, fields, editions=()):
         """Create a movie. `editions` is a list of dict(label, format, notes, copies=[copy dicts])."""
@@ -326,8 +344,8 @@ class MovieStore:
         with self._write() as db:
             row = self._movie_row(fields)
             stamp = now()
-            db.execute('''INSERT INTO movies(id,title,original_title,year,directors,cast_list,genres,runtime,synopsis,cover,notes,revision,added_at,modified_at)
-                VALUES(:id,:title,:original_title,:year,:directors,:cast_list,:genres,:runtime,:synopsis,:cover,:notes,0,:at,:at)''',
+            db.execute('''INSERT INTO movies(id,title,original_title,year,directors,cast_list,genres,runtime,synopsis,cover,notes,catalog_metadata,revision,added_at,modified_at)
+                VALUES(:id,:title,:original_title,:year,:directors,:cast_list,:genres,:runtime,:synopsis,:cover,:notes,:catalog_metadata,0,:at,:at)''',
                        dict(row, id=movie_id, at=stamp))
             for position, edition in enumerate(editions):
                 self._insert_edition(db, movie_id, edition, position)
@@ -383,14 +401,14 @@ class MovieStore:
             self._bump(db, movie_id, expected_revision)
             row = self._movie_row({**self._current_fields(db, movie_id), **fields})
             db.execute('''UPDATE movies SET title=:title, original_title=:original_title, year=:year, directors=:directors,
-                cast_list=:cast_list, genres=:genres, runtime=:runtime, synopsis=:synopsis, cover=:cover, notes=:notes WHERE id=:id''',
+                cast_list=:cast_list, genres=:genres, runtime=:runtime, synopsis=:synopsis, cover=:cover, notes=:notes, catalog_metadata=:catalog_metadata WHERE id=:id''',
                        dict(row, id=movie_id))
 
     def _current_fields(self, db, movie_id):
         movie = self._load(db, movie_id)[0]
         return dict(title=movie.title, original_title=movie.original_title, year=movie.year, directors=list(movie.directors),
                     cast=list(movie.cast), genres=list(movie.genres), runtime=movie.runtime, synopsis=movie.synopsis,
-                    cover=movie.cover, notes=movie.notes)
+                    cover=movie.cover, notes=movie.notes, catalog_metadata=movie.catalog_metadata)
 
     def remove_movie(self, movie_id):
         """Remove the catalog entry only. Video files are never touched."""
@@ -461,7 +479,7 @@ class MovieStore:
         """This profile's watched flag and rating. Catalog revision is unchanged."""
         if type(watched) is not bool:
             raise MovieStoreError('Invalid watched status.')
-        rating = _int(rating, 'rating', 1, 10)
+        rating = _int(rating, 'rating', 1, 5)
         with self._write() as db:
             if db.execute('SELECT 1 FROM movies WHERE id=?', (movie_id,)).fetchone() is None:
                 raise MovieStoreError('This movie is no longer in the catalog.')
@@ -469,7 +487,15 @@ class MovieStore:
                 ON CONFLICT(profile_id,movie_id) DO UPDATE SET watched=excluded.watched, rating=excluded.rating,
                 modified_at=excluded.modified_at''', (self.profile_id, movie_id, int(watched), rating, now()))
 
-    def apply_group(self, action, editions, *, title=None, year=None, runtime=None, movie_id=None):
+    def apply_group(self, action, editions, *, file_mode='link', **fields):
+        from .file_import import placed_editions
+        try:
+            with placed_editions(editions, self.path.parent / (self.path.stem + '-files'), file_mode) as placed:
+                return self._apply_group(action, placed, **fields)
+        except (OSError, ValueError) as exc:
+            raise MovieStoreError(str(exc)) from exc
+
+    def _apply_group(self, action, editions, *, title=None, year=None, runtime=None, movie_id=None):
         """Apply one confirmed scan/import group in a single transaction.
 
         editions: [dict(label, format, copies=[copy dicts])]. 'create' makes a new movie;

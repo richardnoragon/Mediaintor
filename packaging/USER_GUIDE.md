@@ -1,3 +1,19 @@
+## Central Hub administration and module data
+
+The current source uses Hub.db for local user/profile identities, preferences, module settings and library connections. Each module retains a separate content database. Bookinator.db stores app-owned ratings/progress; Calibre remains the main book catalog. Multiple users and role-based access are deferred.
+
+Close all module windows before first migration. Existing settings.json is imported once and retained unchanged. Book rating/progress JSON is migrated on first access and retained. Back up the new databases, managed files, Calibre library and existing recovery/workspace/activity files. Old JSON is no longer authoritative after migration.
+
+Book metadata editing offers Review metadata changes with Keep existing, Overwrite and Merge. Merge combines authors/tags and fills empty fields; conflicting values require a choice. Save metadata still performs the protected Calibre write.
+
+## Separate module windows
+
+The Hub launches each module in its own process and window. Select a running module's button to focus it; a second instance is not created. Status labels show Installed, Starting, Running, Unresponsive or Error. Missing UI heartbeats mark a module Unresponsive while the Hub and other modules remain usable.
+
+Right-click a module button for Close or Restart (normal unsaved-work review), or Force close / Force restart (confirmation required; unsaved edits are lost). Close the Hub to request normal closure of all modules. Resolve any pending reviews or force-close an unresponsive module to finish exiting. Use the Hub's Activity and recovery menu to open a module's operation history. Shared settings remain available in Settings, and apply to separate windows.
+
+Named workspace restoration is asynchronous. A cancelled or failed module restore leaves already completed window changes in place and pauses workspace autosave until you retry or reload the workspace list. Module windows remember their own geometry.
+
 # Media-inator personal preview
 
 Start Media-inator from the application menu. The Hub starts Book-inator as a

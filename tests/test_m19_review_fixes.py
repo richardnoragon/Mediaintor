@@ -74,7 +74,7 @@ class ReviewFixes(unittest.TestCase):
         size,sha=fingerprint(source)
         dialog=panel.open_import()
         dialog.preview_ready(ImportPlan([Proposal(str(source),size,sha,{'title':'Worker test'}, {})],[],{}))
-        dialog.managed.setChecked(True)
+        dialog.file_options.choice.setCurrentIndex(dialog.file_options.choice.findData('copy'))
         entered=threading.Event();release=threading.Event();threads=[]
         original=self.store._stage_copy
         def slow(*args,**kwargs):

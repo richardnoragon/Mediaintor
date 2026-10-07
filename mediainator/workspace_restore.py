@@ -19,10 +19,10 @@ def bounded_rect(rect,available):
 
 
 class WorkspaceController(QObject):
-    def __init__(self,hub):
+    def __init__(self,hub,path=None):
         super().__init__(hub);self.hub=hub;self.applying=False;self.pending=None;self.disabled=False
         self.transaction=None;self.generation=0;self.last_error=''
-        self.store=WorkspaceStore(hub.store.path.parent/'workspaces.json',hub.state['profile_id'],hub.state['device_id'],capture(hub,allow_busy=True))
+        self.store=WorkspaceStore(path or hub.store.path.parent/'workspaces.json',hub.state['profile_id'],hub.state['device_id'],capture(hub,allow_busy=True))
         self.starting=True;self.timer=QTimer(self);self.timer.setInterval(250);self.timer.timeout.connect(self.tick);self.timer.start()
         app=QGuiApplication.instance();app.screenRemoved.connect(self.screen_changed);app.screenAdded.connect(self.watch_screen)
         for screen in app.screens():self.watch_screen(screen)
@@ -103,8 +103,13 @@ class WorkspaceController(QObject):
         papers=getattr(self.hub,'paperinator',None)
         if 'paperinator' not in value['modules'] and papers:self.hub.remove_papers()
         elif 'paperinator' in value['modules'] and not papers:self.hub.open_papers()
+        from .collection_specs import SPECS
+        for module_id in SPECS:
+            opened=module_id in self.hub.collections
+            if module_id in value['modules'] and not opened: self.hub.open_collection(module_id)
+            elif module_id not in value['modules'] and opened: self.hub.remove_collection(module_id)
         target={'bookinator':self.hub.bookinator,'musicinator':getattr(self.hub,'musicinator',None),
-                'movieinator':getattr(self.hub,'movieinator',None),'paperinator':getattr(self.hub,'paperinator',None)}.get(value['active'])
+                'movieinator':getattr(self.hub,'movieinator',None),'paperinator':getattr(self.hub,'paperinator',None), **self.hub.collections}.get(value['active'])
         if target is not None:self.hub.tabs.setCurrentWidget(target)
         else:self.hub.tabs.setCurrentIndex(0)
 
@@ -113,7 +118,7 @@ class WorkspaceController(QObject):
         if self.transaction is not None:raise WorkspaceError('A workspace restore is already running; wait or cancel it')
         check_idle(self.hub);panel=self.hub.bookinator
         drafts=[]
-        for name in ('movieinator','musicinator','paperinator','bookinator'):
+        for name in ('movieinator','musicinator','paperinator','bookinator', *self.hub.collections):
             module=getattr(self.hub,name,None)
             if module is None:continue
             editors=getattr(module,'editors',None)
@@ -133,6 +138,8 @@ class WorkspaceController(QObject):
             if panel and panel.editor:
                 if not panel.editor.review():return False
                 if panel.editor.busy or panel.editor.dirty():raise WorkspaceError('Resolve remaining metadata edits before restoring')
+        for module in self.hub.collections.values():
+            if not module.review_close(): return False
         check_idle(self.hub)
         before=capture(self.hub);self.generation+=1;token=self.generation
         self.transaction=dict(before=before,settings=deepcopy(self.hub.state),target=value,token=token,panel=None)
@@ -211,6 +218,20 @@ class WorkspaceController(QObject):
             elif not any(i.id==target['item_id'] for i in papers.visible):
                 papers.note.setText('Workspace restored. Selected item is hidden by active filters. Use Clear All to reveal it.')
 
+    def resolve_collection_selections(self, value):
+        from .collection_store import CollectionError
+        for module_id, panel in self.hub.collections.items():
+            target=(value or {}).get(module_id + '_selection')
+            selected=None
+            if target and panel.store:
+                try:
+                    if panel.store.catalog_uuid()==target['catalog_uuid'] and any(i.id==target['item_id'] for i in panel.items):
+                        selected=target['item_id']
+                except CollectionError: pass
+            self.hub.state['selected_' + module_id]=selected
+            panel.render()
+            if target and selected is None: panel.note.setText('Workspace restored. Selected item is unavailable in this catalog.')
+
     def resolve_selection(self):
         target=self.pending;panel=self.hub.bookinator
         if not target or panel is None:return
@@ -232,6 +253,7 @@ class WorkspaceController(QObject):
             self.resolve_movie_selection(self.transaction.get('target') if self.transaction else None)
             self.resolve_music_selection(self.transaction.get('target') if self.transaction else None)
             self.resolve_paper_selection(self.transaction.get('target') if self.transaction else None)
+            self.resolve_collection_selections(self.transaction.get('target') if self.transaction else None)
             if panel and self.pending is None:panel.render()
             if not self.hub.persist():raise WorkspaceError('Settings save failed; restoration cancelled')
             data=self.store.load();self.store.save_last_session(data['revision'],capture(self.hub,allow_busy=True))
@@ -249,6 +271,11 @@ class WorkspaceController(QObject):
             # Roll back structural preferences only; never overwrite filters or metadata writes.
             for key in ('selected_book','bookinator_open','geometry','selected_movie','movieinator_open','selected_album','musicinator_open','selected_paper','paperinator_open'):
                 if key in tx['settings']:self.hub.state[key]=tx['settings'][key]
+            from .collection_specs import SPECS
+            for module_id in SPECS:
+                for key in (module_id + '_open', 'selected_' + module_id):
+                    if key in tx['settings']: self.hub.state[key]=tx['settings'][key]
+                    else: self.hub.state.pop(key, None)
             if self.hub.bookinator:self.hub.bookinator.render()
             if not self.hub.persist():raise WorkspaceError('Rollback settings could not be saved; repair storage and reload workspaces')
         except Exception as exc:

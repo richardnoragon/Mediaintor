@@ -329,3 +329,12 @@ class RecoveryActionTests(unittest.TestCase):
             self.assertIn(records[1]['id'],hub.activity_controller.actions.reviewed)
             execute.assert_not_called()
             hub.bookinator.import_dialog.close()
+
+
+def tearDownModule():
+    from PyQt6.QtCore import QCoreApplication, QEvent
+    for widget in APP.topLevelWidgets():
+        if widget.parentWidget() is None:
+            widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    APP.processEvents()

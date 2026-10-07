@@ -1,4 +1,4 @@
-"""Preview, explicit confirmation and restart review for copy-only imports."""
+"""Preview, explicit confirmation and restart review for imports."""
 from pathlib import Path
 import json
 from PyQt6.QtCore import QEventLoop, QTimer, Qt
@@ -17,8 +17,11 @@ class ImportDialog(QDialog):
         self.library=Path(library);self.store=ImportStore(folder,library)
         self.plan=None;self.batch=None;self.journal=None;self.busy=False;self.running=False;self.stop_requested=False
         self.on_changed=lambda:None
-        self.setWindowTitle('Ebook imports — Ready (copy only)');self.resize(1100,650);self.setAcceptDrops(True)
-        layout=QVBoxLayout(self);self.status=QLabel('Choose ebook files or a folder, or drop files here. Browse with the picker, or type/paste a full file or folder path below. Originals remain untouched.');self.status.setWordWrap(True);layout.addWidget(self.status)
+        self.setWindowTitle('Ebook imports — Ready');self.resize(1100,650);self.setAcceptDrops(True)
+        layout=QVBoxLayout(self)
+        from .import_options import ImportOptions
+        self.file_options=ImportOptions(parent);layout.addWidget(self.file_options)
+        self.status=QLabel('Choose ebook files or a folder, or drop files here. Browse with the picker, or type/paste a full file or folder path below.');self.status.setWordWrap(True);layout.addWidget(self.status)
         self.progress=QProgressBar();self.progress.setRange(0,0);self.progress.setAccessibleName('Import preparation progress');self.progress.hide();layout.addWidget(self.progress)
         bar=QHBoxLayout();layout.addLayout(bar)
         for text,slot in [('Choose ebook files',self.files),('Choose folder and subfolders',self.folder),('Review interrupted imports',self.recovery)]:
@@ -30,7 +33,7 @@ class ImportDialog(QDialog):
         self.path_input.returnPressed.connect(self.preview_path)
         self.table=QTableWidget(0,5);self.table.setHorizontalHeaderLabels(['Source','Title / Author','Status / Warning','Action','Destination']);layout.addWidget(self.table)
         bar=QHBoxLayout();layout.addLayout(bar)
-        self.confirm=QPushButton('Confirm and import copies');self.confirm.setEnabled(False);self.confirm.clicked.connect(self.execute_batch);bar.addWidget(self.confirm)
+        self.confirm=QPushButton('Confirm and import');self.confirm.setEnabled(False);self.confirm.clicked.connect(self.execute_batch);bar.addWidget(self.confirm)
         for text,slot in [('Stop after current file',self.stop),('Rebuild import preview',self.retry),('Discard pending imports',self.discard_pending),('Close imports',self.close)]:
             button=QPushButton(text);button.clicked.connect(slot);bar.addWidget(button)
         for button in self.findChildren(QPushButton):button.setAutoDefault(False)
@@ -41,7 +44,7 @@ class ImportDialog(QDialog):
             self.status.setText('Previous import interrupted. '+self.status.text()+' Nothing resumes automatically.')
 
     def set_phase(self,phase):
-        self.phase=phase;self.setWindowTitle('Ebook imports — '+phase+' (copy only)')
+        self.phase=phase;self.setWindowTitle('Ebook imports — '+phase)
 
     def request(self,request):
         self.compatibility_blocked=False
@@ -141,6 +144,8 @@ class ImportDialog(QDialog):
 
     def execute_batch(self):
         if self.busy or self.running or not self.actionable():return
+        for item in self.plan['items']:
+            item['file_mode']=self.file_options.mode()
         for item,(action,destination) in zip(self.plan['items'],self.choices):
             if item['state'] in FINAL or item['state']=='invalid':continue
             choice=action.currentText()
@@ -186,7 +191,7 @@ class ImportDialog(QDialog):
         if self.batch:
             completed=sum(i['state']=='complete' for i in self.batch['items']);pending=sum(i['state'] not in FINAL for i in self.batch['items'])
             self.set_phase('Completed' if not pending else 'Interrupted' if self.stop_requested else 'Incomplete — review required')
-            self.status.setText(f'Completed: {completed}; Pending/failed: {pending}. Review results; Rebuild import preview requires a new confirmation. Original files retained.')
+            self.status.setText(f'Completed: {completed}; Pending/failed: {pending}. Review results; Rebuild import preview requires a new confirmation.')
 
     def stop(self):
         self.stop_requested=True
@@ -231,9 +236,11 @@ class ImportDialog(QDialog):
         prior={i['source']:i for i in pending}
         for item in response['items']:
             earlier=prior[item['source']]
-            for key in ['operation_uuid','destination','destination_uuid','action']: 
+            for key in ['operation_uuid','destination','destination_uuid','action','file_mode']:
                 if key in earlier:item[key]=earlier[key]
         # Keep old work pending until the user explicitly confirms the refreshed plan.
+        if pending:
+            self.file_options.choice.setCurrentIndex(self.file_options.choice.findData(pending[0].get('file_mode','copy')))
         self.plan=response;self.batch=old;self.journal=oldpath;self.retry_origin=oldpath;self.render()
         self.set_phase('Preview — confirmation required');self.status.setText('Retry preview rebuilt. Review changed inputs/destinations and confirm before continuing.')
 
