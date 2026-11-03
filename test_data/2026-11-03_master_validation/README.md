@@ -9,6 +9,6 @@ The isolated runner executed 641 tests across 73 test modules. All but two modul
 
 Original first-run results remain in `suite.json` and the per-module logs; focused rerun logs document resolution rather than overwriting the original evidence.
 
-Python compilation and `git diff --check` passed. No private-key, GitHub-token or AWS access-key patterns were found in the candidate tracked/untracked files. No generated databases, credential files or large archives are being added; repository ignore rules remain in force.
+Python compilation and the pre-staging `git diff --check` passed. The complete staged whitespace check additionally flagged existing whitespace in newly tracked vendor assets, historical logs and a recipe metadata note. Vendor assets remain byte-for-byte intact because citation integrity tests pin their hashes; historical evidence was also preserved. No private-key, GitHub-token or AWS access-key patterns were found in the candidate tracked/untracked files. No generated databases, credential files or large archives are being added; repository ignore rules remain in force.
 
 Final result: all 73 test modules pass, with the two focused reruns described above.
