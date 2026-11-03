@@ -1,0 +1,37 @@
+test_batch_continues_retry_and_restart_history (tests.test_document_toolbox.DocumentCoreTests.test_batch_continues_retry_and_restart_history) ... ok
+test_embedded_images_and_encrypted_pdf (tests.test_document_toolbox.DocumentCoreTests.test_embedded_images_and_encrypted_pdf) ... ok
+test_extract_and_output_collision (tests.test_document_toolbox.DocumentCoreTests.test_extract_and_output_collision) ... ok
+test_merge_and_invalid_ranges (tests.test_document_toolbox.DocumentCoreTests.test_merge_and_invalid_ranges) ... ok
+test_ocr_searchable_pdf_and_text (tests.test_document_toolbox.DocumentCoreTests.test_ocr_searchable_pdf_and_text) ... ok
+test_office_conversions (tests.test_document_toolbox.DocumentCoreTests.test_office_conversions) ... ERROR
+test_office_working_copy_preserves_original (tests.test_document_toolbox.DocumentCoreTests.test_office_working_copy_preserves_original) ... ok
+test_page_operations (tests.test_document_toolbox.DocumentCoreTests.test_page_operations) ... ok
+test_workspace_menus_and_legacy_preservation (tests.test_document_toolbox.DocumentUITests.test_workspace_menus_and_legacy_preservation) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+======================================================================
+ERROR: test_office_conversions (tests.test_document_toolbox.DocumentCoreTests.test_office_conversions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sproket01/Projects/Mediaintor/tests/test_document_toolbox.py", line 85, in test_office_conversions
+    outputs=self.job({'docx':'PDF to DOCX (text only)','xlsx':'PDF to XLSX (text rows)','pptx':'PDF to PPTX (text slides)'}[kind])
+  File "/home/sproket01/Projects/Mediaintor/tests/test_document_toolbox.py", line 21, in job
+    return process_job(str(uuid.uuid4()),dict(operation=operation,inputs=[str(self.source)],destination=str(self.root/'output'),**kwargs))
+  File "/home/sproket01/Projects/Mediaintor/mediainator/document_core.py", line 177, in process_job
+    source=work/('extracted.'+{'docx':'odt','xlsx':'ods','pptx':'odp'}[kind]);office_text(text.split('\f'),kind,source);convert(source,kind,result,work)
+                                                                                                                        ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/mediainator/document_core.py", line 79, in convert
+    command(['libreoffice','-env:UserInstallation='+profile.as_uri(),'--headless','--convert-to',extension,'--outdir',str(output),str(source)])
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/mediainator/document_core.py", line 73, in command
+    if process.returncode:raise ValueError((stderr or stdout or 'Command failed')[-3000:])
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: 
+(process:228): dconf-CRITICAL **: 18:44:53.988: unable to create file '/run/user/1000/dconf/user': Read-only file system.  dconf will not work properly.
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 5.507s
+
+FAILED (errors=1)

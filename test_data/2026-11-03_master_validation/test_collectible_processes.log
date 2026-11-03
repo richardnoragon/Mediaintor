@@ -1,0 +1,9 @@
+test_closed_modules_launch_and_existing_process_is_reused (tests.test_collectible_processes.CollectibleProcessTests.test_closed_modules_launch_and_existing_process_is_reused) ... This plugin does not support propagateSizeHints()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.234s
+
+OK

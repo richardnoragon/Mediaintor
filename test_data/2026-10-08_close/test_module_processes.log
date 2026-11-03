@@ -1,0 +1,12 @@
+test_concurrent_coordinators_converge_on_one_host (tests.test_module_processes.ModuleProcessTests.test_concurrent_coordinators_converge_on_one_host) ... ok
+test_crash_error_and_force_restart (tests.test_module_processes.ModuleProcessTests.test_crash_error_and_force_restart) ... ok
+test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) ... ok
+test_frozen_module_does_not_block_hub_or_other_module_and_recovers (tests.test_module_processes.ModuleProcessTests.test_frozen_module_does_not_block_hub_or_other_module_and_recovers) ... ok
+test_module_lock_rejects_an_independent_second_host (tests.test_module_processes.ModuleProcessTests.test_module_lock_rejects_an_independent_second_host) ... ok
+test_second_coordinator_adopts_existing_window (tests.test_module_processes.ModuleProcessTests.test_second_coordinator_adopts_existing_window) ... ok
+test_delta_merge_and_module_geometry_do_not_overwrite_other_windows (tests.test_module_processes.ProcessSettingsTests.test_delta_merge_and_module_geometry_do_not_overwrite_other_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 13.937s
+
+OK

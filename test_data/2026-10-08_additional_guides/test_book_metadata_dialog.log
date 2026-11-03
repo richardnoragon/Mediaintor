@@ -1,0 +1,9 @@
+test_cancel_ignores_late_result_and_keeps_editor (tests.test_book_metadata_dialog.DialogTests.test_cancel_ignores_late_result_and_keeps_editor) ... ok
+test_failure_is_visible_and_retry_enabled (tests.test_book_metadata_dialog.DialogTests.test_failure_is_visible_and_retry_enabled) ... ok
+test_search_load_review_handoff_never_writes (tests.test_book_metadata_dialog.DialogTests.test_search_load_review_handoff_never_writes) ... This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.168s
+
+OK

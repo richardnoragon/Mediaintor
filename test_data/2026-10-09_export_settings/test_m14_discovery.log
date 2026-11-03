@@ -1,0 +1,15 @@
+test_acknowledgment_retains_facts_and_new_warning (tests.test_m14_discovery.DiscoveryTests.test_acknowledgment_retains_facts_and_new_warning) ... ok
+test_and_or_text_unicode_status_and_formats (tests.test_m14_discovery.DiscoveryTests.test_and_or_text_unicode_status_and_formats) ... ok
+test_invalid_queries_cannot_execute (tests.test_m14_discovery.DiscoveryTests.test_invalid_queries_cannot_execute) ... ok
+test_missing_series_preference_persists_without_hiding_filter (tests.test_m14_discovery.DiscoveryTests.test_missing_series_preference_persists_without_hiding_filter) ... ok
+test_repeated_conditions_and_empty_modes (tests.test_m14_discovery.DiscoveryTests.test_repeated_conditions_and_empty_modes) ... ok
+test_saved_lifecycle_conflict_corruption_and_library_isolation (tests.test_m14_discovery.DiscoveryTests.test_saved_lifecycle_conflict_corruption_and_library_isolation) ... ok
+test_cancel_is_incomplete_and_progress_emitted (tests.test_m14_discovery.DuplicateTests.test_cancel_is_incomplete_and_progress_emitted) ... ok
+test_exact_format_boundaries_and_conservative_similar (tests.test_m14_discovery.DuplicateTests.test_exact_format_boundaries_and_conservative_similar) ... ok
+test_links_outside_paths_and_changed_files_are_uncertain (tests.test_m14_discovery.DuplicateTests.test_links_outside_paths_and_changed_files_are_uncertain) ... ok
+test_unknown_and_provenance_cannot_create_similar_match (tests.test_m14_discovery.DuplicateTests.test_unknown_and_provenance_cannot_create_similar_match) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.010s
+
+OK

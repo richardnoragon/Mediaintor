@@ -26,7 +26,9 @@ def options(value):
 
 class ReportPreferences:
     """Five numbered slots, including the default, shared across a user's devices."""
-    def __init__(self,folder,user):self.path=Path(folder)/'Reports.sqlite';self.user=str(user)
+    def __init__(self,folder,user,kind='report'):
+        if kind not in ('report','export'):raise ValueError('Unknown configuration type.')
+        self.path=Path(folder)/('CatalogExports.sqlite' if kind=='export' else 'Reports.sqlite');self.user=str(user)
     def connect(self):
         self.path.parent.mkdir(parents=True,exist_ok=True)
         db=sqlite3.connect(self.path,timeout=.2)
@@ -95,6 +97,7 @@ def snapshot(panel,module):
     elif module=='bookinator':
         selected={b.id for b in all_items if b.uuid in panel.bulk_selection}
         if not selected and panel.state.get('selected_book'):selected={panel.state['selected_book']}
+    elif getattr(panel,'checked_ids',None):selected=set(panel.checked_ids)
     else:
         # Honour the active view's selected rows; fall back to its current item.
         view=panel.grid if getattr(panel,'pages',None) and panel.pages.currentIndex()==0 else panel.table
@@ -117,6 +120,10 @@ def snapshot(panel,module):
             record['collections']=[c.name for c in panel.library.containers if ('item',item.id) in c.members]
         if module in ('movieinator','musicinator'):
             record['attachments']=[plain(f) for f in item.files] if module=='movieinator' else [plain(f) for edition in item.editions for copy in edition.copies for f in copy.files]
+        if hasattr(panel,'item_actions'):
+            try:
+                record.setdefault('attachments',[]).extend(panel.item_actions.store().attachments([panel.item_actions.key(item)]))
+            except (OSError,ValueError,sqlite3.Error):pass
         records[item.id]=split_fields(record)
     scopes={'selected':[i.id for i in visible if i.id in selected]+[i.id for i in all_items if i.id in selected and i.id not in visible_ids],
             'view':[i.id for i in visible],'all':[i.id for i in all_items]}
@@ -133,7 +140,7 @@ def snapshot(panel,module):
     return records,scopes
 
 
-PATH_KEYS={'path','original_path','source','cover','image_path','source_path'}
+PATH_KEYS={'path','original_path','source','cover','image_path','source_path','inputs','outputs'}
 NOTE_KEYS={'notes'}
 
 

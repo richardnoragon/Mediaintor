@@ -23,6 +23,14 @@ class ModuleHostTests(unittest.TestCase):
             window.service = SimpleNamespace(broadcast=events.append)
             try:
                 window.show(); panel = window.collections['gameinator']
+                help_menu=next(a.menu() for a in window.menuBar().actions() if a.text()=='Help')
+                about=next(a for a in help_menu.actions() if a.text().startswith('About '))
+                self.assertEqual(about.text(),'About Game-inator')
+                with patch('mediainator.window.QMessageBox.about') as message:
+                    about.trigger()
+                    self.assertEqual(message.call_args.args[1],'About Game-inator')
+                    self.assertTrue(message.call_args.args[2].startswith('Game-inator '))
+
                 panel.add_item(); panel.editor.title.setText('Unfinished game')
                 with patch('mediainator.collection_ui.QMessageBox.question', return_value=QMessageBox.StandardButton.Cancel):
                     self.assertFalse(window.close())

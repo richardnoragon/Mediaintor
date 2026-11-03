@@ -6,6 +6,7 @@ must be confirmed before any import writes, and nothing that moves, renames, ret
 or deletes audio files. Browsing by Artists, Genres or Years narrows the same album
 list; the data model stays Album → Edition → Copy.
 """
+from .check_selection import CheckableModel
 from pathlib import Path
 from uuid import uuid4
 
@@ -81,9 +82,16 @@ def activity_resolve(owner, operation, key):
 
 
 # ----------------------------------------------------------------------------- views
-class AlbumModel(QAbstractTableModel):
+class AlbumModel(CheckableModel, QAbstractTableModel):
     def __init__(self, owner, grid=False):
         super().__init__(owner); self.owner = owner; self.grid = grid; self.albums = []; self.icons = {}
+        from .thumbnails import ThumbnailLoader
+        self.thumbnails = ThumbnailLoader(self,'musicinator')
+        self.thumbnails.ready.connect(self.refresh_thumbnails)
+
+    def refresh_thumbnails(self):
+        if self.albums:
+            self.dataChanged.emit(self.index(0, 0), self.index(len(self.albums)-1, 0), [Qt.ItemDataRole.DecorationRole])
 
     def replace(self, albums):
         self.beginResetModel(); self.albums = list(albums); self.icons.clear(); self.endResetModel()
@@ -103,6 +111,8 @@ class AlbumModel(QAbstractTableModel):
         if not index.isValid() or not 0 <= index.row() < len(self.albums):
             return None
         album = self.albums[index.row()]
+        if role == Qt.ItemDataRole.CheckStateRole and index.column()==0:
+            return Qt.CheckState.Checked if album.id in self.owner.checked_ids else Qt.CheckState.Unchecked
         if role == Qt.ItemDataRole.UserRole:
             return album.id
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
@@ -114,10 +124,9 @@ class AlbumModel(QAbstractTableModel):
                 title = album.title + (f' ({album.year})' if album.year else '')
                 return '\n'.join(p for p in (('★ ' if album.favourite else '') + title, album.display_artist, values[4], stars(album.rating)) if p)
             return values[index.column()]
-        if role == Qt.ItemDataRole.DecorationRole and self.grid:
-            if album.id not in self.icons:
-                self.icons[album.id] = cover_icon(album)
-            return self.icons[album.id]
+        if role == Qt.ItemDataRole.DecorationRole and index.column() == 0:
+            from .thumbnails import sources
+            return self.thumbnails.icon(sources('musicinator', dict(cover=album.cover, catalog_metadata=album.catalog_metadata)), album.title)
         return None
 
 
@@ -183,6 +192,8 @@ class Musicinator(QWidget):
         self.load_error = ''
         self.setAcceptDrops(store is not None)
         layout = QVBoxLayout(self)
+        from .check_selection import install
+        install(self,layout)
 
         self.note = QLabel('Music catalog' if store else 'Sample music catalog · Read-only preview; nothing is saved.')
         self.note.setWordWrap(True)
@@ -190,7 +201,7 @@ class Musicinator(QWidget):
 
         actions = QHBoxLayout()
         self.add_button = QPushButton('Add album…'); self.add_button.clicked.connect(self.add_album)
-        self.import_action = QAction('Import files / scan folder…', self); self.import_action.triggered.connect(self.open_import)
+        self.import_action = QAction('File importer…', self); self.import_action.triggered.connect(self.open_import)
         self.player_action = QAction('', self); self.player_action.triggered.connect(self.choose_player)
         self.reload_action = QAction('Refresh', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
         for button in (self.add_button, self.import_action, self.player_action, self.reload_action):
@@ -274,8 +285,9 @@ class Musicinator(QWidget):
         self.browser.currentItemChanged.connect(self.browse_value_changed)
         self.grid.currentRowChanged.connect(self.select)
         self.table.currentRowChanged.connect(self.select)
-        self.grid.doubleClicked.connect(lambda *_: self.edit_album())
-        self.table.doubleClicked.connect(lambda *_: self.edit_album())
+        from .default_app_ui import open_item
+        self.grid.doubleClicked.connect(lambda *_: open_item(self, 'musicinator'))
+        self.table.doubleClicked.connect(lambda *_: open_item(self, 'musicinator'))
         self.favourite.toggled.connect(self.personal_changed)
         self.rating.currentIndexChanged.connect(self.personal_changed)
         if store is not None:
@@ -293,7 +305,7 @@ class Musicinator(QWidget):
         try:
             if not self.store.path.exists():
                 self.store.initialize()
-            self.albums = self.store.load()
+            self.albums = self.store.load(trash=bool(getattr(self,"item_actions",None) and self.item_actions.trash_view.isChecked()))
             self.signature = self.store.signature()
             self.load_error = ''
             self.note.setText(f'Music catalog · {len(self.albums)} albums · Import files by copying, moving or linking them.')
@@ -408,6 +420,8 @@ class Musicinator(QWidget):
         self.save()
 
     def render(self):
+        from .check_selection import prune
+        prune(self,self.albums)
         self.rendering = True
         mode = self.browse.currentText()
         self.visible = find_albums(self.albums, self.search.text(), browse=(mode, self.browse_value), **self.filter_values)
@@ -592,6 +606,7 @@ class Musicinator(QWidget):
         self.open_editor(None)
 
     def edit_album(self):
+        if hasattr(self,"item_actions") and self.item_actions.trash_view.isChecked():return
         album = self.current()
         if album is None or self.store is None or self.busy():
             return
@@ -678,6 +693,7 @@ class Musicinator(QWidget):
 
     # -- lifecycle ------------------------------------------------------------------------
     def review_close(self):
+        if hasattr(self,"item_actions") and not self.item_actions.review_close():return False
         """Hub/tab close review: running import, then unsaved album details."""
         if self.busy():
             if QMessageBox.question(self, 'Music import in progress',
@@ -691,9 +707,11 @@ class Musicinator(QWidget):
         return True
 
     def unattended_close_blocked(self):
-        return self.busy() or bool(self.editor and self.editor.dirty())
+        return bool(getattr(self,"item_actions",None) and self.item_actions.worker) or self.busy() or bool(self.editor and self.editor.dirty())
 
     def shutdown(self):
+        for view in (self.grid, self.table): view.model().thumbnails.shutdown()
+        if hasattr(self,"item_actions"):self.item_actions.close_dialogs()
         self.closing = True
         self.refresh_timer.stop()
         if self.import_dialog is not None:
@@ -715,7 +733,7 @@ class AlbumEditor(QDialog):
         self.store, self.album = store, album
         self.closing_approved = False
         self.first_copy = None          # (copy dict, tracks) from chosen files
-        self.setWindowTitle('Add album' if album is None else f'Edit details — {album.display_title}')
+        self.setWindowTitle('Add album' if album is None else f'Metadata editor — {album.display_title}')
         self.resize(640, 720)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -877,7 +895,7 @@ class AlbumEditor(QDialog):
         self.album = self.store.get(album_id)
         if self.first_edition is not None:
             self.first_edition.hide(); self.first_edition = None; self.first_copy = None
-        self.setWindowTitle(f'Edit details — {self.album.display_title}')
+        self.setWindowTitle(f'Metadata editor — {self.album.display_title}')
         self.fill(self.album)
         self.status.setText('Saved.')
         self.saved.emit(album_id)
@@ -1190,6 +1208,8 @@ class EditionsDialog(QDialog):
             self.status.setText('No audio files were found in that folder.'); return
         def apply():
             self.owner.store.add_copy(edition.id, copy)
+            from .online_metadata import imported
+            imported(self.owner,'musicinator',[self.album_id])
         if self.run(apply, f'{len(copy["files"])} audio file(s) added as a digital copy. The files were not moved.') \
                 and not edition.tracks and tracks:
             if QMessageBox.question(self, 'Use as track list', 'This edition has no track list yet. '
@@ -1268,7 +1288,7 @@ class MusicImportDialog(QDialog):
         self.worker = None
         self.applying = False
         self.stop_requested = False
-        self.setWindowTitle('Import music')
+        self.setWindowTitle('File importer')
         self.setAcceptDrops(True)
         self.resize(980, 620)
         layout = QVBoxLayout(self)
@@ -1482,7 +1502,7 @@ class MusicImportDialog(QDialog):
         file_mode = self.file_options.mode()
         self.applying = True; self.stop_requested = False
         self.confirm.setEnabled(False); self.stop_button.setEnabled(True)
-        done, failed, details = 0, 0, []
+        done, failed, details = 0, 0, []; metadata_ids=[]
         try:
             from .music_scan import revalidate
             known = store.known_paths()
@@ -1496,10 +1516,11 @@ class MusicImportDialog(QDialog):
                         raise MusicStoreError(' '.join(problems[:3]) + ' Build the preview again to review the current files.')
                     editions = self.target_editions(group, target)
                     if target:
-                        store.apply_group('attach', editions, album_id=target, file_mode=file_mode)
+                        imported_id=store.apply_group('attach', editions, album_id=target, file_mode=file_mode)
                     else:
-                        store.apply_group('create', editions, title=title, artists=[artist] if artist else [],
+                        imported_id=store.apply_group('create', editions, title=title, artists=[artist] if artist else [],
                                           year=year, genres=group.genres, file_mode=file_mode)
+                    metadata_ids.append(imported_id)
                     known = store.known_paths()
                 except MusicStoreError as exc:
                     failed += 1
@@ -1530,6 +1551,8 @@ class MusicImportDialog(QDialog):
         self.result = None if not failed and not remaining else self.result
         self.confirm.setEnabled(False)
         self.owner.reload()
+        from .online_metadata import imported
+        imported(self.owner,'musicinator',metadata_ids)
 
     def stop(self):
         self.stop_requested = True

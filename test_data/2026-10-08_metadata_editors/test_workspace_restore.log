@@ -1,0 +1,20 @@
+test_cancel_draft_keeps_layout (tests.test_workspace_restore.RestoreTests.test_cancel_draft_keeps_layout) ... This plugin does not support propagateSizeHints()
+ok
+test_corrupt_storage_stays_preserved (tests.test_workspace_restore.RestoreTests.test_corrupt_storage_stays_preserved) ... This plugin does not support propagateSizeHints()
+ok
+test_named_startup_and_last_session_independent (tests.test_workspace_restore.RestoreTests.test_named_startup_and_last_session_independent) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_restore_module_without_touching_reader_and_busy_rejection (tests.test_workspace_restore.RestoreTests.test_restore_module_without_touching_reader_and_busy_rejection) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_uuid_selection_hidden_by_shared_filters (tests.test_workspace_restore.RestoreTests.test_uuid_selection_hidden_by_shared_filters) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.836s
+
+OK

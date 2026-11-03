@@ -17,7 +17,7 @@ class ImportDialog(QDialog):
         self.library=Path(library);self.store=ImportStore(folder,library)
         self.plan=None;self.batch=None;self.journal=None;self.busy=False;self.running=False;self.stop_requested=False
         self.on_changed=lambda:None
-        self.setWindowTitle('Ebook imports — Ready');self.resize(1100,650);self.setAcceptDrops(True)
+        self.setWindowTitle('File importer — Ready');self.resize(1100,650);self.setAcceptDrops(True)
         layout=QVBoxLayout(self)
         from .import_options import ImportOptions
         self.file_options=ImportOptions(parent);layout.addWidget(self.file_options)
@@ -44,7 +44,7 @@ class ImportDialog(QDialog):
             self.status.setText('Previous import interrupted. '+self.status.text()+' Nothing resumes automatically.')
 
     def set_phase(self,phase):
-        self.phase=phase;self.setWindowTitle('Ebook imports — '+phase)
+        self.phase=phase;self.setWindowTitle('File importer — '+phase)
 
     def request(self,request):
         self.compatibility_blocked=False
@@ -186,6 +186,16 @@ class ImportDialog(QDialog):
         self.running=False;self.render();self.summary()
         if self.activity:self.activity.batch(self.batch,self.journal,'import',interrupted=self.stop_requested,attempt_id=activity_attempt)
         self.on_changed()
+        from .online_metadata import imported
+        panel=self.parent()
+        if panel is not None:
+            panel.auto_refresh(explicit=True)
+            ids=[i.get('destination_uuid') for i in self.batch['items'] if i['state']=='complete']
+            def offer(attempt=0):
+                if getattr(panel,'closing',False):return
+                if panel.loader and panel.loader.active and attempt<100:QTimer.singleShot(100,lambda:offer(attempt+1))
+                else:imported(panel,'bookinator',ids)
+            QTimer.singleShot(100,offer)
 
     def summary(self):
         if self.batch:

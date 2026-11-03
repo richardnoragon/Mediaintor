@@ -89,6 +89,10 @@ ALLOWED = {
     'stamp': {'title','country','year','series','catalogue','denomination','currency','perforation','watermark','issue_date','theme','designer','printing','image_url','image_path','source_url','source_id','metadata_downloaded','metadata_source'},
 }
 
+from .source_metadata import ALLOWED as SOURCE_FIELDS, BANKNOTE_FIELDS
+ALLOWED.update(SOURCE_FIELDS)
+ALLOWED['currencyinator']=BANKNOTE_FIELDS
+
 
 def flatten(record):
     result = {k: deepcopy(v) for k,v in record.items() if k != 'catalog_metadata'}

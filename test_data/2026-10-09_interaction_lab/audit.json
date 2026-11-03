@@ -1,0 +1,20 @@
+{
+  "modules": {
+    "organizeinator": 5,
+    "gameinator": 5,
+    "documentinator": 5,
+    "stampinator": 5,
+    "recipeinator": 5,
+    "videoinator": 5,
+    "pictureinator": 10,
+    "coininator": 5,
+    "currencyinator": 5,
+    "movieinator": 5,
+    "musicinator": 5,
+    "paperinator": 5,
+    "bookinator": 5,
+    "documentinator_jobs": 120
+  },
+  "dialogs": 194,
+  "scenarios": 970
+}

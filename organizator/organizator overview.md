@@ -454,13 +454,27 @@ That gives you a feature-complete first release that already provides real value
 
 
 
-Add a configurable folder hierarchy
+Organize-inator
 
-Define subtitle-matching rules
+Your new description makes Organize-inator a library and file organization system.
 
-Create a preview and undo workflow
+Responsibilities:
 
+Organize files
+Organize folders
+Create collections
+Project grouping
+Topic grouping
+Tagging
+Classification
+Rule-based sorting
+AI-assisted sorting
+Semantic search
+Duplicate detection
+Bulk moves and copies
 
-Nachricht an Copilot senden
+In one sentence:
 
-KI-generierte Inhalte können fehlerhaft sein
+Organize-inator decides where files belong and how they relate to other files.
+
+That is also a very clear mission.

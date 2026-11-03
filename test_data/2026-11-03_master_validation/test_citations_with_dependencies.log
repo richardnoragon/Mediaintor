@@ -1,0 +1,24 @@
+test_all_styles_and_locators (tests.test_citations.CitationTests.test_all_styles_and_locators) ... ok
+test_book_links_read_current_metadata_without_writes (tests.test_citations.CitationTests.test_book_links_read_current_metadata_without_writes) ... ok
+test_csl_names_dates_and_unicode_roundtrip (tests.test_citations.CitationTests.test_csl_names_dates_and_unicode_roundtrip) ... ok
+test_disambiguation_subsequent_notes_and_numeric_order (tests.test_citations.CitationTests.test_disambiguation_subsequent_notes_and_numeric_order) ... ok
+test_extension_builds_from_epoch_timestamped_package_files (tests.test_citations.CitationTests.test_extension_builds_from_epoch_timestamped_package_files) ... ok
+test_extension_contains_runtime_and_manifest (tests.test_citations.CitationTests.test_extension_contains_runtime_and_manifest) ... ok
+test_interchange_and_preferred_version (tests.test_citations.CitationTests.test_interchange_and_preferred_version) ... ok
+test_multi_source_and_uncited_bibliography (tests.test_citations.CitationTests.test_multi_source_and_uncited_bibliography) ... ok
+test_pinned_asset_integrity (tests.test_citations.CitationTests.test_pinned_asset_integrity) ... ok
+test_refresh_metadata_and_deleted_sources (tests.test_citations.CitationTests.test_refresh_metadata_and_deleted_sources) ... ok
+test_reject_malformed_imports_before_writes (tests.test_citations.CitationTests.test_reject_malformed_imports_before_writes) ... ok
+test_checkboxes_survive_filter_and_supply_bibliography (tests.test_citations.CitationUiTests.test_checkboxes_survive_filter_and_supply_bibliography) ... This plugin does not support propagateSizeHints()
+ok
+test_project_membership_updates_on_manual_refresh (tests.test_citations.CitationUiTests.test_project_membership_updates_on_manual_refresh) ... This plugin does not support propagateSizeHints()
+ok
+test_project_selection_and_connection_identity (tests.test_citations.CitationUiTests.test_project_selection_and_connection_identity) ... This plugin does not support propagateSizeHints()
+ok
+test_reference_import_review_defaults_duplicates_unchecked (tests.test_citations.CitationUiTests.test_reference_import_review_defaults_duplicates_unchecked) ... This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 13.128s
+
+OK

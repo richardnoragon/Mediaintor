@@ -1,0 +1,26 @@
+test_cancel_reader_close_keeps_module_and_ownership (tests.test_m1_workflow.WorkflowTests.test_cancel_reader_close_keeps_module_and_ownership) ... This plugin does not support propagateSizeHints()
+ok
+test_external_reader_is_not_attached_or_closed_by_launch (tests.test_m1_workflow.WorkflowTests.test_external_reader_is_not_attached_or_closed_by_launch) ... ok
+test_failed_load_retains_catalog_and_recovery (tests.test_m1_workflow.WorkflowTests.test_failed_load_retains_catalog_and_recovery) ... This plugin does not support propagateSizeHints()
+ok
+test_first_selection_remembered_and_module_restored (tests.test_m1_workflow.WorkflowTests.test_first_selection_remembered_and_module_restored) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_leave_open_closes_module_without_signalling_reader (tests.test_m1_workflow.WorkflowTests.test_leave_open_closes_module_without_signalling_reader) ... This plugin does not support propagateSizeHints()
+ok
+test_reader_exit_alone_does_not_close_hub (tests.test_m1_workflow.WorkflowTests.test_reader_exit_alone_does_not_close_hub) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_snapshot_cancel_leaves_source_intact (tests.test_m1_workflow.WorkflowTests.test_snapshot_cancel_leaves_source_intact) ... ok
+test_window_close_reader_choice_finishes_hub_close (tests.test_m1_workflow.WorkflowTests.test_window_close_reader_choice_finishes_hub_close) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.509s
+
+OK

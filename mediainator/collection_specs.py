@@ -31,18 +31,28 @@ VIDEOS = ('.mp4', '.mkv', '.mov', '.avi', '.webm', '.m4v', '.mpeg', '.mpg', '.mt
 
 SPECS = {
     'organizeinator': CollectionSpec('organizeinator', 'Organize-inator', 'organization batch',
-        'Organize documents, videos and music with previews and undo',
+        'Intake, classification, collections, tags and organization of unmanaged files',
         (Field('batch', 'Batch ID'),), ('Completed', 'Undone'), (),
         dict(title='Organization history', status='Completed')),
     'gameinator': CollectionSpec('gameinator', 'Game-inator', 'game', 'Video and tabletop games, platforms and owned editions', (
         Field('kind', 'Game type', 'choice', ('Video game', 'Board game', 'Card game', 'Role-playing game', 'Other')),
         Field('platform', 'Platform / system'), Field('developer', 'Developer / designer'), Field('publisher', 'Publisher'),
         Field('year', 'Release year', 'year'), Field('genre', 'Genre'), Field('edition', 'Edition'),
+        Field('sort_title', 'Sort title'), Field('alternate_titles', 'Alternate titles'), Field('franchise', 'Series / franchise'),
+        Field('release_date', 'Release date', 'date'), Field('description', 'Description / synopsis', 'multiline'),
+        Field('subgenres', 'Subgenres'), Field('region', 'Region'), Field('version', 'Version'),
+        Field('format', 'Digital / physical'), Field('store_source', 'Store source'),
+        Field('esrb', 'ESRB rating'), Field('pegi', 'PEGI rating'), Field('themes', 'Themes'),
+        Field('multiplayer', 'Multiplayer / co-op support'), Field('dlc', 'Included DLC / expansions', 'multiline'),
+        Field('cover_url', 'Cover image URL', 'url'), Field('screenshots', 'Screenshot references (one per line)', 'multiline'),
+        Field('ownership', 'Ownership status', 'choice', ('Owned', 'Wishlist', 'Ordered', 'Loaned', 'Sold', 'Traded')),
+        Field('acquired', 'Acquisition date', 'date'), Field('price', 'Purchase price', 'decimal'),
+        Field('price_currency', 'Purchase currency'), Field('condition', 'Condition'), Field('barcode', 'Barcode'),
         Field('players', 'Players'), Field('play_time', 'Playing time (minutes)', 'integer'),
-        Field('store_url', 'Store / reference URL', 'url'), Field('location', 'Shelf / digital library'),
-    ), ('Backlog', 'Playing', 'Completed', 'On hold', 'Wishlist'), DOCUMENTS + IMAGES + ('.zip', '.iso'),
+        Field('source_url', 'Metadata source URL', 'url'), Field('store_url', 'Store / reference URL', 'url'), Field('location', 'Shelf / digital library'),
+    ), ('Backlog', 'Playing', 'Completed', 'On hold', 'Wishlist', 'Abandoned'), DOCUMENTS + IMAGES + ('.zip', '.iso'),
         dict(title='Example board game', kind='Board game', players='2–4', status='Backlog')),
-    'documentinator': CollectionSpec('documentinator', 'Document-inator', 'document', 'Manuals, letters, forms and office documents', (
+    'documentinator': CollectionSpec('documentinator', 'Document-inator', 'document', 'Process PDF and Office files, preserve originals and track document jobs', (
         Field('kind', 'Document type', 'choice', ('Manual', 'Letter', 'Form', 'Report', 'Invoice', 'Certificate', 'Other')),
         Field('author', 'Author / organization'), Field('document_date', 'Document date', 'date'),
         Field('reference', 'Reference number'), Field('version', 'Version'), Field('language', 'Language'),
@@ -63,16 +73,29 @@ SPECS = {
     ), ('Owned', 'Wishlist', 'For exchange', 'Sold'), IMAGES + ('.pdf',),
         dict(title='Example commemorative stamp', country='Germany', status='Owned')),
     'recipeinator': CollectionSpec('recipeinator', 'Recipe-inator', 'recipe', 'Ingredients, cooking instructions and favourite recipes', (
-        Field('cuisine', 'Cuisine'), Field('course', 'Course', 'choice', ('Main', 'Starter', 'Side', 'Dessert', 'Breakfast', 'Drink', 'Other')),
+        Field('cuisine', 'Cuisine'), Field('course', 'Course', 'choice', ('Main', 'Starter', 'Side', 'Dessert', 'Breakfast', 'Drink', 'Snack', 'Other')),
         Field('servings', 'Servings', 'integer'), Field('prep_minutes', 'Preparation (minutes)', 'integer'),
         Field('cook_minutes', 'Cooking (minutes)', 'integer'), Field('diet', 'Dietary labels'),
         Field('ingredients', 'Ingredients (one per line)', 'multiline'), Field('method', 'Method', 'multiline'),
         Field('source', 'Source / author'), Field('source_url', 'Source URL', 'url'),
+        Field('author', 'Author / creator'), Field('source_website', 'Source website'),
+        Field('publication_date', 'Publication date', 'date'), Field('updated_date', 'Last updated', 'date'),
+        Field('language', 'Language'), Field('description', 'Description / summary', 'multiline'),
+        Field('yield', 'Yield (e.g. makes 24 cookies)'), Field('total_minutes', 'Total time (minutes)', 'integer'),
+        Field('difficulty', 'Difficulty', 'choice', ('Easy', 'Moderate', 'Advanced')),
+        Field('equipment', 'Required equipment', 'multiline'), Field('skills', 'Required skills'),
+        Field('active_minutes', 'Active time (minutes)', 'integer'), Field('passive_minutes', 'Passive time (minutes)', 'integer'),
+        Field('hero_image', 'Hero image URL', 'url'), Field('video_url', 'Video URL', 'url'),
+        Field('occasion', 'Occasion'), Field('season', 'Season'), Field('collection', 'Collection'),
+        Field('last_cooked', 'Last cooked', 'date'), Field('times_cooked', 'Times cooked', 'integer'),
+        Field('modifications', 'Personal modifications', 'multiline'),
+        Field('cook_again', 'Would cook again', 'choice', ('Yes', 'No')),
+        Field('family_approved', 'Family approved', 'choice', ('Yes', 'No')),
     ), ('To try', 'Cooked', 'Favourite', 'Archived'), DOCUMENTS + IMAGES,
         dict(title='Example tomato toast', servings=2, ingredients='2 slices bread\n1 tomato\nOlive oil',
              method='Toast the bread. Slice the tomato and arrange on top. Drizzle with olive oil.', status='To try')),
     'videoinator': CollectionSpec('videoinator', 'Video-inator', 'video', 'Home videos and online videos such as YouTube', (
-        Field('kind', 'Video type', 'choice', ('Home video', 'YouTube / online video', 'Tutorial', 'Recording', 'Other')),
+        Field('thumbnail_url', 'Thumbnail image URL', 'url'), Field('kind', 'Video type', 'choice', ('Home video', 'YouTube / online video', 'Tutorial', 'Recording', 'Other')),
         Field('creator', 'Creator / channel'), Field('recorded', 'Recorded / published date', 'date'),
         Field('event', 'Event / series'), Field('location', 'Filming location'), Field('people', 'People'),
         Field('duration', 'Duration (seconds)', 'integer'), Field('resolution', 'Resolution'),
@@ -84,8 +107,21 @@ SPECS = {
         Field('creator', 'Photographer / artist'), Field('taken', 'Taken / created date', 'date'),
         Field('album', 'Album / collection'), Field('location', 'Location'), Field('people', 'People'),
         Field('dimensions', 'Pixel dimensions'), Field('camera', 'Camera / medium'), Field('rights', 'Rights / licence'),
+        Field('caption', 'Caption'), Field('description', 'Description', 'multiline'), Field('event', 'Event'),
+        Field('width', 'Width (pixels)', 'integer'), Field('height', 'Height (pixels)', 'integer'),
+        Field('dpi', 'Resolution (DPI)', 'decimal'), Field('aspect_ratio', 'Aspect ratio'),
+        Field('color_depth', 'Color depth'), Field('color_profile', 'Color profile'), Field('orientation', 'Orientation'),
+        Field('camera_make', 'Camera manufacturer'), Field('camera_model', 'Camera model'), Field('lens', 'Lens'),
+        Field('focal_length', 'Focal length'), Field('aperture', 'Aperture'), Field('shutter_speed', 'Shutter speed'),
+        Field('iso', 'ISO', 'integer'), Field('flash', 'Flash used', 'choice', ('Yes', 'No', 'Unknown')),
+        Field('exposure_mode', 'Exposure mode'), Field('white_balance', 'White balance'),
+        Field('country', 'Country'), Field('province', 'State / province'), Field('city', 'City'),
+        Field('latitude', 'Latitude', 'signed_decimal'), Field('longitude', 'Longitude', 'signed_decimal'),
+        Field('altitude', 'Altitude (metres)', 'signed_decimal'), Field('landmark', 'Landmark'),
+        Field('captured_at', 'Capture date / time (including timezone)'),
+        Field('sidecar', 'Sidecar file reference'),
         Field('source_url', 'Source URL', 'url'),
-    ), ('Unsorted', 'Selected', 'Edited', 'Archived'), IMAGES,
+    ), ('Unsorted', 'Selected', 'Edited', 'Archived', 'To review', 'Published'), IMAGES,
         dict(title='Example landscape', kind='Photograph', album='Outdoors', status='Unsorted')),
     'coininator': CollectionSpec('coininator', 'Coin-inator', 'coin', 'Collectible coins, mint issues and collection records', (
         Field('country', 'Country / issuing authority'), Field('denomination', 'Denomination'), Field('currency', 'Currency'),
@@ -115,6 +151,7 @@ SPECS = {
         Field('material', 'Material (paper, polymer, etc.)'), Field('watermark', 'Watermark'),
         Field('security_features', 'Security features', 'multiline'),
         Field('width', 'Width (mm)', 'decimal'), Field('height', 'Height (mm)', 'decimal'),
+        Field('obverse_url', 'Front / obverse image URL', 'url'), Field('reverse_url', 'Back / reverse image URL', 'url'),
         Field('obverse', 'Front / obverse description', 'multiline'), Field('reverse', 'Back / reverse description', 'multiline'),
         Field('issue_comments', 'Issue / variety information', 'multiline'), Field('source_url', 'Catalog source URL', 'url'),
         Field('acquired', 'Purchase date', 'date'), Field('acquisition_source', 'Purchase source'),
@@ -134,7 +171,7 @@ def validate_fields(spec, raw):
     if not isinstance(raw, dict):
         raise ValueError('Invalid item fields.')
     fields = {f.key: f for f in spec.fields}
-    unknown = set(raw) - set(fields) - {'title', 'status', 'tags', 'notes', 'rating'}
+    unknown = set(raw) - set(fields) - {'title', 'status', 'tags', 'notes', 'rating', 'thumbnail_path'}
     if unknown:
         raise ValueError('Unknown fields: ' + ', '.join(sorted(unknown)))
     result = {}
@@ -164,6 +201,8 @@ def validate_fields(spec, raw):
                     raise InvalidOperation
             except InvalidOperation:
                 raise ValueError(f'{field.label} must be a valid decimal number.') from None
+            if key in ('latitude','longitude') and abs(number) > (90 if key == 'latitude' else 180):
+                raise ValueError(f'{field.label} is outside its valid geographic range.')
             result[key] = str(number)
         elif field.kind == 'choice':
             if text not in field.choices:

@@ -1,0 +1,45 @@
+test_alternate_cancel_keeps_close_open (tests.test_emergency_close.EmergencyCloseTests.test_alternate_cancel_keeps_close_open) ... ok
+test_alternate_location_success_continues_requested_close (tests.test_emergency_close.EmergencyCloseTests.test_alternate_location_success_continues_requested_close) ... ok
+test_approved_hub_close_does_not_prompt_again_for_editor (tests.test_emergency_close.EmergencyCloseTests.test_approved_hub_close_does_not_prompt_again_for_editor) ... This plugin does not support propagateSizeHints()
+ok
+test_cancel_close_reenables_refresh (tests.test_emergency_close.EmergencyCloseTests.test_cancel_close_reenables_refresh) ... This plugin does not support propagateSizeHints()
+ok
+test_cancel_initial_close_performs_no_save_or_preservation (tests.test_emergency_close.EmergencyCloseTests.test_cancel_initial_close_performs_no_save_or_preservation) ... ok
+test_close_save_retry_preserves_and_accepts_automatically (tests.test_emergency_close.EmergencyCloseTests.test_close_save_retry_preserves_and_accepts_automatically) ... ok
+test_close_suppresses_queued_auto_refresh (tests.test_emergency_close.EmergencyCloseTests.test_close_suppresses_queued_auto_refresh) ... This plugin does not support propagateSizeHints()
+ok
+test_discard_clears_prior_preservation_failure_attention (tests.test_emergency_close.EmergencyCloseTests.test_discard_clears_prior_preservation_failure_attention) ... ok
+test_existing_reader_close_cancel_never_attempts_save (tests.test_emergency_close.EmergencyCloseTests.test_existing_reader_close_cancel_never_attempts_save) ... This plugin does not support propagateSizeHints()
+ok
+test_failed_registration_keeps_close_open_even_if_file_exists (tests.test_emergency_close.EmergencyCloseTests.test_failed_registration_keeps_close_open_even_if_file_exists) ... ok
+test_hub_exit_and_tab_close_preserve_then_continue (tests.test_emergency_close.EmergencyCloseTests.test_hub_exit_and_tab_close_preserve_then_continue) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_interactive_desktop_shutdown_uses_close_and_cancels_on_failure (tests.test_emergency_close.EmergencyCloseTests.test_interactive_desktop_shutdown_uses_close_and_cancels_on_failure) ... This plugin does not support propagateSizeHints()
+ok
+test_invalid_cover_never_counts_as_failed_write (tests.test_emergency_close.EmergencyCloseTests.test_invalid_cover_never_counts_as_failed_write) ... ok
+test_invalid_input_and_cancelled_conflicts_do_not_preserve (tests.test_emergency_close.EmergencyCloseTests.test_invalid_input_and_cancelled_conflicts_do_not_preserve) ... ok
+test_keep_editing_after_failed_close_has_no_latent_close (tests.test_emergency_close.EmergencyCloseTests.test_keep_editing_after_failed_close_has_no_latent_close) ... This plugin does not support propagateSizeHints()
+ok
+test_missing_preserved_file_no_longer_protects_close (tests.test_emergency_close.EmergencyCloseTests.test_missing_preserved_file_no_longer_protects_close) ... ok
+test_new_edits_reset_failure_chain_and_invalidate_old_copy (tests.test_emergency_close.EmergencyCloseTests.test_new_edits_reset_failure_chain_and_invalidate_old_copy) ... ok
+test_noninteractive_clean_shutdown_saves_preferences (tests.test_emergency_close.EmergencyCloseTests.test_noninteractive_clean_shutdown_saves_preferences) ... This plugin does not support propagateSizeHints()
+ok
+test_noninteractive_shutdown_never_discards_or_prompts_for_dirty_work (tests.test_emergency_close.EmergencyCloseTests.test_noninteractive_shutdown_never_discards_or_prompts_for_dirty_work) ... This plugin does not support propagateSizeHints()
+ok
+test_partial_success_excluded_from_emergency_payload (tests.test_emergency_close.EmergencyCloseTests.test_partial_success_excluded_from_emergency_payload) ... ok
+test_payload_and_registration_failure_do_not_change_identity_on_fallback (tests.test_emergency_close.EmergencyCloseTests.test_payload_and_registration_failure_do_not_change_identity_on_fallback) ... ok
+test_preservation_embeds_cover_bytes_and_description (tests.test_emergency_close.EmergencyCloseTests.test_preservation_embeds_cover_bytes_and_description) ... ok
+test_restart_finds_preserved_work_without_running_anything (tests.test_emergency_close.EmergencyCloseTests.test_restart_finds_preserved_work_without_running_anything) ... ok
+test_settings_failure_still_blocks_exit_after_preservation (tests.test_emergency_close.EmergencyCloseTests.test_settings_failure_still_blocks_exit_after_preservation) ... This plugin does not support propagateSizeHints()
+ok
+test_snapshot_shutdown_joins_finishing_worker_even_if_active_flag_is_false (tests.test_emergency_close.EmergencyCloseTests.test_snapshot_shutdown_joins_finishing_worker_even_if_active_flag_is_false) ... ok
+test_successful_later_save_resolves_automatically_preserved_copy (tests.test_emergency_close.EmergencyCloseTests.test_successful_later_save_resolves_automatically_preserved_copy) ... ok
+test_successful_save_clears_prior_preservation_failure_attention (tests.test_emergency_close.EmergencyCloseTests.test_successful_save_clears_prior_preservation_failure_attention) ... ok
+test_two_failures_preserve_and_keep_normal_editor_open (tests.test_emergency_close.EmergencyCloseTests.test_two_failures_preserve_and_keep_normal_editor_open) ... This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 2.828s
+
+OK

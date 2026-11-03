@@ -313,7 +313,7 @@ class MusicStore:
         return db
 
     # -- reading --------------------------------------------------------------
-    def load(self):
+    def load(self, trash=False):
         """Every album with editions, tracks, copies, files and this profile's activity."""
         if not self.path.exists():
             return ()
@@ -322,7 +322,9 @@ class MusicStore:
             if db is None:
                 return ()
             with closing(db):
-                return self._load(db)
+                from .item_actions_store import ItemActionsStore
+                hidden=ItemActionsStore(self.path).trash_ids()
+                return tuple(item for item in self._load(db) if (item.id in hidden)==trash)
         except sqlite3.Error as exc:
             raise MusicStoreError(f'Cannot read the music catalog: {exc}') from exc
 

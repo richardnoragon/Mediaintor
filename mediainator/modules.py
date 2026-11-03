@@ -28,7 +28,7 @@ MODULES = (
     Module("movieinator", "Movie-inator", "Catalog movies, editions and owned copies", True, (view_setting("movie_view"), ModuleSetting("movie_player", "External player command"))),
     Module("paperinator", "Paper-inator", "Collect, read, connect and preserve research knowledge", True, (ModuleSetting("paper_startup", "Startup view", "Home Dashboard", ("Home Dashboard", "Library", "Projects", "Restore Last View")), ModuleSetting("paper_reader", "External reader command"))),
     *(Module(s.id, s.name, s.description, True,
-             (view_setting(s.id + '_view'),) + ((
+             (() if s.id=='documentinator' else (view_setting(s.id + '_view'),)) + ((
                  ModuleSetting('organize_videos', 'Non-TV video folder', 'Movies', ('Movies', 'Home Videos', 'Uncategorized')),
                  ModuleSetting('organize_music', 'Music hierarchy', 'Preserve folders', ('Preserve folders', 'Album')),
                  ModuleSetting('organize_documents', 'Document hierarchy', 'By type', ('By type', 'Flat', 'By name')),

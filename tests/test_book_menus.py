@@ -25,10 +25,12 @@ class BookMenuTests(unittest.TestCase):
                 hub = Hub(SettingsStore(Path(folder) / 'settings.json'), state, host_module='bookinator')
                 hub.workspaces.timer.stop()
                 hub.open_books()
+                self.assertEqual([a.text() for a in hub.menuBar().actions() if a.isVisible()],
+                                 ['Close', 'Actions', 'Tools', 'Settings', 'Help'])
                 panel = hub.bookinator
                 self.assertEqual([a.text() for a in hub.book_tools_menu.actions()],
-                                 ['Generate report…', 'Edit metadata…', 'Import ebooks…', 'Duplicates…', 'Find / review…'])
-                removed = {'Choose library…', 'Generate report…', 'Edit metadata…', 'Import ebooks…', 'Duplicates…', 'Find / review…'}
+                                 ['Report generator…', 'Catalog exporter…', 'Metadata editor…', 'File importer…', 'Duplicates…', 'Find / review…', 'Bulk edit / history…'])
+                removed = {'Choose library…', 'Report generator…', 'Metadata editor…', 'File importer…', 'Duplicates…', 'Find / review…'}
                 self.assertFalse(removed.intersection(b.text() for b in panel.findChildren(QPushButton)))
                 self.assertFalse(panel.edit_action.isEnabled())
                 self.assertFalse(panel.import_action.isEnabled())
@@ -44,33 +46,44 @@ class BookMenuTests(unittest.TestCase):
                 self.assertFalse(hub.book_tools_menu.menuAction().isVisible())
                 hub.open_books()
                 self.assertTrue(hub.book_tools_menu.menuAction().isVisible())
-                self.assertEqual(len(hub.book_tools_menu.actions()), 5)
-                self.assertIs(hub.book_tools_menu.actions()[1], hub.bookinator.edit_action)
+                self.assertEqual(len(hub.book_tools_menu.actions()), 7)
+                self.assertIs(hub.book_tools_menu.actions()[2], hub.bookinator.edit_action)
                 hub.close_tab(hub.tabs.indexOf(hub.bookinator))
                 hub.deleteLater(); APP.processEvents()
 
     def test_other_module_menus_and_library_status(self):
         from mediainator.modules import launch_module, close_module
         cases = {
-            'coininator': ['Generate report…', 'Import files…', 'Export catalog…', 'Refresh'],
-            'movieinator': ['Generate report…', 'Import files / scan folder…', 'Refresh'],
-            'musicinator': ['Generate report…', 'Import files / scan folder…', 'Refresh'],
-            'paperinator': ['Generate report…', 'Import PDFs / folder…', 'Reload library'],
+            'coininator': ['Report generator…', 'File importer…', 'Catalog exporter…'],
+            'movieinator': ['Report generator…', 'File importer…'],
+            'musicinator': ['Report generator…', 'File importer…'],
+            'paperinator': ['Report generator…', 'File importer…'],
         }
         for module in COLLECTION_MENU_MODULES:
-            cases[module] = ['Generate report…', 'Import files…', 'Export catalog…']
-            if module != 'documentinator': cases[module].append('Refresh')
-        cases['organizeinator'] = ['Generate report…', 'Analyze / organize folders…', 'Undo organization batch…', 'Export catalog…', 'Refresh']
+            cases[module] = ['Report generator…', 'File importer…', 'Catalog exporter…']
+        cases['organizeinator'] = ['Report generator…', 'File references / collections…', 'Organization rules…', 'Find exact duplicates…', 'Analyze / organize folders…', 'Undo organization batch…', 'Catalog exporter…']
+        for module in ('movieinator','musicinator','paperinator','coininator','stampinator','gameinator','pictureinator','recipeinator','currencyinator'):
+            cases[module].insert(1, 'Metadata editor…')
+        for module in ('documentinator','videoinator','organizeinator'):
+            cases[module].insert(1, 'Metadata editor… (awaiting your input)')
+        for labels in cases.values():
+            if 'Catalog exporter…' in labels:labels.remove('Catalog exporter…')
+            labels.insert(1, 'Catalog exporter…')
+        cases['paperinator'].append('Bibliographies and LibreOffice…')
+        cases['documentinator']=['Job history report…','Export job history…','PDF metadata settings…','View / save error log…']
         for module, labels in cases.items():
             with self.subTest(module=module), tempfile.TemporaryDirectory() as folder:
                 state = defaults(); state['bookinator_open'] = False
                 hub = Hub(SettingsStore(Path(folder) / 'settings.json'), state, host_module=module)
                 hub.workspaces.timer.stop()
                 launch_module(module, hub)
+                self.assertEqual([a.text() for a in hub.menuBar().actions() if a.isVisible()],
+                                 ['Close', 'Actions', 'Tools', 'Settings', 'Help'])
                 panel = getattr(hub, module)
-                settings, tools = hub.module_menus[module]
+                settings, tools, actions = hub.module_menus[module]
                 self.assertEqual([a.text() for a in tools.actions()], labels)
                 self.assertTrue(tools.menuAction().isVisible())
+                self.assertIn('Refresh', [a.text() for a in actions.actions()])
                 self.assertEqual(panel.database_label.text(), NO_DATABASE)
                 self.assertEqual(hub.statusBar().currentMessage(), NO_DATABASE)
                 hub.show_database_settings(module)
@@ -78,6 +91,9 @@ class BookMenuTests(unittest.TestCase):
                 hub.appearance_dialog.close()
                 buttons = [b.text() for b in panel.findChildren(QPushButton)]
                 self.assertFalse(set(labels).intersection(buttons))
+                self.assertFalse({'Refresh', 'Reload library', 'Reload catalog'}.intersection(buttons))
+                if module in COLLECTION_MENU_MODULES:
+                    self.assertFalse({'Edit', 'Attach files…', 'Move to Trash', 'Restore'}.intersection(buttons))
                 self.assertFalse(any(b.startswith(('Player:', 'Reader:')) for b in buttons))
                 if module in ('movieinator', 'musicinator'):
                     self.assertIs(settings.actions()[1], panel.player_action)

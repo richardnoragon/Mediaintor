@@ -7,3 +7,11 @@ No copies of their binaries are bundled. Their licenses and copyright notices
 remain in the installed Ubuntu packages, including /usr/share/doc/<package>/copyright.
 Any later public distribution must review the project license and dependency
 license obligations. The included simple book icon was created for this package.
+
+Paperinator bundles citeproc-js by Frank Bennett, Copyright (c) 2009–2019,
+dual-licensed under CPAL 1.0 or AGPLv3 or later. The complete upstream notices
+and license texts are in mediainator/citation_assets/processor-*.
+Bundled Citation Style Language styles/locales retain their author credits and
+Creative Commons Attribution-ShareAlike notices in the XML files. Upstream source
+URLs, pinned revisions and file hashes are in citation_assets/sources.json.
+Node.js, LibreOffice and bibtexparser remain external runtime dependencies.

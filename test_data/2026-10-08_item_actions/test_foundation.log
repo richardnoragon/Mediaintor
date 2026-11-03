@@ -1,0 +1,15 @@
+test_bad_settings_are_not_overwritten (tests.test_foundation.FoundationTests.test_bad_settings_are_not_overwritten) ... ok
+test_failed_atomic_open_preserves_previous_settings (tests.test_foundation.FoundationTests.test_failed_atomic_open_preserves_previous_settings) ... ok
+test_literal_search_title_author_and_empty (tests.test_foundation.FoundationTests.test_literal_search_title_author_and_empty) ... ok
+test_module_close_is_saved_but_hub_close_preserves_selection (tests.test_foundation.FoundationTests.test_module_close_is_saved_but_hub_close_preserves_selection) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_settings_roundtrip_preserves_identity (tests.test_foundation.FoundationTests.test_settings_roundtrip_preserves_identity) ... ok
+test_shared_views_search_and_restart (tests.test_foundation.FoundationTests.test_shared_views_search_and_restart) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.349s
+
+OK

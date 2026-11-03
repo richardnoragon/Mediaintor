@@ -1,0 +1,11 @@
+test_copy_failure_preserves_current_run (tests.test_sample_lab.SampleLabTests.test_copy_failure_preserves_current_run) ... ok
+test_corrupt_baseline_does_not_reset (tests.test_sample_lab.SampleLabTests.test_corrupt_baseline_does_not_reset) ... ok
+test_hub_reset_confirmation_and_cancelled_module_close (tests.test_sample_lab.SampleLabTests.test_hub_reset_confirmation_and_cancelled_module_close) ... ok
+test_reset_exclusive_lock_rejects_new_module (tests.test_sample_lab.SampleLabTests.test_reset_exclusive_lock_rejects_new_module) ... ok
+test_restore_clears_test_outputs_and_settings_keeps_previous_run (tests.test_sample_lab.SampleLabTests.test_restore_clears_test_outputs_and_settings_keeps_previous_run) ... ok
+test_unregistered_paths_and_baseline_links_rejected (tests.test_sample_lab.SampleLabTests.test_unregistered_paths_and_baseline_links_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.191s
+
+OK

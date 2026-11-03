@@ -22,6 +22,7 @@ class ProcessHub(QMainWindow):
         self.appearance_dialog = None
         self.workspace_dialog = None
         self.closing = False
+        self.sample_reset_requested = None
         self.shutdown_pending = False
         self.shutdown_selection = None
         self.active_module = 'hub'
@@ -42,7 +43,7 @@ class ProcessHub(QMainWindow):
             if live or collection_library:
                 from .collection_specs import SPECS, catalog_filename
                 root = Path(collection_library) if collection_library else self.app_data / 'Collections'
-                connections.extend((mid, 'catalog', root / mid / 'profiles' / state['profile_id'] / catalog_filename(mid)) for mid in SPECS)
+                connections.extend((mid, 'catalog', root / mid / 'profiles' / state['profile_id'] / ('DocumentJobs.sqlite' if mid=='documentinator' else catalog_filename(mid))) for mid in SPECS)
             store.disk.register_connections(connections)
         self.processes = ModuleProcesses(store.path, options, self)
         self.processes.changed.connect(self.module_changed)
@@ -56,7 +57,7 @@ class ProcessHub(QMainWindow):
         layout.addWidget(QLabel('Profile: ' + state['profile_name']))
         note = QLabel('Modules open in separate windows. Select a running module to focus it. Right-click a module for close and restart controls.')
         note.setWordWrap(True); layout.addWidget(note)
-        settings = QPushButton('Settings…'); settings.clicked.connect(self.show_appearance); layout.addWidget(settings)
+        self.menuBar().addMenu('Settings').addAction('Preferences…').triggered.connect(self.show_appearance)
         self.module_launchers = ModuleLaunchers(MODULES, self.launch_module)
         self.module_tiles = self.module_launchers.buttons
         for module in MODULES:
@@ -66,6 +67,12 @@ class ProcessHub(QMainWindow):
             button.customContextMenuRequested.connect(lambda position, mid=module.id: self.module_menu(mid, position))
         scroller = QScrollArea(); scroller.setWidgetResizable(True); scroller.setWidget(self.module_launchers)
         layout.addWidget(scroller, 1)
+        from .sample_lab import available
+        self.sample_lab_root = available(store.path)
+        if self.sample_lab_root:
+            self.reset_lab_button = QPushButton('Reset Sample Lab…')
+            self.reset_lab_button.clicked.connect(self.reset_sample_lab)
+            layout.addWidget(self.reset_lab_button)
         self.notice = QLabel(); self.notice.setWordWrap(True); layout.addWidget(self.notice)
         self.menuBar().addMenu('Modules').addAction('Close all modules').triggered.connect(self.close_all)
         activity_menu = self.menuBar().addMenu('Activity and recovery')
@@ -75,7 +82,7 @@ class ProcessHub(QMainWindow):
         help_menu = self.menuBar().addMenu('Help')
         help_menu.addAction('User guide').triggered.connect(self.show_help)
         from .help_ui import about_text
-        help_menu.addAction('About Media-inator').triggered.connect(lambda: QMessageBox.about(self, 'About Media-inator', about_text()))
+        help_menu.addAction('About Media-inator Hub').triggered.connect(lambda: QMessageBox.about(self, 'About Media-inator Hub', about_text()))
         from .process_workspaces import ProcessWorkspaces
         self.workspaces = ProcessWorkspaces(self)
         self.sync_timer = QTimer(self); self.sync_timer.setInterval(1000)
@@ -89,6 +96,7 @@ class ProcessHub(QMainWindow):
         self.module_tiles[module_id].setToolTip(module.description + '\n' + status + (' — ' + detail if detail else ''))
 
     def launch_module(self, module_id):
+        if self.sample_reset_requested and module_id not in self.processes.active():return
         self.processes.launch(module_id)
 
     def module_changed(self, module_id, status, detail):
@@ -102,10 +110,33 @@ class ProcessHub(QMainWindow):
 
     def module_message(self, module_id, message):
         event = message.get('event')
+        if event == 'collectible_navigate':
+            from .collectible_discovery import MODULES, validate_navigation
+            try:
+                if module_id not in MODULES or self.shutdown_pending:
+                    return
+                target = message['module']
+                validate_navigation(self, target, message['ids'], message['profile'])
+                self.processes.launch(target)
+                self.processes.command(target, 'collectible_navigate', module=target,
+                                       ids=message['ids'], profile=message['profile'])
+            except (ValueError, KeyError, TypeError) as exc:
+                self.notice.setText('Cannot view selected collection items: ' + str(exc))
+            return
+        if event == 'related_navigate':
+            from .related_core import MODULES
+            item = message.get('item', {})
+            target = item.get('module') if isinstance(item, dict) else None
+            if (module_id in MODULES and target in MODULES and message.get('profile') == self.state['profile_id']
+                    and message.get('action') in ('display', 'play') and not self.shutdown_pending):
+                self.processes.launch(target)
+                self.processes.command(target, 'related_navigate', item=item, action=message['action'], profile=message['profile'])
+            return
         self.workspaces.receive(module_id, message)
         if event == 'focused' or (event == 'heartbeat' and message.get('active')):
             self.active_module = module_id
         if event == 'close_cancelled':
+            self.cancel_sample_reset()
             self.shutdown_pending = False
             self.shutdown_selection = None
             self.workspaces.abort('Workspace restore cancelled by module close review.')
@@ -135,6 +166,24 @@ class ProcessHub(QMainWindow):
         if answer == QMessageBox.StandardButton.Yes:
             self.processes.force_stop(module_id, restart=restart)
 
+    def cancel_sample_reset(self):
+        self.sample_reset_requested = None
+        if hasattr(self,'reset_lab_button'):self.reset_lab_button.setEnabled(True)
+
+    def reset_sample_lab(self):
+        if self.sample_reset_requested:return
+        answer=QMessageBox.warning(self,'Reset Sample Lab',
+            'Restore all Sample Lab databases, files, settings and report preferences to the prepared baseline? '
+            'Test imports, exports and saved reports inside the lab will be cleared. '
+            'Running modules must close first; cancelling a close cancels the reset. '
+            'The current lab is retained in a dated backup beside the lab folder. '
+            'Files outside the Sample Lab are not reset.',
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,QMessageBox.StandardButton.Cancel)
+        if answer!=QMessageBox.StandardButton.Yes:return
+        self.sample_reset_requested=self.sample_lab_root
+        self.reset_lab_button.setEnabled(False)
+        if not self.close() and not self.shutdown_pending:self.cancel_sample_reset()
+
     def close_all(self):
         for module_id in self.processes.active(): self.processes.close(module_id)
 
@@ -145,6 +194,7 @@ class ProcessHub(QMainWindow):
         self.appearance_dialog.show(); self.appearance_dialog.raise_(); self.appearance_dialog.activateWindow()
 
     def choose_library(self):
+        if self.sample_reset_requested:return
         self.processes.launch('bookinator')
         self.processes.command('bookinator', 'choose_library')
 
@@ -171,6 +221,7 @@ class ProcessHub(QMainWindow):
         self.workspace_dialog.show(); self.workspace_dialog.raise_()
 
     def show_activity(self, module_id):
+        if self.sample_reset_requested:return
         self.processes.launch(module_id)
         self.processes.command(module_id, 'activity')
 
@@ -214,8 +265,8 @@ class ProcessHub(QMainWindow):
         self.state['geometry'] = bytes(self.saveGeometry()).hex()
         if self.shutdown_selection is not None:
             for module in MODULES: self.state[module.id + '_open'] = module.id in self.shutdown_selection
-        if not self.persist(): event.ignore(); return
-        if self.shutdown_selection is None and not self.workspaces.flush(): event.ignore(); return
+        if not self.persist(): self.cancel_sample_reset(); event.ignore(); return
+        if self.shutdown_selection is None and not self.workspaces.flush(): self.cancel_sample_reset(); event.ignore(); return
         self.closing = True
         self.sync_timer.stop(); self.workspaces.timer.stop(); self.processes.timer.stop()
         for child in (self.appearance_dialog, self.workspace_dialog, getattr(self, 'help_dialog', None)):

@@ -75,7 +75,7 @@ The planned initial product scope includes formatted citations, bibliographies, 
 
 Users can explicitly export selected Knowledge Items, projects, notes, highlights, metadata, and relationships. An export preview shows what is included, with a separate choice about including files. Highlight exports retain their source references. Citation formats and broader knowledge exports serve different purposes; the detailed export specification will define how each object is represented.
 
-Word, LibreOffice, and Google Docs integration, including citation toolbars and plugins, is deferred. The initial library is personal; shared libraries, team permissions, real-time collaboration, and multi-user editing are also deferred.
+A Linux LibreOffice Writer extension preview now supports linked citations, bibliographies and manual refresh; see USER_GUIDE.md for setup and current limits. Word and Google Docs integration remain deferred. The initial library is personal; shared libraries, team permissions, real-time collaboration, and multi-user editing are also deferred.
 
 ## Work alongside the other Hub modules
 

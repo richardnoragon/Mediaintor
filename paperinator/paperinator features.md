@@ -131,7 +131,7 @@ These categories describe scope, not implementation status or a release schedule
 - Use the preferred version as the default citation source while allowing source-specific references to retain the version actually used.
 - Expose missing citation information so that users can correct it before export.
 - Support citations for linked Book-inator books without transferring ownership of the book record.
-- Keep citations an integrated research capability. Word-processor plugins are outside the foundation.
+- Keep citations an integrated research capability. A Linux LibreOffice Writer extension preview adds linked citations, style switching and manual bibliography refresh; see USER_GUIDE.md.
 
 The initial style selection and detailed formatting coverage require a later specification; the older draft's examples are not a promise that every variation of those styles is supported.
 
@@ -188,7 +188,7 @@ The following are deliberately deferred and require their own scope and delivery
 - Interactive knowledge graph visualization.
 - Optional AI summaries, topic extraction, and suggested connections. AI output must be labelled and distinguishable from source material and user notes.
 - Import of external annotations, annotation synchronization, and explicit PDF write-back.
-- Word, LibreOffice, and Google Docs citation integration, including toolbars and plugins.
+- Word and Google Docs citation integration, plus broader platform support for the Linux LibreOffice Writer extension preview.
 - Shared libraries, team permissions, real-time collaboration, and multi-user editing.
 - Optional synchronization, explicitly configured and controlled by the user.
 - Additional source types such as videos, recorded lectures, and presentations.

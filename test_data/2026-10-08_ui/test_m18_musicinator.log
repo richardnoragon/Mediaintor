@@ -1,0 +1,55 @@
+test_catalog_failure_is_recorded_and_retry_reloads (tests.test_m18_musicinator.HubIntegrationTests.test_catalog_failure_is_recorded_and_retry_reloads) ... This plugin does not support propagateSizeHints()
+ok
+test_hub_close_reviews_unsaved_album_edits (tests.test_m18_musicinator.HubIntegrationTests.test_hub_close_reviews_unsaved_album_edits) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_live_catalog_and_playlists_live_in_app_data (tests.test_m18_musicinator.HubIntegrationTests.test_live_catalog_and_playlists_live_in_app_data) ... This plugin does not support propagateSizeHints()
+ok
+test_registry_launch_focus_and_close (tests.test_m18_musicinator.HubIntegrationTests.test_registry_launch_focus_and_close) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_reopen_on_restart_and_workspace_snapshot (tests.test_m18_musicinator.HubIntegrationTests.test_reopen_on_restart_and_workspace_snapshot) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_sample_hub_without_catalog_is_read_only (tests.test_m18_musicinator.HubIntegrationTests.test_sample_hub_without_catalog_is_read_only) ... This plugin does not support propagateSizeHints()
+ok
+test_settings_validation (tests.test_m18_musicinator.HubIntegrationTests.test_settings_validation) ... ok
+test_add_edit_review_and_personal_values (tests.test_m18_musicinator.MusicTabTests.test_add_edit_review_and_personal_values) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_browse_by_artist_genre_year (tests.test_m18_musicinator.MusicTabTests.test_browse_by_artist_genre_year) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_edition_dialog_tracks_validation (tests.test_m18_musicinator.MusicTabTests.test_edition_dialog_tracks_validation) ... This plugin does not support propagateSizeHints()
+ok
+test_editions_dialog_add_edition_and_remove_keeps_files (tests.test_m18_musicinator.MusicTabTests.test_editions_dialog_add_edition_and_remove_keeps_files) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_import_preview_groups_discs_and_attaches (tests.test_m18_musicinator.MusicTabTests.test_import_preview_groups_discs_and_attaches) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_list_columns_sort_and_state (tests.test_m18_musicinator.MusicTabTests.test_list_columns_sort_and_state) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_play_writes_playlist_outside_music_and_locate_relocates (tests.test_m18_musicinator.MusicTabTests.test_play_writes_playlist_outside_music_and_locate_relocates) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_sample_mode_is_read_only (tests.test_m18_musicinator.MusicTabTests.test_sample_mode_is_read_only) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 2.404s
+
+OK

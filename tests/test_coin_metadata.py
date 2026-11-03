@@ -23,6 +23,8 @@ TYPE = dict(id=123, category='coin', title='2 Euro', issuer={'name': 'Germany'},
 
 
 class CoinTests(unittest.TestCase):
+    def setUp(self):
+        consent=patch('mediainator.online_metadata.gate',return_value=True);consent.start();self.addCleanup(consent.stop)
     def test_normalization_preserves_units_ids_and_year_range(self):
         value = normalize(TYPE)
         self.assertEqual(value['country'], 'Germany'); self.assertEqual(value['weight'], '8.5')

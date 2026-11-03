@@ -39,6 +39,7 @@ class CollectionUITests(unittest.TestCase):
 
     def test_all_tiles_launch_focus_edit_and_remember(self):
         for module_id, spec in SPECS.items():
+            if module_id=='documentinator':continue
             with self.subTest(module=module_id):
                 self.assertTrue(next(m for m in MODULES if m.id == module_id).available)
                 self.assertTrue(launch_module(module_id, self.hub))
@@ -57,7 +58,7 @@ class CollectionUITests(unittest.TestCase):
         validate(self.state)
 
     def test_import_default_move_and_shared_preference(self):
-        panel = self.hub.open_collection('documentinator')
+        panel = self.hub.open_collection('recipeinator')
         source = self.root / 'letter.txt'; source.write_text('letter contents')
         dialog = panel.open_import([str(source)]); self.assertEqual(dialog.file_options.mode(), 'move')
         dialog.build_preview(); self.wait(dialog)
@@ -106,7 +107,11 @@ class CollectionUITests(unittest.TestCase):
         empty = capture(self.hub)
         for module_id in SPECS:
             panel = self.hub.open_collection(module_id)
-            panel.store.save(panel.spec.sample); panel.reload()
+            if module_id=='documentinator':
+                ident=panel.store.add(dict(operation='Extract text',inputs=['sample.pdf'],destination=str(self.root/'output')))
+                self.state['selected_documentinator']=ident
+            else:panel.store.save(panel.spec.sample)
+            panel.reload()
         full = snapshot(capture(self.hub))
         self.assertEqual(len(full['modules']), len(SPECS) + 1)
         self.assertEqual(full['active'], 'currencyinator')
@@ -150,7 +155,7 @@ class CollectionUITests(unittest.TestCase):
         self.assertTrue(all(not p.store.load() for p in self.hub.collections.values()))
 
     def test_workspace_refuses_changes_during_background_import(self):
-        panel = self.hub.open_collection('documentinator'); dialog = panel.open_import()
+        panel = self.hub.open_collection('recipeinator'); dialog = panel.open_import()
         dialog.applying = True
         try:
             with self.assertRaises(WorkspaceBusy): check_idle(self.hub)
@@ -164,10 +169,17 @@ class CollectionUITests(unittest.TestCase):
         panel.store.save(dict(title='Ten mark note', country='Germany', currency='Mark', serial_number='00042', grade='Fine'))
         panel.reload()
         path = self.root / 'banknotes.json'
-        with patch('mediainator.collection_ui.QFileDialog.getSaveFileName', return_value=(str(path), '')):
+        with patch('mediainator.report_ui.QFileDialog.getSaveFileName', return_value=(str(path), '')) as picker:
             panel.export()
+            picker.assert_not_called()
+            dialog=panel.export_dialog
+            dialog.apply(dict(fields=['title','serial_number'],scope='all',sort='title',paths=False))
+            dialog.generate()
+            deadline=time.monotonic()+5
+            while dialog.worker and time.monotonic()<deadline:APP.processEvents();time.sleep(.01)
+            dialog.close()
         payload = json.loads(path.read_text())
-        self.assertEqual(payload['items'][0]['fields']['serial_number'], '00042')
+        self.assertEqual(payload['items'][0]['serial_number'], '00042')
         self.assertNotIn('transactions', payload); self.assertNotIn('rates', payload)
         records, _ = snapshot(panel, 'currencyinator')
         record = next(iter(records.values()))

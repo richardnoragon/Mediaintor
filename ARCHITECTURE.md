@@ -111,3 +111,34 @@ Movie, Music and Paper schema 3 adds a JSON `catalog_metadata` column to the wor
 Central `Reports.sqlite`, beside `Hub.db`, contains `report_preferences(user_id,module_id,slot,name,options,is_default)`. A slot CHECK restricts values to 1–5, the composite primary key prevents a sixth slot, and a partial unique index permits only one default per user/module. Preference writes run in transactions. Hub profiles resolve to their owning user; legacy JSON installations fall back to profile identity. Saved choices do not include item identities or catalog contents, and are separate from device-scoped general settings.
 
 Currency-inator uses `Collections/currencyinator/profiles/<profile-id>/banknotes.sqlite`. Hub connection registration and database details resolve this same filename. Existing financial catalogs and their attachments are retained separately; the collector does not read or migrate financial rows.
+
+## M20 Document processing
+
+DocumentPanel replaces the generic document collection UI. Legacy catalog.sqlite remains untouched; profile-scoped DocumentJobs.sqlite stores job specifications, status, output references, errors, retry ancestry and the saved workspace. The Hub registers the job database. DocumentJobs runs a serial continue-on-failure queue through isolated document_worker subprocesses. Workers use pypdf for PDF page manipulation, Poppler for extraction and an isolated LibreOffice profile for conversions. Outputs are built in temporary job directories and published into unique destination subfolders; source files are never modified. Normal close is refused while a queue is active; interrupted jobs are retained for review/retry. Linux parent-death signalling ends orphan workers. Reports/exports snapshot history records.
+
+### OCR and Office working copies
+
+OCR jobs render PDF pages individually with pdftoppm and run Tesseract with validated language selections; recognized pages are assembled with pypdf, and both searchable PDF and text are published into the job output directory. Office-edit jobs copy and hash-verify inputs before publication. The GUI launches the associated LibreOffice component detached against only the published output. External Office editing is not tracked as an active document job or controlled during module closure.
+
+## Organize-inator intake boundary
+
+The existing per-profile Organize catalog also holds intake_files, intake_groups, intake_members and intake_rules. Collections/projects/topics and annotations reference paths only. Organization journals remain the authority for physical copy/move/link/undo. Background workers scan/hash and execute plans; GUI controls capture protected roots before submission. Rules cannot be edited during a pending operation. Registered library roots and recognizable catalog directories are excluded; this is not discovery of every externally linked managed asset. Document content processing remains exclusively in Document-inator.
+
+## Metadata artwork thumbnails
+
+The shared thumbnails loader runs bounded image decoding, HTTP(S) image retrieval and first-page Poppler rendering in worker threads. Qt pixmaps are created only on the GUI thread. Source paths, size and modification time key the local thumbnail cache. Collection thumbnail overrides use an optional thumbnail_path field in the existing JSON record; Movie/Music/Paper retain the override in catalog_metadata. No schema migration is required. Chosen images are copied as small PNGs into thumbnail-overrides beside the database; canceled drafts may leave harmless unreferenced copies there. Book keeps Calibre authoritative for its cover. Organize/Document bypass thumbnail loading. No image data is embedded in report or catalog exports; ordinary backup must include thumbnail-overrides.
+
+## Online metadata boundary and preferences
+
+online_metadata.Preferences stores consent/provider/manual-site/source-origin choices by profile and module in central OnlineMetadata.sqlite. Credentials are never serialized; module processes hold optional API access in session memory. Import paths enqueue only successfully affected item IDs, deduplicating targets. ImportReview leaves file-import transactions independent from metadata drafts and uses each module's existing editor/save/conflict handling. Book retains Calibre as the catalog authority. Document/Organize bypass this workflow.
+
+Existing provider transports retain their host restrictions and bounded workers. The source-page connector accepts approved HTTPS URLs, refuses redirects pending approval of the final URL, limits page size/time, parses JSON-LD without executing JavaScript or following its context URLs, filters supported item types, and maps only permitted public fields. Unknown/private fields cannot overwrite notes, ratings or ownership information. New artwork fetches check module consent; already cached artwork can be rendered offline. Explicit browser links remain manual actions.
+
+
+## Movie/Music soundtrack connections — requested 2026-11-02
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+## Book/Movie/Music links — requested 2026-11-03
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).

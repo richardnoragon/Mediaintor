@@ -1,0 +1,13 @@
+test_close_action_uses_window_close_review_and_save (tests.test_user_changes_20261008.CommonMenuTests.test_close_action_uses_window_close_review_and_save) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_hub_settings_menu_replaces_button (tests.test_user_changes_20261008.CommonMenuTests.test_hub_settings_menu_replaces_button) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_report_settings_menu_and_manual_book_refresh (tests.test_user_changes_20261008.CommonMenuTests.test_report_settings_menu_and_manual_book_refresh) ... This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.260s
+
+OK

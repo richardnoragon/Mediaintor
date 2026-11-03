@@ -1,0 +1,15 @@
+test_bidirectional_links_are_read_only (tests.test_m13_workflows.M13WorkflowTests.test_bidirectional_links_are_read_only) ... ok
+test_completed_execution_selects_its_own_journal (tests.test_m13_workflows.M13WorkflowTests.test_completed_execution_selects_its_own_journal) ... ok
+test_contextual_recovery_actions_dispatch_without_implicit_save (tests.test_m13_workflows.M13WorkflowTests.test_contextual_recovery_actions_dispatch_without_implicit_save) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_missing_selected_history_never_targets_other_record (tests.test_m13_workflows.M13WorkflowTests.test_missing_selected_history_never_targets_other_record) ... ok
+test_partial_and_late_stop_results_never_claim_false_completion (tests.test_m13_workflows.M13WorkflowTests.test_partial_and_late_stop_results_never_claim_false_completion) ... ok
+test_resolved_recovery_guidance_matches_disabled_review (tests.test_m13_workflows.M13WorkflowTests.test_resolved_recovery_guidance_matches_disabled_review) ... ok
+test_revert_completion_selects_new_revert_and_preserves_original (tests.test_m13_workflows.M13WorkflowTests.test_revert_completion_selects_new_revert_and_preserves_original) ... ok
+test_tabs_keep_result_separate_and_preview_pins_target (tests.test_m13_workflows.M13WorkflowTests.test_tabs_keep_result_separate_and_preview_pins_target) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.083s
+
+OK

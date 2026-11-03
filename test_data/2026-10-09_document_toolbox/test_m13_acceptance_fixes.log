@@ -1,0 +1,13 @@
+test_cancel_does_not_delete (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_cancel_does_not_delete) ... ok
+test_concurrent_named_change_still_blocks_delete (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_concurrent_named_change_still_blocks_delete) ... ok
+test_destination_data_shared_and_long_paths_do_not_hide_actions (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_destination_data_shared_and_long_paths_do_not_hide_actions) ... ok
+test_duplicate_only_cannot_execute_or_create_journal (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_duplicate_only_cannot_execute_or_create_journal) ... ok
+test_last_session_revision_can_advance_during_confirmation (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_last_session_revision_can_advance_during_confirmation) ... ok
+test_path_entry_spaces_folder_invalid_and_busy (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_path_entry_spaces_folder_invalid_and_busy) ... ok
+test_progress_visible_during_worker_and_cleared_on_failure (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_progress_visible_during_worker_and_cleared_on_failure) ... ok
+test_similar_choice_feedback_and_completed_action (tests.test_m13_acceptance_fixes.AcceptanceFixTests.test_similar_choice_feedback_and_completed_action) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.159s
+
+OK

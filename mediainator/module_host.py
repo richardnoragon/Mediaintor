@@ -106,6 +106,16 @@ class ModuleService:
                     self.focus(); send(socket, {'event': 'focused', 'pid': os.getpid()})
                 elif command == 'close':
                     self.focus(); self.window.close()
+                elif command == 'collectible_navigate':
+                    from .collectible_discovery import receive_navigation
+                    self.focus()
+                    receive_navigation(self.window, message['module'], message['ids'], message['profile'])
+                elif command == 'related_navigate':
+                    from .related_ui import receive_navigation
+                    if not isinstance(message['item'], dict) or message['item'].get('module') != self.window.host_module:
+                        raise ValueError('Related-media destination does not match this module.')
+                    self.focus()
+                    receive_navigation(self.window, message['item'], message['action'], message['profile'])
                 elif command == 'choose_library':
                     self.focus(); self.window.choose_library()
                 elif command == 'activity':
@@ -153,6 +163,15 @@ def main():
             return 4
     app = QApplication([sys.argv[0]])
     app.setApplicationName('Media-inator'); app.setOrganizationName('Media-inator')
+    lab_usage=None
+    if os.environ.get('MEDIAINATOR_SAMPLE_LAB'):
+        from .sample_lab import available,usage_lock
+        root=available(path)
+        if root is None:
+            print('Sample Lab registration is unavailable.',file=sys.stderr);return 2
+        try:lab_usage=usage_lock(root)
+        except ValueError as exc:
+            print(str(exc),file=sys.stderr);return 2
     runtime = path.parent / 'module-runtime' / module_id
     runtime.mkdir(parents=True, exist_ok=True)
     lock = QLockFile(str(runtime / 'instance.lock'))

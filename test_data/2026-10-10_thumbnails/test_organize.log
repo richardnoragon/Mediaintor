@@ -1,0 +1,16 @@
+test_ambiguous_companions_and_overlapping_roots (tests.test_organize.OrganizeTests.test_ambiguous_companions_and_overlapping_roots) ... ok
+test_changed_source_and_changed_undo_target_are_preserved (tests.test_organize.OrganizeTests.test_changed_source_and_changed_undo_target_are_preserved) ... ok
+test_companions_tv_music_documents_and_undo (tests.test_organize.OrganizeTests.test_companions_tv_music_documents_and_undo) ... ok
+test_conflicts_block_companion_group (tests.test_organize.OrganizeTests.test_conflicts_block_companion_group) ... ok
+test_copy_link_and_preferences (tests.test_organize.OrganizeTests.test_copy_link_and_preferences) ... ok
+test_background_preview_execute_and_close_review (tests.test_organize.OrganizeUITests.test_background_preview_execute_and_close_review) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.546s
+
+OK

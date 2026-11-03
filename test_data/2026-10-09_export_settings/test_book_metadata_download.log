@@ -1,0 +1,12 @@
+test_bad_addresses_and_empty_queries_rejected (tests.test_book_metadata_download.DownloadTests.test_bad_addresses_and_empty_queries_rejected) ... ok
+test_bad_cover_retains_metadata_without_cover (tests.test_book_metadata_download.DownloadTests.test_bad_cover_retains_metadata_without_cover) ... ok
+test_google_mapping_and_missing_fields (tests.test_book_metadata_download.DownloadTests.test_google_mapping_and_missing_fields) ... ok
+test_keep_overwrite_merge_preserve_personal_and_missing_data (tests.test_book_metadata_download.DownloadTests.test_keep_overwrite_merge_preserve_personal_and_missing_data) ... ok
+test_no_results (tests.test_book_metadata_download.DownloadTests.test_no_results) ... ok
+test_open_library_isbn_resolves_specific_edition (tests.test_book_metadata_download.DownloadTests.test_open_library_isbn_resolves_specific_edition) ... ok
+test_responses_bounded (tests.test_book_metadata_download.DownloadTests.test_responses_bounded) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK

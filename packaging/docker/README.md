@@ -50,3 +50,17 @@ in another app. Newly selected host paths outside these mounts are unavailable.
 For existing users, copy the stopped deployment's entire `active` directory,
 preserving symlinks, into a new deployment directory before the install step.
 Do not copy acceptance profiles. Keep the prior deployment for rollback.
+
+## Shareable Kubuntu browser-desktop testing kit (2026-10-29)
+
+For external testers, use the newer browser-desktop kit rather than configuring native Wayland mounts. Build/export it with:
+
+```sh
+python3 packaging/docker/build_testing_kit.py
+```
+
+This creates `dist/kubuntu-testing-kit.tar`, containing the image archive, checksum manifest, Python host launcher and tester instructions. Give testers that complete archive. After extracting it, they run `python3 tester.py start` from its `kubuntu-testing-kit` folder. Docker Engine must be running and accessible to their normal desktop account. The target architecture is Linux amd64 (Intel/AMD); the desktop is accessed through their existing browser on a localhost-only port, on either an X11 or Wayland host session.
+
+The image includes Ubuntu 26.04's verified application runtime, Calibre, LibreOffice/UNO, citation dependencies, PDF/OCR/media utilities, a lightweight desktop and noVNC. It automatically prepares synthetic Paperinator references and installs the Writer extension into its separate persistent profile. Application source is immutable inside the image. Only the chosen testing home and shared-files folders are writable host mounts. See `TESTER_README.md` for the user workflow, data locations and current limits. The original native Wayland deployment remains available independently.
+
+`--skip-build` exports the existing `--image` after validation. The kit pins the exact image ID and checks the archive before loading it. Rebuild and revalidate after source/dependency changes; runtime compatibility guards remain enabled.

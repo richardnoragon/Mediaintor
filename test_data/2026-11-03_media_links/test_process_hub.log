@@ -1,0 +1,66 @@
+test_force_stop_cancel_does_not_kill_module (tests.test_process_hub.ProcessHubTests.test_force_stop_cancel_does_not_kill_module) ... This plugin does not support propagateSizeHints()
+FAIL
+test_shared_preferences_propagate_without_duplicate_windows (tests.test_process_hub.ProcessHubTests.test_shared_preferences_propagate_without_duplicate_windows) ... This plugin does not support propagateSizeHints()
+FAIL
+test_status_and_named_workspace_restore (tests.test_process_hub.ProcessHubTests.test_status_and_named_workspace_restore) ... This plugin does not support propagateSizeHints()
+FAIL
+test_suite_shutdown_waits_asynchronously_and_retains_session (tests.test_process_hub.ProcessHubTests.test_suite_shutdown_waits_asynchronously_and_retains_session) ... This plugin does not support propagateSizeHints()
+FAIL
+
+======================================================================
+FAIL: test_force_stop_cancel_does_not_kill_module (tests.test_process_hub.ProcessHubTests.test_force_stop_cancel_does_not_kill_module)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 61, in test_force_stop_cancel_does_not_kill_module
+    game = self.launch('gameinator')
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 29, in launch
+    wait_for(lambda: self.hub.processes.status(mid) == 'Running')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/tests/test_module_processes.py", line 26, in wait_for
+    raise AssertionError('Timed out waiting for module state')
+AssertionError: Timed out waiting for module state
+
+======================================================================
+FAIL: test_shared_preferences_propagate_without_duplicate_windows (tests.test_process_hub.ProcessHubTests.test_shared_preferences_propagate_without_duplicate_windows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 46, in test_shared_preferences_propagate_without_duplicate_windows
+    game = self.launch('gameinator')
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 29, in launch
+    wait_for(lambda: self.hub.processes.status(mid) == 'Running')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/tests/test_module_processes.py", line 26, in wait_for
+    raise AssertionError('Timed out waiting for module state')
+AssertionError: Timed out waiting for module state
+
+======================================================================
+FAIL: test_status_and_named_workspace_restore (tests.test_process_hub.ProcessHubTests.test_status_and_named_workspace_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 33, in test_status_and_named_workspace_restore
+    session = self.launch('gameinator')
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 29, in launch
+    wait_for(lambda: self.hub.processes.status(mid) == 'Running')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/tests/test_module_processes.py", line 26, in wait_for
+    raise AssertionError('Timed out waiting for module state')
+AssertionError: Timed out waiting for module state
+
+======================================================================
+FAIL: test_suite_shutdown_waits_asynchronously_and_retains_session (tests.test_process_hub.ProcessHubTests.test_suite_shutdown_waits_asynchronously_and_retains_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 68, in test_suite_shutdown_waits_asynchronously_and_retains_session
+    self.launch('gameinator'); self.launch('musicinator')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/tests/test_process_hub.py", line 29, in launch
+    wait_for(lambda: self.hub.processes.status(mid) == 'Running')
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sproket01/Projects/Mediaintor/tests/test_module_processes.py", line 26, in wait_for
+    raise AssertionError('Timed out waiting for module state')
+AssertionError: Timed out waiting for module state
+
+----------------------------------------------------------------------
+Ran 4 tests in 48.199s
+
+FAILED (failures=4)

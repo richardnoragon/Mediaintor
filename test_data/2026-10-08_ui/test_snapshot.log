@@ -1,0 +1,8 @@
+test_changed_source_rejects_snapshot (tests.test_snapshot.SnapshotTests.test_changed_source_rejects_snapshot) ... ok
+test_source_is_unchanged_and_copy_is_independent (tests.test_snapshot.SnapshotTests.test_source_is_unchanged_and_copy_is_independent) ... ok
+test_symlink_and_missing_database_are_rejected (tests.test_snapshot.SnapshotTests.test_symlink_and_missing_database_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.031s
+
+OK

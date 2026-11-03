@@ -1,0 +1,80 @@
+test_configured_empty_databases_have_name_and_settings_details (tests.test_book_menus.BookMenuTests.test_configured_empty_databases_have_name_and_settings_details) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_menus_route_actions_and_reopen (tests.test_book_menus.BookMenuTests.test_menus_route_actions_and_reopen) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+
+  test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) (module='documentinator') ... FAIL
+test_process_hub_database_details_for_closed_modules (tests.test_book_menus.BookMenuTests.test_process_hub_database_details_for_closed_modules) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+
+======================================================================
+FAIL: test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) (module='documentinator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/media/sproket01/10d68e7c-8147-49ad-a503-3949560ffcbe/sproket01/Projects/Mediaintor/tests/test_book_menus.py", line 92, in test_other_module_menus_and_library_status
+    self.assertFalse(set(labels).intersection(buttons))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'View / save error log…'} is not false
+
+----------------------------------------------------------------------
+Ran 4 tests in 52.331s
+
+FAILED (failures=1)

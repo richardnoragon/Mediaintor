@@ -1,0 +1,8 @@
+test_eight_modules_grid_list_filter_reload_and_report (tests.test_check_selection.CheckboxTests.test_eight_modules_grid_list_filter_reload_and_report) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.109s
+
+OK

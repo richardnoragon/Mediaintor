@@ -1,0 +1,15 @@
+test_activity_records_fixed_code_not_details (tests.test_diagnostics.DiagnosticsTests.test_activity_records_fixed_code_not_details) ... ok
+test_arbitrary_values_and_nested_data_never_exported (tests.test_diagnostics.DiagnosticsTests.test_arbitrary_values_and_nested_data_never_exported) ... ok
+test_atomic_permissions_and_failed_replace_preserves_original (tests.test_diagnostics.DiagnosticsTests.test_atomic_permissions_and_failed_replace_preserves_original) ... ok
+test_bounded_session_log_and_fixed_messages (tests.test_diagnostics.DiagnosticsTests.test_bounded_session_log_and_fixed_messages) ... ok
+test_exact_calibre_versions_only (tests.test_diagnostics.DiagnosticsTests.test_exact_calibre_versions_only) ... ok
+test_exception_messages_locals_paths_and_chains_excluded (tests.test_diagnostics.DiagnosticsTests.test_exception_messages_locals_paths_and_chains_excluded) ... ok
+test_only_safe_app_frames_survive (tests.test_diagnostics.DiagnosticsTests.test_only_safe_app_frames_survive) ... ok
+test_preview_cancel_failure_retry_and_freeze (tests.test_diagnostics.DiagnosticsTests.test_preview_cancel_failure_retry_and_freeze) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.095s
+
+OK

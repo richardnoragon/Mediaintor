@@ -1,0 +1,5 @@
+# OCR and Office editing verification — 2026-10-09
+
+24 targeted tests passed in isolated files: 9 document-toolbox tests, 10 report tests, 3 module-host tests and 2 catalog-export tests. The document log is included. OCR uses the real installed Tesseract and English+German data to recognize a three-page PDF, verifies searchable PDF text/page count and text output, and checks missing-language failures. Office preparation verifies identical working-copy bytes and unchanged originals after editing the copy. The UI test runs a real preparation job and verifies dispatch to LibreOffice Writer against only the output; the external editor launch is mocked to avoid opening user windows. Existing real DOCX/XLSX/PPTX conversions and PDF/extraction/batch tests also passed.
+
+Native Office interaction and OCR accuracy on real German documents, handwriting and poor-quality scans remain manual acceptance. Tesseract language models are local external dependencies, with source/checksum recorded in ~/.local/share/mediainator-ocr/tessdata/model-source.json. No existing Sample Lab files or reset baseline were reset.

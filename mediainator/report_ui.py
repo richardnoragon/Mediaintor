@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import os
+import json
 import tempfile
 from PyQt6.QtCore import Qt,QThread,pyqtSignal,QMimeData
 from PyQt6.QtGui import QKeySequence
@@ -75,40 +76,41 @@ class ReportViewer(QDialog):
 
 class ReportWorker(QThread):
     result=pyqtSignal(str);failure=pyqtSignal(str)
-    def __init__(self,module,records,prefs,library):
-        super().__init__(QApplication.instance());self.module=module;self.records=records;self.prefs=prefs;self.library=library
+    def __init__(self,module,records,prefs,library,export=False):
+        super().__init__(QApplication.instance());self.module=module;self.records=records;self.prefs=prefs;self.library=library;self.export=export
         QApplication.instance().aboutToQuit.connect(self.shutdown)
     def shutdown(self):self.requestInterruption();self.wait()
     def run(self):
         try:
             if self.module=='bookinator' and set(self.prefs['fields']) & {'description','publication_date','series_index','identifiers','publishers','languages'}:enrich_books(self.records,self.library)
             if self.isInterruptionRequested():return
-            html=render(self.module,self.records,self.prefs)
+            html=json.dumps(self.records) if self.export else render(self.module,self.records,self.prefs)
             if not self.isInterruptionRequested():self.result.emit(html)
         except Exception as exc:
             if not self.isInterruptionRequested():self.failure.emit(str(exc))
 
 
 class ReportDialog(QDialog):
-    def __init__(self,panel,module,hub,scope=None):
-        super().__init__(panel);self.panel=panel;self.module=module;self.worker=None;self.cancelled=False
+    def __init__(self,panel,module,hub,scope=None,export=False):
+        super().__init__(panel);self.panel=panel;self.module=module;self.worker=None;self.cancelled=False;self.export_mode=export
         self.records,self.scopes=snapshot(panel,module)
         self.book_library=(getattr(getattr(panel,'loader',None),'root',None) or panel.library) if module=='bookinator' else None
-        self.preferences=ReportPreferences(hub.store.path.parent,owner_id(hub));self.saved=self.preferences.load(module)
-        self.setWindowTitle('Generate report');self.resize(690,720);layout=QVBoxLayout(self)
+        self.preferences=ReportPreferences(hub.store.path.parent,owner_id(hub),'export' if export else 'report');self.saved=self.preferences.load(module)
+        self.setWindowTitle('Catalog export settings' if export else 'Report settings');self.resize(690,720);layout=QVBoxLayout(self)
         note=QLabel('Reports use saved catalog data, not unsaved editor drafts. Choose fields, preview, then save as RTF/HTML, copy or print. Five named preferences are available per user for this module; one can be the default.')
+        if export:note.setText('Choose fields and record scope before exporting JSON. Save up to five configurations for this user and module, separately from reports. Saved scopes use the current records each time; specific record IDs are not saved. This is a selected-data export, not a backup. File contents are not copied.')
         note.setWordWrap(True);layout.addWidget(note)
         row=QHBoxLayout();layout.addLayout(row);self.slots=QComboBox();row.addWidget(self.slots)
         self.name=QLineEdit();self.name.setPlaceholderText('Preference name');row.addWidget(self.name)
         self.default=QCheckBox('Use as default');row.addWidget(self.default)
-        row=QHBoxLayout();layout.addLayout(row)
+        menu=QMenuBar(self);layout.setMenuBar(menu);settings=menu.addMenu('Settings')
         for title,callback in [('Load preference',self.load_slot),('Save preference',self.save_slot),('Delete preference',self.delete_slot)]:
-            b=QPushButton(title);b.clicked.connect(callback);row.addWidget(b)
+            settings.addAction(title).triggered.connect(callback)
         self.scope=QComboBox()
         for text,key in [('Selected item(s)','selected'),('Current collection / filtered results','view'),('Entire loaded catalog','all'),('Selected Paper collection / project','collection'),('Selected Paper notes','notes')]:
             if key in self.scopes:self.scope.addItem(f'{text} ({len(self.scopes[key])})',key)
         layout.addWidget(self.scope)
-        choose_items=QPushButton('Choose report items…');choose_items.clicked.connect(self.choose_items);layout.addWidget(choose_items)
+        settings.addAction('Choose export items…' if export else 'Choose report items…').triggered.connect(self.choose_items)
         self.sort=QComboBox();self.sort.addItem('Title A–Z','title');self.sort.addItem('Current displayed order','current');layout.addWidget(self.sort)
         self.paths=QCheckBox('Include full attachment/file paths');layout.addWidget(self.paths)
         row=QHBoxLayout();layout.addLayout(row)
@@ -122,7 +124,7 @@ class ReportDialog(QDialog):
         for field in sorted(fields,key=label):
             box=QCheckBox(label(field));box.setObjectName('report_field_'+field);fields_layout.addWidget(box);self.fields[field]=box
         self.status=QLabel();self.status.setWordWrap(True);layout.addWidget(self.status)
-        row=QHBoxLayout();layout.addLayout(row);self.preview=QPushButton('Generate report');self.preview.clicked.connect(self.generate);row.addWidget(self.preview)
+        row=QHBoxLayout();layout.addLayout(row);self.preview=QPushButton('Export catalog…' if export else 'Generate report');self.preview.clicked.connect(self.generate);row.addWidget(self.preview)
         close=QPushButton('Close');close.clicked.connect(self.reject);row.addWidget(close)
         self.refresh_slots()
         default=next((slot for slot,v in self.saved.items() if v['default']),None)
@@ -132,7 +134,7 @@ class ReportDialog(QDialog):
             self.apply(dict(DEFAULTS,fields=basic or ['title']))
         if scope:self.scope.setCurrentIndex(max(0,self.scope.findData(scope)));self.sort.setCurrentIndex(1 if scope in ('view','collection') else 0)
     def choose_items(self):
-        dialog=QDialog(self);dialog.setWindowTitle('Choose report items');dialog.resize(500,500)
+        dialog=QDialog(self);dialog.setWindowTitle('Choose export items' if self.export_mode else 'Choose report items');dialog.resize(500,500)
         layout=QVBoxLayout(dialog);items=QListWidget();layout.addWidget(items)
         for key,record in self.records.items():
             row=QListWidgetItem(str(record.get('title','Untitled')));row.setData(Qt.ItemDataRole.UserRole,key)
@@ -180,13 +182,29 @@ class ReportDialog(QDialog):
             prefs=options(self.values());records=[deepcopy(self.records[k]) for k in self.scopes[prefs['scope']]]
             if not records:raise ValueError('There are no items in this scope. Select items or choose another scope.')
         except ValueError as exc:self.status.setText(str(exc));return
-        worker=ReportWorker(self.module,records,prefs,self.book_library)
-        self.worker=worker;_workers.add(worker);self.preview.setEnabled(False);self.status.setText('Generating report…')
+        self.generated_prefs=prefs
+        worker=ReportWorker(self.module,records,prefs,self.book_library,self.export_mode)
+        self.worker=worker;_workers.add(worker);self.preview.setEnabled(False);self.status.setText('Preparing export…' if self.export_mode else 'Generating report…')
         worker.result.connect(self.ready);worker.failure.connect(self.failed);worker.finished.connect(self.finished_worker)
         def release():_workers.discard(worker);worker.deleteLater()
         worker.finished.connect(release);worker.start()
+    def export_catalog(self,records,prefs):
+        from .reports import scrub
+        from .import_store import atomic_json
+        if prefs['sort']=='title':records.sort(key=lambda r:str(r.get('title','')).casefold())
+        payload={'schema':2,'module':self.module,'fields':prefs['fields'],'scope':prefs['scope'],
+                 'items':[{field:scrub(record.get(field),prefs['paths'],'notes' in prefs['fields'],field)
+                           for field in prefs['fields'] if field in record} for record in records]}
+        path,_=QFileDialog.getSaveFileName(self,'Export catalog',self.module+'.json','JSON (*.json)')
+        if not path:return
+        try:atomic_json(path,payload)
+        except (OSError,ValueError) as exc:self.status.setText('Export failed: '+str(exc));return
+        self.status.setText(f'Exported {len(records)} record(s) to {path}')
+
     def ready(self,html):
         if self.cancelled:return
+        if self.export_mode:
+            self.export_catalog(json.loads(html),self.generated_prefs);return
         self.viewer=ReportViewer(html,self);self.viewer.show();self.status.setText('Report ready. Save as RTF/HTML, copy to the clipboard or print in the report window.')
     def failed(self,message):
         if not self.cancelled:self.status.setText('Report could not be generated: '+message)
@@ -206,14 +224,22 @@ def install_reports(panel,module,hub):
             panel.report_dialog=ReportDialog(panel,module,hub,scope);panel.report_dialog.show()
         except Exception as exc:QMessageBox.warning(panel,'Cannot create report',str(exc))
     panel.open_report=open_report
+    def open_export():
+        try:
+            panel.export_dialog=ReportDialog(panel,module,hub,export=True);panel.export_dialog.show()
+        except Exception as exc:QMessageBox.warning(panel,'Cannot export catalog',str(exc))
+    panel.open_export=open_export
+    from PyQt6.QtGui import QAction
+    panel.export_action=QAction('Catalog exporter…',panel)
+    panel.export_action.triggered.connect(open_export)
     from .database_info import REPORT_MENU_MODULES
     if module in REPORT_MENU_MODULES:
         from PyQt6.QtGui import QAction
-        panel.report_action = QAction('Generate report…', panel)
+        panel.report_action = QAction('Report generator…', panel)
         panel.report_action.setObjectName('generate_report')
         panel.report_action.triggered.connect(lambda: open_report())
     else:
-        button=QPushButton('Generate report…');button.setObjectName('generate_report');button.clicked.connect(lambda:open_report())
+        button=QPushButton('Report generator…');button.setObjectName('generate_report');button.clicked.connect(lambda:open_report())
         panel.layout().insertWidget(1,button)
     def context(view,position,collection=False,notes=False):
         index=view.indexAt(position)

@@ -102,6 +102,7 @@ class AdapterTests(unittest.TestCase):
 
 class StoreAndUITests(unittest.TestCase):
     def setUp(self):
+        consent=patch('mediainator.online_metadata.gate',return_value=True);consent.start();self.addCleanup(consent.stop)
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name);self.profile=str(uuid4())
 

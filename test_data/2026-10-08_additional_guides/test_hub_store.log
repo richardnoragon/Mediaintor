@@ -1,0 +1,14 @@
+test_bad_legacy_or_failed_migration_leaves_no_database (tests.test_hub_store.HubStoreTests.test_bad_legacy_or_failed_migration_leaves_no_database) ... ok
+test_connections_do_not_create_or_merge_catalogs (tests.test_hub_store.HubStoreTests.test_connections_do_not_create_or_merge_catalogs) ... ok
+test_database_is_authoritative_and_concurrent_snapshots_merge (tests.test_hub_store.HubStoreTests.test_database_is_authoritative_and_concurrent_snapshots_merge) ... ok
+test_existing_database_registers_new_module_before_connections (tests.test_hub_store.HubStoreTests.test_existing_database_registers_new_module_before_connections) ... ok
+test_live_legacy_module_blocks_migration (tests.test_hub_store.HubStoreTests.test_live_legacy_module_blocks_migration) ... ok
+test_migration_preserves_identity_preferences_and_original_json (tests.test_hub_store.HubStoreTests.test_migration_preserves_identity_preferences_and_original_json) ... ok
+test_module_cannot_use_a_hard_link_to_hub_database (tests.test_hub_store.HubStoreTests.test_module_cannot_use_a_hard_link_to_hub_database) ... ok
+test_two_modules_cannot_share_a_database (tests.test_hub_store.HubStoreTests.test_two_modules_cannot_share_a_database) ... ok
+test_unknown_schema_preserved (tests.test_hub_store.HubStoreTests.test_unknown_schema_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.019s
+
+OK

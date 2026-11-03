@@ -1,0 +1,71 @@
+test_busy_autosave_is_quiet_but_explicit_restore_is_blocked (tests.test_workspace_failures.FailureTests.test_busy_autosave_is_quiet_but_explicit_restore_is_blocked) ... This plugin does not support propagateSizeHints()
+ok
+test_cancel_draft_keeps_layout (tests.test_workspace_failures.FailureTests.test_cancel_draft_keeps_layout) ... This plugin does not support propagateSizeHints()
+ok
+test_corrupt_storage_stays_preserved (tests.test_workspace_failures.FailureTests.test_corrupt_storage_stays_preserved) ... This plugin does not support propagateSizeHints()
+ok
+test_failed_commit_restores_layout (tests.test_workspace_failures.FailureTests.test_failed_commit_restores_layout) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_failed_load_rolls_back_and_late_success_ignored (tests.test_workspace_failures.FailureTests.test_failed_load_rolls_back_and_late_success_ignored) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_invalid_geometry_recovery_and_screen_loss (tests.test_workspace_failures.FailureTests.test_invalid_geometry_recovery_and_screen_loss) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_named_startup_and_last_session_independent (tests.test_workspace_failures.FailureTests.test_named_startup_and_last_session_independent) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_partial_save_cannot_switch (tests.test_workspace_failures.FailureTests.test_partial_save_cannot_switch) ... This plugin does not support propagateSizeHints()
+ok
+test_reload_after_repair_reenables_controller (tests.test_workspace_failures.FailureTests.test_reload_after_repair_reenables_controller) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_restore_failure_is_not_replaced_by_success (tests.test_workspace_failures.FailureTests.test_restore_failure_is_not_replaced_by_success) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_restore_module_without_touching_reader_and_busy_rejection (tests.test_workspace_failures.FailureTests.test_restore_module_without_touching_reader_and_busy_rejection) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_rollback_settings_failure_requires_attention (tests.test_workspace_failures.FailureTests.test_rollback_settings_failure_requires_attention) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_success_replaces_old_warning_only_after_restore_finishes (tests.test_workspace_failures.FailureTests.test_success_replaces_old_warning_only_after_restore_finishes) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_timeout_and_shutdown_cancel_pending (tests.test_workspace_failures.FailureTests.test_timeout_and_shutdown_cancel_pending) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_uuid_selection_hidden_by_shared_filters (tests.test_workspace_failures.FailureTests.test_uuid_selection_hidden_by_shared_filters) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_negative_coordinates_small_screen_and_oversize (tests.test_workspace_failures.GeometryTests.test_negative_coordinates_small_screen_and_oversize) ... ok
+test_cancel_draft_keeps_layout (tests.test_workspace_restore.RestoreTests.test_cancel_draft_keeps_layout) ... This plugin does not support propagateSizeHints()
+ok
+test_corrupt_storage_stays_preserved (tests.test_workspace_restore.RestoreTests.test_corrupt_storage_stays_preserved) ... This plugin does not support propagateSizeHints()
+ok
+test_named_startup_and_last_session_independent (tests.test_workspace_restore.RestoreTests.test_named_startup_and_last_session_independent) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_restore_module_without_touching_reader_and_busy_rejection (tests.test_workspace_restore.RestoreTests.test_restore_module_without_touching_reader_and_busy_rejection) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_uuid_selection_hidden_by_shared_filters (tests.test_workspace_restore.RestoreTests.test_uuid_selection_hidden_by_shared_filters) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 16.657s
+
+OK

@@ -1,0 +1,6 @@
+test_helper_imports_preserve_release_inventory (tests.test_helper_install_integrity.HelperInstallIntegrityTests.test_helper_imports_preserve_release_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.127s
+
+OK

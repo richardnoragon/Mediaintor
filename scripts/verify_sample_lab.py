@@ -75,7 +75,7 @@ def main():
     try:papers.import_document(path,{'copy':'managed','link':'referenced','move':'move'}[mode],item_fields=dict(title=path.stem))
     except ValueError:raise
     except Exception as exc:assert 'identical' in str(exc).lower(),str(exc)
-   assert len(papers.load().items)==2
+   assert len(papers.load().items)==len({digest(p) for p in (lab/'imports/paperinator').glob('*.pdf')})
   passed('Movie/Music/Paper actual-file Copy/Move/Link with persisted catalogs')
   for mode in ('copy','move','link'):
    source=scratch/('organize'+mode);shutil.copytree(lab/'imports/organizeinator',source)
@@ -89,10 +89,10 @@ def main():
   books=scratch/'books';books.mkdir()
   for src in (lab/'fixture-masters').glob('*.epub'):run('calibredb','add','--with-library',books,src)
   args=['calibredb','list','--with-library',books,'--for-machine','--fields','title,authors,tags,formats,cover,uuid,series']
-  parsed=parse_catalog(books,run(*args));assert len(parsed)==4;records['bookinator']=[plain(b) for b in parsed]
+  parsed=parse_catalog(books,run(*args));assert len(parsed)==len(list((lab/'fixture-masters').glob('*.epub')));records['bookinator']=[plain(b) for b in parsed]
   run('calibredb','set_metadata','--with-library',books,'1','--field','title:Edited sample book')
   assert any(b.title=='Edited sample book' for b in parse_catalog(books,run(*args)))
-  passed('Book: four genuine EPUB imports, catalog reload and metadata save in isolated Calibre library')
+  passed('Book: genuine EPUB imports, catalog reload and metadata save in isolated Calibre library')
  for mid,store in [('movieinator',MovieStore(lab/'databases/Movies/catalog.sqlite',profile)),('musicinator',MusicStore(lab/'databases/Music/catalog.sqlite',profile))]:records[mid]=[plain(x) for x in store.load()]
  records['paperinator']=[plain(x) for x in PaperStore(lab/'databases/Paper/profiles'/profile,profile).load().items]
  for mid,items in records.items():

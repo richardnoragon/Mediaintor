@@ -1,0 +1,15 @@
+test_batch_attach_all_modes_preserves_duplicates_and_restore (tests.test_item_actions.ActionsTests.test_batch_attach_all_modes_preserves_duplicates_and_restore) ... ok
+test_book_logical_trash_preserves_calibre_files_and_selection_scope (tests.test_item_actions.ActionsTests.test_book_logical_trash_preserves_calibre_files_and_selection_scope) ... This plugin does not support propagateSizeHints()
+ok
+test_movie_music_menu_batch_trash_restore_and_edit_scope (tests.test_item_actions.ActionsTests.test_movie_music_menu_batch_trash_restore_and_edit_scope) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_trash_attach_refused_without_removing_source (tests.test_item_actions.ActionsTests.test_trash_attach_refused_without_removing_source) ... ok
+test_trash_keeps_records_editions_personal_and_attachments (tests.test_item_actions.ActionsTests.test_trash_keeps_records_editions_personal_and_attachments) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.175s
+
+OK

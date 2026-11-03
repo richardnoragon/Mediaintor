@@ -144,6 +144,7 @@ class Paperinator(QWidget):
         self.opener = opener or ExternalOpener()
         self.library = SAMPLE_LIBRARY if store is None else Library()
         self.visible = []
+        self.checked_ids = set()
         self.document_hits = frozenset()
         self.keep_selection = None       # ids to reselect after a bulk change reloads the list
         self.rendering = False
@@ -162,10 +163,11 @@ class Paperinator(QWidget):
 
         actions = QHBoxLayout()
         self.add_button = QPushButton('Add item…'); self.add_button.clicked.connect(self.add_item)
-        self.import_action = QAction('Import PDFs / folder…', self); self.import_action.triggered.connect(self.open_import)
+        self.import_action = QAction('File importer…', self); self.import_action.triggered.connect(self.open_import)
         self.new_note_button = QPushButton('New note…'); self.new_note_button.clicked.connect(lambda: self.new_note())
         self.reader_action = QAction('', self); self.reader_action.triggered.connect(self.choose_reader)
-        self.reload_action = QAction('Reload library', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
+        self.bibliography_action = QAction('Bibliographies and LibreOffice…', self); self.bibliography_action.triggered.connect(self.open_bibliography)
+        self.reload_action = QAction('Refresh', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
         for button in (self.add_button, self.import_action, self.new_note_button, self.reader_action, self.reload_action):
             button.setEnabled(store is not None)
             if isinstance(button, QPushButton):
@@ -176,6 +178,7 @@ class Paperinator(QWidget):
         self.startup.setCurrentText(state.get('paper_startup', 'Home Dashboard'))
         actions.addWidget(self.startup)
         layout.addLayout(actions)
+        self.bibliography_action.setEnabled(store is not None)
         self.update_reader_label()
 
         self.nav = QListWidget(); self.nav.setAccessibleName('Paper-inator sections'); self.nav.addItems(VIEWS)
@@ -267,8 +270,15 @@ class Paperinator(QWidget):
         self.table = QTableWidget(0, len(COLUMNS)); self.table.setHorizontalHeaderLabels(list(COLUMNS))
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.table.itemChanged.connect(self.citation_check_changed)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setAccessibleName('Knowledge items')
+        from .thumbnails import ThumbnailLoader
+        from PyQt6.QtCore import QSize
+        self.thumbnails = ThumbnailLoader(self,'paperinator')
+        self.thumbnails.ready.connect(self.refresh_thumbnails)
+        self.table.setIconSize(QSize(48, 64))
+        self.table.verticalHeader().setDefaultSectionSize(70)
         for column, width in enumerate((330, 180, 55, 130, 70, 75, 150, 150)):
             self.table.setColumnWidth(column, width)
         split.addWidget(self.table)
@@ -438,7 +448,7 @@ class Paperinator(QWidget):
         return True
 
     def set_writable(self, writable):
-        for button in (self.add_button, self.import_action, self.new_note_button):
+        for button in (self.add_button, self.import_action, self.new_note_button, self.bibliography_action):
             button.setEnabled(writable and self.store is not None)
 
     def writable(self):
@@ -603,6 +613,12 @@ class Paperinator(QWidget):
         self.state['paper_saved_search'] = None
         self.rebuild_filters(); self.search_changed()
 
+    def refresh_thumbnails(self):
+        from .thumbnails import paper_sources
+        for row, item in enumerate(self.visible):
+            cell = self.table.item(row, 0)
+            if cell: cell.setIcon(self.thumbnails.icon(paper_sources(item), item.title))
+
     def render(self):
         self.rendering = True
         text = self.search.text()
@@ -611,6 +627,7 @@ class Paperinator(QWidget):
         except PaperStoreError:
             self.document_hits = frozenset()
         self.visible = find_items(self.library, self.criteria(), self.document_hits)
+        self.checked_ids.intersection_update(i.id for i in self.library.items)
         self.table.setRowCount(len(self.visible))
         for row, item in enumerate(self.visible):
             values = (item.title, item.display_authors if item.authors else '', str(item.year or ''), item.type, item.reading,
@@ -618,9 +635,13 @@ class Paperinator(QWidget):
             for column, value in enumerate(values):
                 cell = QTableWidgetItem(value)
                 cell.setData(Qt.ItemDataRole.UserRole, item.id)
+                if column == 0:
+                    cell.setFlags(cell.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                    cell.setCheckState(Qt.CheckState.Checked if item.id in self.checked_ids else Qt.CheckState.Unchecked)
                 if column == 0 and item.id in self.document_hits:
                     cell.setToolTip('Found in the document text')
                 self.table.setItem(row, column, cell)
+        self.refresh_thumbnails()
         if self.visible:
             scope = ''
             if self.container_filter and self.library.container(self.container_filter):
@@ -644,6 +665,13 @@ class Paperinator(QWidget):
                 self.table.setCurrentCell(row, 0)
         self.rendering = False
         self.selection_changed()
+
+    def citation_check_changed(self, cell):
+        if self.rendering or cell.column() != 0:
+            return
+        key = cell.data(Qt.ItemDataRole.UserRole)
+        if key:
+            (self.checked_ids.add if cell.checkState() == Qt.CheckState.Checked else self.checked_ids.discard)(key)
 
     def selected_ids(self):
         rows = sorted({cell.row() for cell in self.table.selectedItems()})
@@ -1381,6 +1409,12 @@ class Paperinator(QWidget):
         self.reload()
 
     # -- import ------------------------------------------------------------------------------------------------
+    def open_bibliography(self):
+        if not self.writable():
+            return
+        from .citation_ui import BibliographyDialog
+        BibliographyDialog(self).exec()
+
     def open_import(self, paths=()):
         if not self.writable():
             return None
@@ -1421,6 +1455,7 @@ class Paperinator(QWidget):
         return self.busy() or any(editor.dirty() for editor in self.editors)
 
     def shutdown(self):
+        if hasattr(self, 'thumbnails'): self.thumbnails.shutdown()
         self.closing = True
         self.refresh_timer.stop()
         if self.import_dialog is not None:
@@ -1499,7 +1534,7 @@ class ItemEditor(DraftEditor):
     def __init__(self, store, item, parent=None):
         super().__init__(parent)
         self.store, self.item = store, item
-        self.setWindowTitle('Add item' if item is None else f'Edit details — {item.display_title}')
+        self.setWindowTitle('Add item' if item is None else f'Metadata editor — {item.display_title}')
         self.resize(680, 760)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -1591,7 +1626,7 @@ class ItemEditor(DraftEditor):
             self.status.setText('Not saved: ' + str(exc) + ' Your edits are still here.')
             return False
         self.item = self.store.get_item(item_id)
-        self.setWindowTitle(f'Edit details — {self.item.display_title}')
+        self.setWindowTitle(f'Metadata editor — {self.item.display_title}')
         self.fill(self.item)
         self.status.setText('Saved.')
         self.saved.emit('item', item_id)
@@ -1964,8 +1999,12 @@ class VersionsDialog(QDialog):
             except PaperStoreError:
                 text = ''
         mode, role, label = dialog.mode(), dialog.role.currentText(), dialog.label.text()
-        return self.run(lambda: self.owner.store.add_file(version.id, chosen, mode, role, label, text),
+        result=self.run(lambda: self.owner.store.add_file(version.id, chosen, mode, role, label, text),
                         'File added.' + (' It was copied into the library; the original was not changed.' if mode == 'managed' else ''))
+        if result:
+            from .online_metadata import imported
+            imported(self.owner,'paperinator',[self.item_id])
+        return result
 
     def open_file(self):
         f = self.selected_file()
@@ -2264,7 +2303,7 @@ class PaperImportDialog(QDialog):
         self.worker = None
         self.applying = False
         self.stop_requested = False
-        self.setWindowTitle('Import documents')
+        self.setWindowTitle('File importer')
         self.setAcceptDrops(True)
         self.resize(1080, 660)
         layout = QVBoxLayout(self)
@@ -2463,7 +2502,7 @@ class PaperImportDialog(QDialog):
         self._apply_decisions = decisions
         self._apply_index = 0
         self._apply_done = self._apply_failed = 0
-        self._apply_details = []
+        self._apply_details = [];self.metadata_ids=[]
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='paper-import')
         self._apply_timer = QTimer(self)
         self._apply_timer.setInterval(20)
@@ -2496,7 +2535,8 @@ class PaperImportDialog(QDialog):
             return
         item, proposal, fields, _ = self._apply_decisions[self._apply_index]
         try:
-            self._apply_future.result()
+            imported_item,_,_=self._apply_future.result()
+            self.metadata_ids.append(imported_item)
         except Exception as exc:
             self._apply_failed += 1
             item.setText(COL_NOTES, 'Not imported: ' + str(exc))
@@ -2528,6 +2568,8 @@ class PaperImportDialog(QDialog):
             self.result = None
         self.confirm.setEnabled(False)
         self.owner.reload()
+        from .online_metadata import imported
+        imported(self.owner,'paperinator',self.metadata_ids)
 
     def stop(self):
         self.stop_requested = True

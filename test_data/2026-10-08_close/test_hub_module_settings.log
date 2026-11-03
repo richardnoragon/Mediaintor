@@ -1,0 +1,38 @@
+test_all_registry_buttons_launch_focus_and_close (tests.test_hub_module_settings.HubModuleSettingsTests.test_all_registry_buttons_launch_focus_and_close) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_every_module_registers_editable_settings_without_launch (tests.test_hub_module_settings.HubModuleSettingsTests.test_every_module_registers_editable_settings_without_launch) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_failed_saves_and_invalid_values_preserve_state (tests.test_hub_module_settings.HubModuleSettingsTests.test_failed_saves_and_invalid_values_preserve_state) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_general_preferences_persist_and_apply_to_future_imports (tests.test_hub_module_settings.HubModuleSettingsTests.test_general_preferences_persist_and_apply_to_future_imports) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_live_and_future_view_settings (tests.test_hub_module_settings.HubModuleSettingsTests.test_live_and_future_view_settings) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_registry_close_cannot_discard_drafts (tests.test_hub_module_settings.HubModuleSettingsTests.test_registry_close_cannot_discard_drafts) ... This plugin does not support propagateSizeHints()
+ok
+test_shared_appearance_reaches_open_and_new_modules (tests.test_hub_module_settings.HubModuleSettingsTests.test_shared_appearance_reaches_open_and_new_modules) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.718s
+
+OK

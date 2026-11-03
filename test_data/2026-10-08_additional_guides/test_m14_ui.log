@@ -1,0 +1,19 @@
+test_bulk_targets_include_hidden_selection_and_review_facts_persist (tests.test_m14_ui.M14UiTests.test_bulk_targets_include_hidden_selection_and_review_facts_persist) ... ok
+test_duplicate_close_cancels_owned_worker (tests.test_m14_ui.M14UiTests.test_duplicate_close_cancels_owned_worker) ... ok
+test_duplicate_load_feedback_preserves_evidence_and_allows_retry (tests.test_m14_ui.M14UiTests.test_duplicate_load_feedback_preserves_evidence_and_allows_retry) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_duplicate_refresh_without_evidence_or_changed_metadata (tests.test_m14_ui.M14UiTests.test_duplicate_refresh_without_evidence_or_changed_metadata) ... ok
+test_duplicate_results_survive_unchanged_snapshot_refresh (tests.test_m14_ui.M14UiTests.test_duplicate_results_survive_unchanged_snapshot_refresh) ... ok
+test_filter_duplicate_and_hidden_count_feedback (tests.test_m14_ui.M14UiTests.test_filter_duplicate_and_hidden_count_feedback) ... ok
+test_inherited_narrowing_saved_restore_and_debounce (tests.test_m14_ui.M14UiTests.test_inherited_narrowing_saved_restore_and_debounce) ... This plugin does not support propagateSizeHints()
+ok
+test_missing_identity_error_does_not_crash_editor (tests.test_m14_ui.M14UiTests.test_missing_identity_error_does_not_crash_editor) ... This plugin does not support propagateSizeHints()
+ok
+test_reload_updates_saved_results_and_selection (tests.test_m14_ui.M14UiTests.test_reload_updates_saved_results_and_selection) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.394s
+
+OK

@@ -1,0 +1,16 @@
+test_author_exact_order_dedup (tests.test_bulk.BulkTests.test_author_exact_order_dedup) ... ok
+test_conflict_isolation (tests.test_bulk.BulkTests.test_conflict_isolation) ... ok
+test_damaged_history_is_preserved (tests.test_bulk.BulkTests.test_damaged_history_is_preserved) ... ok
+test_durable_history_library_isolation_delete_guard (tests.test_bulk.BulkTests.test_durable_history_library_isolation_delete_guard) ... ok
+test_lost_ack_on_partial_retry_retains_earliest_before (tests.test_bulk.BulkTests.test_lost_ack_on_partial_retry_retains_earliest_before) ... ok
+test_lost_ack_reconciles_and_revert_preserves_unrelated (tests.test_bulk.BulkTests.test_lost_ack_reconciles_and_revert_preserves_unrelated) ... ok
+test_missing_book_isolated_during_revert (tests.test_bulk.BulkTests.test_missing_book_isolated_during_revert) ... ok
+test_number_modes_orphans_and_gaps (tests.test_bulk.BulkTests.test_number_modes_orphans_and_gaps) ... ok
+test_partial_save_and_discard_keep_verified_fields (tests.test_bulk.BulkTests.test_partial_save_and_discard_keep_verified_fields) ... ok
+test_tag_validation_and_noop (tests.test_bulk.BulkTests.test_tag_validation_and_noop) ... ok
+test_wrong_library_rejected (tests.test_bulk.BulkTests.test_wrong_library_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.008s
+
+OK

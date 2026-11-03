@@ -1,0 +1,13 @@
+test_batch_continues_retry_and_restart_history (tests.test_document_toolbox.DocumentCoreTests.test_batch_continues_retry_and_restart_history) ... ok
+test_extract_and_output_collision (tests.test_document_toolbox.DocumentCoreTests.test_extract_and_output_collision) ... ok
+test_merge_and_invalid_ranges (tests.test_document_toolbox.DocumentCoreTests.test_merge_and_invalid_ranges) ... ok
+test_office_conversions (tests.test_document_toolbox.DocumentCoreTests.test_office_conversions) ... ok
+test_page_operations (tests.test_document_toolbox.DocumentCoreTests.test_page_operations) ... ok
+test_workspace_menus_and_legacy_preservation (tests.test_document_toolbox.DocumentUITests.test_workspace_menus_and_legacy_preservation) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 3.459s
+
+OK

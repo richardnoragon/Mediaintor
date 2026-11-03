@@ -35,7 +35,7 @@ def database_path(hub, module):
         root = option('collection_library')
         if root or hub.live:
             root = Path(root) if root else hub.app_data / 'Collections'
-            return root / module / 'profiles' / hub.state['profile_id'] / catalog_filename(module)
+            return root / module / 'profiles' / hub.state['profile_id'] / ('DocumentJobs.sqlite' if module=='documentinator' else catalog_filename(module))
     return None
 
 
@@ -56,6 +56,8 @@ def database_details(path, profile):
         lines.append('File has not been created yet.')
     except OSError as exc:
         lines.append('File details unavailable: ' + str(exc))
+    if path.name=='DocumentJobs.sqlite' and path.with_name('catalog.sqlite').exists():
+        lines.append('Previous document catalog preserved separately: '+str(path.with_name('catalog.sqlite')))
     if path.name == 'banknotes.sqlite' and path.with_name('catalog.sqlite').exists():
         lines.append('Previous financial database preserved separately: ' + str(path.with_name('catalog.sqlite')))
     return '\n'.join(lines)

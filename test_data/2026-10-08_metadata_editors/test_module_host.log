@@ -1,0 +1,10 @@
+test_activity_recovery_is_module_scoped_and_lock_is_nonblocking (tests.test_module_host.ModuleHostTests.test_activity_recovery_is_module_scoped_and_lock_is_nonblocking) ... ok
+test_close_cancel_keeps_unsaved_work_and_reports_to_hub (tests.test_module_host.ModuleHostTests.test_close_cancel_keeps_unsaved_work_and_reports_to_hub) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_nonbook_module_cannot_own_book_reader (tests.test_module_host.ModuleHostTests.test_nonbook_module_cannot_own_book_reader) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.364s
+
+OK

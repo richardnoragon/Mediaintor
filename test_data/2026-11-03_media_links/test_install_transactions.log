@@ -1,0 +1,8 @@
+test_install_interruptions_repair_and_repeat (tests.test_install_transactions.TransactionTests.test_install_interruptions_repair_and_repeat) ... ok
+test_repair_refuses_modified_file (tests.test_install_transactions.TransactionTests.test_repair_refuses_modified_file) ... ok
+test_uninstall_interrupt_repair_retains_data (tests.test_install_transactions.TransactionTests.test_uninstall_interrupt_repair_retains_data) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 4.015s
+
+OK

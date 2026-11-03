@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-03",
+  "scope": "Development source; no installed-package promotion",
+  "feature_final": {
+    "tests": 28,
+    "result": "passed",
+    "log": "feature-final.log"
+  },
+  "confirmation_followup": {
+    "tests": 2,
+    "new_unique_tests": 1,
+    "result": "passed",
+    "log": "confirmation-final.log"
+  },
+  "unique_feature_checks_passed": 29,
+  "feature_and_existing_process_document_checks": {
+    "tests": 45,
+    "result": "passed outside sandbox"
+  },
+  "citations_with_existing_project_dependency": {
+    "tests": 15,
+    "result": "passed"
+  },
+  "broad_sandbox_run": {
+    "files": 70,
+    "passed_files": 64,
+    "summary": "suite.json"
+  },
+  "remaining_unrelated_assertion": "Paper Tools menu test expects no Bibliographies and LibreOffice action, which is already in the pre-existing source.",
+  "visual_qa": "related-dialog.png inspected",
+  "physical_media": "Excluded from first version; future consideration recorded in ROADMAP.md"
+}

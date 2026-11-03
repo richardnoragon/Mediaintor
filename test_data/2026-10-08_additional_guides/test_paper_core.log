@@ -1,0 +1,34 @@
+test_external_opener_substitutes_file (tests.test_paper_core.AdapterTests.test_external_opener_substitutes_file) ... ok
+test_poppler_extractors_and_commands (tests.test_paper_core.AdapterTests.test_poppler_extractors_and_commands) ... ok
+test_reader_contract_is_defined_but_not_implemented (tests.test_paper_core.AdapterTests.test_reader_contract_is_defined_but_not_implemented) ... ok
+test_add_version_file_and_attachment (tests.test_paper_core.FileTests.test_add_version_file_and_attachment) ... ok
+test_changed_after_preview_and_failed_transaction_cleanup (tests.test_paper_core.FileTests.test_changed_after_preview_and_failed_transaction_cleanup) ... ok
+test_document_search_without_fts5 (tests.test_paper_core.FileTests.test_document_search_without_fts5) ... ok
+test_managed_copy_keeps_original (tests.test_paper_core.FileTests.test_managed_copy_keeps_original) ... ok
+test_referenced_file_and_duplicates (tests.test_paper_core.FileTests.test_referenced_file_and_duplicates) ... ok
+test_relocate_referenced_file (tests.test_paper_core.FileTests.test_relocate_referenced_file) ... ok
+test_discover_and_propose (tests.test_paper_core.ImportPlanTests.test_discover_and_propose) ... ok
+test_plan_duplicates_versions_and_revalidation (tests.test_paper_core.ImportPlanTests.test_plan_duplicates_versions_and_revalidation) ... ok
+test_connection_direction (tests.test_paper_core.ModelTests.test_connection_direction) ... ok
+test_doi_cleaning_and_filenames (tests.test_paper_core.ModelTests.test_doi_cleaning_and_filenames) ... ok
+test_find_items_filters_and_sorts (tests.test_paper_core.ModelTests.test_find_items_filters_and_sorts) ... ok
+test_home_and_notes (tests.test_paper_core.ModelTests.test_home_and_notes) ... ok
+test_bulk_tags_and_opened (tests.test_paper_core.StoreTests.test_bulk_tags_and_opened) ... ok
+test_connections (tests.test_paper_core.StoreTests.test_connections) ... ok
+test_item_edit_conflict_and_independent_states (tests.test_paper_core.StoreTests.test_item_edit_conflict_and_independent_states) ... ok
+test_layout_identity_and_validation (tests.test_paper_core.StoreTests.test_layout_identity_and_validation) ... ok
+test_notes_standalone_linked_and_conflicts (tests.test_paper_core.StoreTests.test_notes_standalone_linked_and_conflicts) ... ok
+test_profile_isolation_and_foreign_files (tests.test_paper_core.StoreTests.test_profile_isolation_and_foreign_files) ... ok
+test_projects_collections_memberships (tests.test_paper_core.StoreTests.test_projects_collections_memberships) ... ok
+test_saved_searches (tests.test_paper_core.StoreTests.test_saved_searches) ... ok
+test_versions_and_preferred_version (tests.test_paper_core.StoreTests.test_versions_and_preferred_version) ... ok
+test_interrupted_purge_is_completed_on_recover (tests.test_paper_core.TrashTests.test_interrupted_purge_is_completed_on_recover) ... ok
+test_permanent_deletion_removes_managed_only (tests.test_paper_core.TrashTests.test_permanent_deletion_removes_managed_only) ... ok
+test_recover_removes_staging_and_reports_orphans (tests.test_paper_core.TrashTests.test_recover_removes_staging_and_reports_orphans) ... ok
+test_trash_restore_keeps_research_context (tests.test_paper_core.TrashTests.test_trash_restore_keeps_research_context) ... ok
+test_trash_single_note_project_and_file (tests.test_paper_core.TrashTests.test_trash_single_note_project_and_file) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.162s
+
+OK

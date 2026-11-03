@@ -27,7 +27,7 @@ class CollectionEditor(QDialog):
     def __init__(self, owner, item=None):
         super().__init__(owner)
         self.owner, self.item = owner, item
-        self.setWindowTitle(('Edit ' if item else 'Add ') + owner.spec.singular + ' — ' + owner.spec.name)
+        self.setWindowTitle(('Metadata editor — ' if item else 'Add ') + owner.spec.singular + ' — ' + owner.spec.name)
         self.resize(620, 680)
         layout = QVBoxLayout(self)
         scroller = QScrollArea(); scroller.setWidgetResizable(True)
@@ -47,6 +47,10 @@ class CollectionEditor(QDialog):
                 if field.kind == 'url': widget.setPlaceholderText('https://…')
             widget.setAccessibleName(field.label)
             self.widgets[field.key] = widget; form.addRow(field.label, widget)
+        if owner.spec.id not in ('organizeinator', 'documentinator'):
+            from .thumbnails import ThumbnailChoice
+            self.thumbnail = ThumbnailChoice(owner.store.root, self)
+            form.addRow('Thumbnail', self.thumbnail)
         self.tags = QLineEdit(); self.tags.setPlaceholderText('Comma-separated tags')
         self.widgets['tags'] = self.tags; form.addRow('Tags', self.tags)
         self.notes = QPlainTextEdit(); self.widgets['notes'] = self.notes; form.addRow('Notes', self.notes)
@@ -61,17 +65,26 @@ class CollectionEditor(QDialog):
             from .catalog_download_ui import download
             button = QPushButton('Download metadata…'); button.clicked.connect(lambda: download(self, 'stamp'))
             layout.insertWidget(0, button)
+        if owner.spec.id in ('currencyinator','gameinator','pictureinator','recipeinator','videoinator'):
+            from .online_lookup import lookup_editor
+            button=QPushButton('Download metadata…');button.clicked.connect(lambda:lookup_editor(self,owner.spec.id))
+            layout.insertWidget(0,button)
         self.load(item.fields if item else {})
 
-    def download_metadata(self):
+    def download_metadata(self,automatic=False):
         from .coin_metadata_dialog import CoinDownloadDialog
+        from .online_metadata import gate
+        if not gate(self,'coininator','coin'):return
         dialog = CoinDownloadDialog(self)
+        from .online_lookup import configure
+        configure(dialog,'coininator','coin',automatic)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected is not None:
             baseline = dict(self.baseline)
             self.load(dialog.selected); self.baseline = baseline
             self.status.setText('Downloaded metadata reviewed. Select Save to commit changes.')
 
     def load(self, fields):
+        if hasattr(self, 'thumbnail'): self.thumbnail.set_value(fields.get('thumbnail_path', ''))
         for key, widget in self.widgets.items():
             value = str(fields.get(key, self.owner.spec.statuses[0] if key == 'status' else ''))
             if isinstance(widget, QComboBox): widget.setCurrentText(value)
@@ -85,6 +98,7 @@ class CollectionEditor(QDialog):
         for key, widget in self.widgets.items():
             values[key] = (widget.currentText() if isinstance(widget, QComboBox) else
                            widget.toPlainText() if isinstance(widget, QPlainTextEdit) else widget.text())
+        if hasattr(self, 'thumbnail'): values['thumbnail_path'] = self.thumbnail.value()
         values['rating'] = self.rating.currentIndex() or None
         return values
 
@@ -138,7 +152,7 @@ class CollectionImportDialog(QDialog):
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.applying = False
         self.closed = False
-        self.setWindowTitle('Attach files' if target else 'Import into ' + owner.spec.name)
+        self.setWindowTitle('Attach files' if target else 'File importer')
         self.resize(950, 620); self.setAcceptDrops(True)
         layout = QVBoxLayout(self)
         self.file_options = ImportOptions(owner); layout.addWidget(self.file_options)
@@ -203,6 +217,7 @@ class CollectionImportDialog(QDialog):
             result = future.result()
             if self.applying:
                 key, warning = result
+                self.metadata_ids.append(key)
                 self.table.item(self.current_row, 3).setText(warning or 'Imported')
                 self.table.item(self.current_row, 0).setCheckState(Qt.CheckState.Unchecked)
                 self.table.item(self.current_row, 0).setFlags(Qt.ItemFlag.NoItemFlags)
@@ -238,6 +253,7 @@ class CollectionImportDialog(QDialog):
                         if self.table.item(row, 0).checkState() == Qt.CheckState.Checked]
         if not self.pending: return
         self.mode = self.file_options.mode()
+        self.metadata_ids=[]
         self.done = self.failed = 0; self.cancelled.clear(); self.applying = True
         self.confirm.setEnabled(False); self.file_options.setEnabled(False); self.table.setEnabled(False)
         self.submit_next(); self.timer.start()
@@ -249,7 +265,10 @@ class CollectionImportDialog(QDialog):
             self.confirm.setEnabled(bool(self.failed or self.pending))
             self.owner.record('File import', str(self.owner.store.path), 'partial' if self.failed or self.pending else 'success',
                               dict(completed=self.done, failed=self.failed, pending=len(self.pending)))
-            self.owner.reload(); return
+            self.owner.reload()
+            from .online_metadata import imported
+            imported(self.owner,self.owner.spec.id,self.metadata_ids)
+            return
         self.current_row, p = self.pending.pop(0)
         self.status.setText('Importing ' + Path(p['source']).name + '…')
         self.future = self.executor.submit(self.owner.store.import_file, p['source'], self.mode, p['fields'],
@@ -260,6 +279,7 @@ class CollectionImportDialog(QDialog):
         self.status.setText('Stopping after the current file…')
 
     def shutdown(self):
+        if hasattr(self, 'thumbnails'): self.thumbnails.shutdown()
         self.cancelled.set(); self.executor.shutdown(wait=True); self.timer.stop(); self.closed = True
 
     def closeEvent(self, event):
@@ -280,6 +300,8 @@ class CollectionPanel(QWidget):
         self.items = self.visible = ()
         self.load_error = ''; self.rendering = False
         layout = QVBoxLayout(self)
+        from .check_selection import COLLECTIONS,install,item_changed
+        if spec.id in COLLECTIONS:install(self,layout)
         self.note = QLabel(spec.description); self.note.setWordWrap(True); layout.addWidget(self.note)
         saved = state.get(spec.id + '_search', {})
         bar = QHBoxLayout(); layout.addLayout(bar)
@@ -293,11 +315,10 @@ class CollectionPanel(QWidget):
         bar = QHBoxLayout(); layout.addLayout(bar)
         self.actions = {}
         for key, label, method in [('add', 'Add ' + spec.singular, self.add_item), ('edit', 'Edit', self.edit_item),
-                                   ('import', 'Import files…', self.open_import), ('attach', 'Attach files…', self.attach_files),
+                                   ('import', 'File importer…', self.open_import), ('attach', 'Attach files…', self.attach_files),
                                    ('remove', 'Move to Trash', self.remove_item), ('restore', 'Restore', self.restore_item),
-                                   ('export', 'Export catalog…', self.export), ('refresh', 'Refresh', self.reload)]:
-            if spec.id in COLLECTION_MENU_MODULES and (key in ('import', 'export') or
-                                                       (key == 'refresh' and spec.id != 'documentinator')):
+                                   ('export', 'Catalog exporter…', self.export), ('refresh', 'Refresh', self.reload)]:
+            if spec.id in COLLECTION_MENU_MODULES:
                 action = QAction(label, self)
                 action.triggered.connect(lambda checked=False, fn=method: fn())
                 self.actions[key] = action
@@ -322,6 +343,9 @@ class CollectionPanel(QWidget):
         splitter.addWidget(detail_panel); layout.addWidget(splitter, 1)
         self.search.textChanged.connect(self.render); self.filter.currentTextChanged.connect(self.render)
         self.view.currentTextChanged.connect(self.render); self.sort.currentTextChanged.connect(self.render); self.trash_view.toggled.connect(self.reload)
+        if hasattr(self,'checked_ids'):
+            self.grid.itemChanged.connect(lambda item:item_changed(self,item))
+            self.table.itemChanged.connect(lambda item:item_changed(self,item))
         self.grid.currentRowChanged.connect(self.selection_changed); self.table.itemSelectionChanged.connect(self.selection_changed)
         self.grid.itemDoubleClicked.connect(lambda *_: self.edit_item()); self.table.itemDoubleClicked.connect(lambda *_: self.edit_item())
         self.setAcceptDrops(store is not None)
@@ -347,15 +371,30 @@ class CollectionPanel(QWidget):
     def auto_refresh(self):
         if not self.busy() and not (self.editor and self.editor.dirty()): self.reload()
 
-    def clear_filters(self):
+    def clear_filters(self, preserve_discovery=False):
+        if not preserve_discovery and hasattr(self, 'discovery_ids'):
+            self.discovery_ids = None
+            self.discovery_note.hide()
         self.search.clear(); self.filter.setCurrentIndex(0); self.sort.setCurrentIndex(0)
+        self.render()
+
+    def refresh_thumbnails(self):
+        from .thumbnails import sources
+        for row, item in enumerate(self.visible):
+            icon = self.thumbnails.icon(sources(self.spec.id, item.fields, item.files), item.title)
+            self.grid.item(row).setIcon(icon)
+            if self.table.item(row, 0): self.table.item(row, 0).setIcon(icon)
 
     def render(self, *_):
+        if hasattr(self,'checked_ids'):
+            from .check_selection import prune
+            prune(self,self.items)
         self.rendering = True
         text = self.search.text().strip().casefold()
         status = self.filter.currentText()
         self.visible = tuple(i for i in self.items if (not text or text in ' '.join(str(v) for v in i.fields.values()).casefold())
-                             and (status == 'All statuses' or i.fields['status'] == status))
+                             and (status == 'All statuses' or i.fields['status'] == status)
+                             and (getattr(self, 'discovery_ids', None) is None or i.id in self.discovery_ids))
         key = (lambda i: (-(i.fields.get('rating') or 0), i.title.casefold())) if self.sort.currentText() == 'Rating' else lambda i: i.title.casefold()
         self.visible = tuple(sorted(self.visible, key=key, reverse=self.sort.currentText() == 'Title Z–A'))
         selected = self.state.get('selected_' + self.spec.id)
@@ -365,25 +404,23 @@ class CollectionPanel(QWidget):
             subtitle = str(fields.get(self.spec.fields[0].key, ''))
             entry = QListWidgetItem('\n'.join(filter(None, (item.title, subtitle, fields['status'], stars(fields.get('rating'))))))
             entry.setData(Qt.ItemDataRole.UserRole, item.id)
-            first_image = next((f['path'] for f in item.files if Path(f['path']).suffix.lower() in IMAGES and Path(f['path']).is_file()), None)
-            if not first_image and self.spec.id == 'stampinator':
-                downloaded = fields.get('image_path', '')
-                if downloaded and Path(downloaded).is_file(): first_image = downloaded
-            if not first_image:
-                pixmap = QPixmap(128, 100); pixmap.fill(QColor('#3b3350'))
-                painter = QPainter(pixmap); painter.setPen(QColor('white'))
-                font = painter.font(); font.setPointSize(28); painter.setFont(font)
-                painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, item.title[:1].upper()); painter.end()
-                entry.setIcon(QIcon(pixmap))
-            if first_image:
-                reader = QImageReader(first_image); reader.setAutoTransform(True)
-                size = reader.size()
-                if size.isValid(): reader.setScaledSize(size.scaled(QSize(128, 100), Qt.AspectRatioMode.KeepAspectRatio))
-                image = reader.read()
-                if not image.isNull(): entry.setIcon(QIcon(QPixmap.fromImage(image)))
+            if self.spec.id not in ('organizeinator', 'documentinator'):
+                from .thumbnails import ThumbnailLoader, sources
+                if not hasattr(self, 'thumbnails'):
+                    self.thumbnails = ThumbnailLoader(self,self.spec.id)
+                    self.thumbnails.ready.connect(self.refresh_thumbnails)
+                entry.setIcon(self.thumbnails.icon(sources(self.spec.id, fields, item.files), item.title))
+            if hasattr(self,'checked_ids'):
+                entry.setFlags(entry.flags()|Qt.ItemFlag.ItemIsUserCheckable)
+                entry.setCheckState(Qt.CheckState.Checked if item.id in self.checked_ids else Qt.CheckState.Unchecked)
             self.grid.addItem(entry)
             for col, value in enumerate((item.title, subtitle, fields['status'], stars(fields.get('rating')))):
                 self.table.setItem(row, col, QTableWidgetItem(value))
+            if self.spec.id not in ('organizeinator', 'documentinator'): self.table.item(row,0).setIcon(entry.icon())
+            if hasattr(self,'checked_ids'):
+                cell=self.table.item(row,0);cell.setData(Qt.ItemDataRole.UserRole,item.id)
+                cell.setFlags(cell.flags()|Qt.ItemFlag.ItemIsUserCheckable)
+                cell.setCheckState(Qt.CheckState.Checked if item.id in self.checked_ids else Qt.CheckState.Unchecked)
             if item.id == selected: chosen = row
         self.stack.setCurrentIndex(0 if self.view.currentText() == 'Grid' else 1)
         if chosen >= 0: self.grid.setCurrentRow(chosen); self.table.selectRow(chosen)
@@ -467,17 +504,23 @@ class CollectionPanel(QWidget):
         if item and self.review_editor(): self.open_import(target=item)
 
     def busy(self):
-        return bool(self.import_dialog and self.import_dialog.busy())
+        discovery = getattr(self, 'discovery_dialog', None)
+        return bool(self.import_dialog and self.import_dialog.busy()) or bool(discovery and discovery.worker)
 
     def unattended_close_blocked(self):
         return self.busy() or bool(self.editor and self.editor.dirty())
 
     def review_close(self):
         if self.busy():
-            self.import_dialog.show(); self.note.setText('Stop the current import and wait before closing.'); return False
+            if self.import_dialog and self.import_dialog.busy(): self.import_dialog.show()
+            self.note.setText('Wait for the current collection operation to finish before closing.'); return False
         return self.review_editor()
 
     def shutdown(self):
+        discovery = getattr(self, 'discovery_dialog', None)
+        if discovery:
+            if discovery.worker: discovery.worker.wait()
+            discovery.hide(); discovery.deleteLater()
         self.refresh_timer.stop()
         if self.import_dialog: self.import_dialog.shutdown(); self.import_dialog.hide()
         if self.editor: self.editor.hide()
@@ -520,15 +563,8 @@ class CollectionPanel(QWidget):
             if url and not QDesktopServices.openUrl(QUrl(url)): self.note.setText('The browser could not open this URL.')
 
     def export(self):
-        path, _ = QFileDialog.getSaveFileName(self, 'Export catalog records', self.spec.id + '.json', 'JSON (*.json)')
-        if not path: return
-        try:
-            items = self.items
-            payload = dict(schema=1, module=self.spec.id)
-            payload['items'] = [dict(id=i.id, fields=i.fields, trashed=i.trashed, files=list(i.files)) for i in items]
-            atomic_json(path, payload)
-        except (OSError, ValueError) as exc: self.note.setText('Export failed: ' + str(exc)); return
-        self.note.setText('Exported the current catalog view (active records or Trash).')
+        if hasattr(self,'open_export'):self.open_export()
+        else:QMessageBox.information(self,'Catalog exporter','Open this module through the Hub to configure an export.')
 
     def record(self, operation, key, outcome='success', details=None):
         if self.activity:

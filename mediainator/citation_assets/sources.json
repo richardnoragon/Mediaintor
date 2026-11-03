@@ -1,0 +1,31 @@
+{
+  "processor": {
+    "repository": "Juris-M/citeproc-js",
+    "commit": "cc9153c45293af878de08cafddbefe6ea150c380",
+    "files": {
+      "citeproc_commonjs.js": "2c659319b3b133c0204d60eba3e5daa566e1457e36b19cb6bfe4c8b1b4662650",
+      "processor-LICENSE": "b96ca8e1716f93449b480083c7510c18d129fa9afa4644d62c6347c06177ce30",
+      "processor-CPAL": "a953615139d8c767eb5e95f14215bf5c356ea23397a15137f6e119babf3fe69b",
+      "processor-AGPLv3": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6"
+    }
+  },
+  "styles": {
+    "repository": "citation-style-language/styles",
+    "commit": "e98c3b8a5371ad571abcf2192b75dfdd392243f2",
+    "files": {
+      "apa.csl": "3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc",
+      "harvard-cite-them-right.csl": "0ca3d2c7c881cd98cdd81098b5349f5921edf430498aa9a5a41918621cf7cc45",
+      "chicago-author-date.csl": "002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b",
+      "chicago-notes-bibliography.csl": "4b6be4bceaf8f3c31b49331c9f9e38c977f666d6ab80e19a2ac8482c7511abeb",
+      "ieee.csl": "b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3"
+    }
+  },
+  "locales": {
+    "repository": "citation-style-language/locales",
+    "commit": "8bef426f89f38c0789223c50e53ec2197bc50bb3",
+    "files": {
+      "locales-en-US.xml": "ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079",
+      "locales-en-GB.xml": "e4a1fed9cec04b5fed5e9027b4055925cd4d8f7c9fe233eb0ceca6d4be3999f6"
+    }
+  }
+}

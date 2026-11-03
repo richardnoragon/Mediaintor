@@ -54,3 +54,8 @@ Now back to the "General" tab.
 -   Delete unused pictures to the Recycle Bin - the program will delete unused pictures to the Recycle Bin. If this option is disabled, files deleted by the "Delete unused pictures" feature cannot be recovered.
 -   Number of pictures to extract when adding books from files - defines how many images the program should [add from e-book files](https://www.booknizer.com/help/add-e-books-from-files.htm).
 -   Show hints - shows tool tips when you put the mouse cursor over various controls. Hints are always shown in the status bar of the program (the bottom of the main window).
+
+
+## Book/Movie/Music links — requested 2026-11-03
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](../USER_GUIDE.md#related-books-movies-and-music), [technical design](../technical_design_media_links.md) and [validation](../test_data/2026-11-03_media_links/README.md).

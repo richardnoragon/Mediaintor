@@ -1,0 +1,14 @@
+test_attachment_collision_blocks_confirmation (tests.test_imports.ImportTests.test_attachment_collision_blocks_confirmation) ... ok
+test_corrupt_recovery_is_not_overwritten (tests.test_imports.ImportTests.test_corrupt_recovery_is_not_overwritten) ... ok
+test_discard_pending_preserves_completed (tests.test_imports.ImportTests.test_discard_pending_preserves_completed) ... ok
+test_discovery_nested_and_unique (tests.test_imports.ImportTests.test_discovery_nested_and_unique) ... ok
+test_journal_restart_and_review_independence (tests.test_imports.ImportTests.test_journal_restart_and_review_independence) ... ok
+test_preview_does_not_create_journal (tests.test_imports.ImportTests.test_preview_does_not_create_journal) ... ok
+test_review_completeness_separate (tests.test_imports.ImportTests.test_review_completeness_separate) ... ok
+test_running_close_requests_stop (tests.test_imports.ImportTests.test_running_close_requests_stop) ... ok
+test_similar_title_requires_action (tests.test_imports.ImportTests.test_similar_title_requires_action) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.044s
+
+OK

@@ -1,5 +1,7 @@
+import argparse
 import concurrent.futures,json,os,pathlib,signal,subprocess,time
-root=pathlib.Path(__file__).resolve().parents[1];out=root/'test_data/2026-10-07_integration';out.mkdir(parents=True,exist_ok=True);env=dict(os.environ,QT_QPA_PLATFORM='offscreen')
+parser=argparse.ArgumentParser();parser.add_argument('--output',type=pathlib.Path);args=parser.parse_args()
+root=pathlib.Path(__file__).resolve().parents[1];out=args.output or root/'test_data/2026-10-07_integration';out.mkdir(parents=True,exist_ok=True);env=dict(os.environ,QT_QPA_PLATFORM='offscreen')
 def run(p):
  start=time.monotonic();name=p.stem
  with (out/(name+'.log')).open('w') as f:

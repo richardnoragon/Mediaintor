@@ -48,3 +48,12 @@ Some plugins are distributed with the program:
 -   [Export to Windows Media Player](https://www.movienizer.com/help/export-to-windows-media-center.htm). If you have a version of Windows including Media Center, you can create covers and descriptions for your movies in the format that Media Center can read and understand.
 
 Not sure where to start? Just check the "[Quick start](https://www.movienizer.com/help/quick-start.htm)" section for basic usage instructions!
+
+
+## Movie/Music soundtrack connections — requested 2026-11-02
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](../USER_GUIDE.md#related-books-movies-and-music), [technical design](../technical_design_media_links.md) and [validation](../test_data/2026-11-03_media_links/README.md).
+
+## Book/Movie/Music links — requested 2026-11-03
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](../USER_GUIDE.md#related-books-movies-and-music), [technical design](../technical_design_media_links.md) and [validation](../test_data/2026-11-03_media_links/README.md).

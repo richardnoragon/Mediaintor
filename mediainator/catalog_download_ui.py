@@ -27,7 +27,7 @@ def validate(domain, values):
         from .paper_store import validate_item
         return validate_item(values)
     from .collection_specs import SPECS, validate_fields
-    return validate_fields(SPECS['stampinator'], values)
+    return validate_fields(SPECS['stampinator' if domain=='stamp' else domain], values)
 
 
 def artwork(fields, domain, get, folder):
@@ -137,6 +137,8 @@ class CatalogDownloadDialog(QDialog):
         self.fields={}; self.preview.clear(); self.picture.clear(); self.set_busy(bool(self.worker))
     def start(self,operation,receiver):
         if self.worker: return
+        from .online_metadata import gate
+        if not gate(self,self.domain+'inator',self.domain):return
         if self.domain=='movie' and not self.token.text().strip(): self.status.setText('Enter your TMDb API read access token.'); return
         self.receiver=receiver; self.set_busy(True); self.status.setText('Downloading…')
         worker=Worker(operation,self.token.text()); self.worker=worker; _workers.add(worker)
@@ -191,8 +193,12 @@ class CatalogDownloadDialog(QDialog):
     def closeEvent(self,event):self.reject();event.accept()
 
 
-def download(editor,domain):
+def download(editor,domain,automatic=False):
+    from .online_metadata import gate
+    if not gate(editor,domain+'inator',domain):return
     dialog=CatalogDownloadDialog(editor,domain)
+    from .online_lookup import configure
+    configure(dialog,domain+'inator',domain,automatic)
     if dialog.exec()!=QDialog.DialogCode.Accepted or dialog.selected is None:return
     baseline=deepcopy(editor.baseline)
     if domain=='stamp':editor.load(dialog.selected)
@@ -203,7 +209,19 @@ def download(editor,domain):
 
 def attach_catalog_ui(editor,layout,domain):
     editor.catalog_metadata={}
+    from .thumbnails import ThumbnailChoice
+    editor.thumbnail = ThumbnailChoice(editor.store.path.parent, editor)
+    layout.addWidget(editor.thumbnail)
+    def changed():
+        metadata = dict(editor.catalog_metadata)
+        if editor.thumbnail.value(): metadata['thumbnail_path'] = editor.thumbnail.value()
+        else: metadata.pop('thumbnail_path', None)
+        editor.catalog_metadata = metadata
+        editor.update_status()
+    editor.thumbnail.changed.connect(changed)
     button=QPushButton('Download metadata…');button.clicked.connect(lambda:download(editor,domain));layout.addWidget(button)
+    from .metadata_fields_ui import edit_catalog_fields
+    edit=QPushButton('Edit catalog fields…');edit.clicked.connect(lambda:edit_catalog_fields(editor,domain));layout.addWidget(edit)
     editor.catalog_details=QPlainTextEdit();editor.catalog_details.setReadOnly(True);editor.catalog_details.setMaximumHeight(100)
     editor.catalog_details.setPlaceholderText('Downloaded catalog details and source information appear here.')
     layout.addWidget(editor.catalog_details)
@@ -211,4 +229,7 @@ def attach_catalog_ui(editor,layout,domain):
 
 def fill_catalog_ui(editor,record):
     editor.catalog_metadata=deepcopy(record.get('catalog_metadata',{}))
+    editor.thumbnail.blockSignals(True)
+    editor.thumbnail.set_value(editor.catalog_metadata.get('thumbnail_path', ''))
+    editor.thumbnail.blockSignals(False)
     editor.catalog_details.setPlainText(display(editor.catalog_metadata))

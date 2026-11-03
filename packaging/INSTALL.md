@@ -75,3 +75,15 @@ succeeds; do not delete application data or edit the installation JSON to bypass
 it. If repair is interrupted, rerun the same command. Interrupted staging may
 leave an unused .staging directory, which is never launched. Installer-managed
 release files remain separate from settings, history, library and recovery data.
+
+## Document-inator toolbox dependencies
+
+M20 processing additionally requires pypdf >=6.20,<7 in the Python environment used by the launcher, LibreOffice, and Poppler utilities (pdftotext and pdfimages). Source installation through pyproject.toml declares pypdf; the standalone archive does not bundle these external dependencies. Other modules and help can open without them; document jobs identify missing dependencies as failures. This machine’s testing runtime has pypdf 6.20.0 installed.
+
+### OCR and Office editing
+
+OCR additionally requires Tesseract, pdftoppm, and eng/deu language data. This machine uses ~/.local/share/mediainator-ocr/tessdata, with German tessdata_fast downloaded from the official tesseract-ocr repository and English/config files copied from the installed Tesseract data; model-source.json records provenance and checksum. System language data is used when the requested languages are not all in that folder. Native editing requires LibreOffice Writer/Calc/Impress and a graphical desktop. Models and LibreOffice are external runtime dependencies, not bundled in the application snapshot.
+
+## Paperinator bibliography dependencies
+
+Bibliography formatting requires Node.js (`node` on PATH). The citation processor, five CSL styles, English locales, source hashes and licenses are bundled in `mediainator/citation_assets`. BibTeX imports additionally require `bibtexparser>=1.4,<2` in the launcher’s Python environment; RIS and CSL JSON use the standard library. Writer integration requires LibreOffice Writer and its Python UNO bridge (`python3-uno` on Ubuntu). Build the `.oxt` from Paperinator’s bibliography window, install it through LibreOffice Tools → Extensions, and restart LibreOffice. Rebuild the extension if the application/Python installation moves. See the Paperinator user guide for the connection and ODT workflow.

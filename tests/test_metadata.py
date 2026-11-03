@@ -77,7 +77,7 @@ class MetadataTests(unittest.TestCase):
         module=hub.bookinator;module.loader=Mock(active=False);module.editor=self.editor
         self.editor.title.setText('Pending')
         with patch.object(module,'signature',return_value=('changed',)):
-            module.auto_refresh()
+            module.auto_refresh(explicit=True)
         module.loader.load.assert_not_called();self.assertIn('Refresh pending',module.note.text())
         module.editor=None;module.loader=None;hub.close()
 
@@ -142,8 +142,8 @@ class MetadataTests(unittest.TestCase):
         from unittest.mock import Mock
         store=SettingsStore(Path(self.temp.name)/'settings.json');hub=Hub(store,store.load());self.addCleanup(hub.deleteLater)
         module=hub.bookinator;module.loader=Mock(active=False);module.editor=self.editor
-        with patch('mediainator.reader.external_readers',return_value=[99]):module.auto_refresh()
+        with patch('mediainator.reader.external_readers',return_value=[99]):module.auto_refresh(explicit=True)
         module.loader.load.assert_not_called();self.assertIn('Waiting for library access',module.note.text())
-        with patch('mediainator.reader.external_readers',return_value=[]):module.auto_refresh()
+        with patch('mediainator.reader.external_readers',return_value=[]):module.auto_refresh(explicit=True)
         module.loader.load.assert_called_once();self.assertEqual(module.refresh_timer.interval(),30000)
         module.editor=None;module.loader=None;hub.close()

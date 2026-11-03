@@ -1,0 +1,15 @@
+SQLite integrity and foreign keys
+All fixture master EPUB, PDF, audio and video formats
+gameinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+documentinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+stampinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+recipeinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+videoinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+pictureinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+coininator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+currencyinator: all import files, Copy/Move/Link, duplicates, edit, Trash/restore, attachment hashes
+Movie/Music/Paper actual-file Copy/Move/Link with persisted catalogs
+Organize all inputs: conflict/unknown preservation, companions, all modes and persisted undo
+Book: genuine EPUB imports, catalog reload and metadata save in isolated Calibre library
+13 modules: populated-data HTML/RTF/PDF report generation
+Original Sample Lab file hashes unchanged

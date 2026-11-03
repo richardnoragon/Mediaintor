@@ -1,0 +1,33 @@
+FROM ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    python3 python3-venv python3-pyqt6 python3-pyqt6.sip python3-bibtexparser python3-uno \
+    qt6-qpa-plugins qt6-wayland calibre poppler-utils ffmpeg mpv xdg-utils \
+    libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw nodejs \
+    tesseract-ocr tesseract-ocr-eng tesseract-ocr-deu \
+    tigervnc-standalone-server tigervnc-tools novnc websockify openbox xterm \
+    dbus-x11 x11-utils x11-xserver-utils fonts-dejavu-core ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN python3 -m venv --system-site-packages /opt/runtime \
+    && /opt/runtime/bin/pip install --no-cache-dir 'pypdf==6.20.0'
+COPY candidate.tar.gz /opt/candidate.tar.gz
+ARG PACKAGE_SHA256
+RUN test -n "$PACKAGE_SHA256" && echo "${PACKAGE_SHA256}  /opt/candidate.tar.gz" | sha256sum -c - \
+    && mkdir -p /opt/mediainator && tar -xzf /opt/candidate.tar.gz -C /opt/mediainator \
+    && rm /opt/candidate.tar.gz
+COPY testing_entrypoint.py /opt/testing_entrypoint.py
+COPY testing_session.py /opt/testing_session.py
+COPY launch_testing_app.py /opt/launch_testing_app.py
+RUN useradd --non-unique --create-home --uid 1000 tester && mkdir -p /data && chown tester:tester /data
+ENV HOME=/home/tester DISPLAY=:1 QT_QPA_PLATFORM=xcb QT_X11_NO_MITSHM=1 \
+    XDG_RUNTIME_DIR=/tmp/runtime XDG_CONFIG_HOME=/home/tester/.config \
+    XDG_DATA_HOME=/home/tester/.local/share XDG_CACHE_HOME=/home/tester/.cache \
+    PATH=/opt/runtime/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    PYTHONDONTWRITEBYTECODE=1 MEDIAINATOR_INSTALLATION_LABEL="Kubuntu testing preview"
+USER tester
+WORKDIR /home/tester
+EXPOSE 6080
+HEALTHCHECK --interval=10s --timeout=3s --start-period=60s --retries=6 \
+    CMD test -f /tmp/runtime/session-ready && python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6080/vnc.html',timeout=2)" || exit 1
+ENTRYPOINT ["/opt/runtime/bin/python", "/opt/testing_entrypoint.py"]
+CMD ["run"]

@@ -4,6 +4,7 @@ Mirrors Book-inator's conventions: Grid/List over one filtered list, remembered 
 explicit Save / Discard / Cancel for detail edits, a preview that must be confirmed
 before any import writes, and nothing that moves, renames or deletes media files.
 """
+from .check_selection import CheckableModel
 from pathlib import Path
 from uuid import uuid4
 
@@ -75,9 +76,16 @@ def activity_resolve(owner, operation, key):
 
 
 # ----------------------------------------------------------------------------- views
-class MovieModel(QAbstractTableModel):
+class MovieModel(CheckableModel, QAbstractTableModel):
     def __init__(self, owner, grid=False):
         super().__init__(owner); self.owner = owner; self.grid = grid; self.movies = []; self.icons = {}
+        from .thumbnails import ThumbnailLoader
+        self.thumbnails = ThumbnailLoader(self,'movieinator')
+        self.thumbnails.ready.connect(self.refresh_thumbnails)
+
+    def refresh_thumbnails(self):
+        if self.movies:
+            self.dataChanged.emit(self.index(0, 0), self.index(len(self.movies)-1, 0), [Qt.ItemDataRole.DecorationRole])
 
     def replace(self, movies):
         self.beginResetModel(); self.movies = list(movies); self.icons.clear(); self.endResetModel()
@@ -97,6 +105,8 @@ class MovieModel(QAbstractTableModel):
         if not index.isValid() or not 0 <= index.row() < len(self.movies):
             return None
         movie = self.movies[index.row()]
+        if role == Qt.ItemDataRole.CheckStateRole and index.column()==0:
+            return Qt.CheckState.Checked if movie.id in self.owner.checked_ids else Qt.CheckState.Unchecked
         if role == Qt.ItemDataRole.UserRole:
             return movie.id
         if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole):
@@ -106,10 +116,9 @@ class MovieModel(QAbstractTableModel):
             if self.grid:
                 return '\n'.join((movie.display_title, values[4], movie.status, stars(movie.rating)))
             return values[index.column()]
-        if role == Qt.ItemDataRole.DecorationRole and self.grid:
-            if movie.id not in self.icons:
-                self.icons[movie.id] = poster(movie)
-            return self.icons[movie.id]
+        if role == Qt.ItemDataRole.DecorationRole and index.column() == 0:
+            from .thumbnails import sources
+            return self.thumbnails.icon(sources('movieinator', dict(cover=movie.cover, catalog_metadata=movie.catalog_metadata)), movie.title)
         return None
 
 
@@ -174,6 +183,8 @@ class Movieinator(QWidget):
         self.load_error = ''
         self.setAcceptDrops(store is not None)
         layout = QVBoxLayout(self)
+        from .check_selection import install
+        install(self,layout)
 
         self.note = QLabel('Movie catalog' if store else 'Sample movie catalog · Read-only preview; nothing is saved.')
         self.note.setWordWrap(True)
@@ -181,7 +192,7 @@ class Movieinator(QWidget):
 
         actions = QHBoxLayout()
         self.add_button = QPushButton('Add movie…'); self.add_button.clicked.connect(self.add_movie)
-        self.import_action = QAction('Import files / scan folder…', self); self.import_action.triggered.connect(self.open_import)
+        self.import_action = QAction('File importer…', self); self.import_action.triggered.connect(self.open_import)
         self.player_action = QAction('', self); self.player_action.triggered.connect(self.choose_player)
         self.reload_action = QAction('Refresh', self); self.reload_action.triggered.connect(lambda: self.reload(explicit=True))
         for button in (self.add_button, self.import_action, self.player_action, self.reload_action):
@@ -253,8 +264,9 @@ class Movieinator(QWidget):
         self.view.currentTextChanged.connect(self.change_view)
         self.grid.currentRowChanged.connect(self.select)
         self.table.currentRowChanged.connect(self.select)
-        self.grid.doubleClicked.connect(lambda *_: self.edit_movie())
-        self.table.doubleClicked.connect(lambda *_: self.edit_movie())
+        from .default_app_ui import open_item
+        self.grid.doubleClicked.connect(lambda *_: open_item(self, 'movieinator'))
+        self.table.doubleClicked.connect(lambda *_: open_item(self, 'movieinator'))
         self.watched.toggled.connect(self.personal_changed)
         self.rating.currentIndexChanged.connect(self.personal_changed)
         if store is not None:
@@ -272,7 +284,7 @@ class Movieinator(QWidget):
         try:
             if not self.store.path.exists():
                 self.store.initialize()
-            self.movies = self.store.load()
+            self.movies = self.store.load(trash=bool(getattr(self,"item_actions",None) and self.item_actions.trash_view.isChecked()))
             self.signature = self.store.signature()
             self.load_error = ''
             self.note.setText(f'Movie catalog · {len(self.movies)} movies · Import files by copying, moving or linking them.')
@@ -353,6 +365,8 @@ class Movieinator(QWidget):
         self.save()
 
     def render(self):
+        from .check_selection import prune
+        prune(self,self.movies)
         self.rendering = True
         self.visible = find_movies(self.movies, self.search.text(), **self.filter_values)
         index = self.sort.currentIndex()
@@ -508,6 +522,7 @@ class Movieinator(QWidget):
         self.open_editor(None)
 
     def edit_movie(self):
+        if hasattr(self,"item_actions") and self.item_actions.trash_view.isChecked():return
         movie = self.current()
         if movie is None or self.store is None or self.busy():
             return
@@ -594,6 +609,7 @@ class Movieinator(QWidget):
 
     # -- lifecycle ------------------------------------------------------------------------
     def review_close(self):
+        if hasattr(self,"item_actions") and not self.item_actions.review_close():return False
         """Hub/tab close review: running import, then unsaved detail edits."""
         if self.busy():
             if QMessageBox.question(self, 'Movie import in progress',
@@ -607,9 +623,11 @@ class Movieinator(QWidget):
         return True
 
     def unattended_close_blocked(self):
-        return self.busy() or bool(self.editor and self.editor.dirty())
+        return bool(getattr(self,"item_actions",None) and self.item_actions.worker) or self.busy() or bool(self.editor and self.editor.dirty())
 
     def shutdown(self):
+        for view in (self.grid, self.table): view.model().thumbnails.shutdown()
+        if hasattr(self,"item_actions"):self.item_actions.close_dialogs()
         self.closing = True
         self.refresh_timer.stop()
         if self.import_dialog is not None:
@@ -630,7 +648,7 @@ class MovieEditor(QDialog):
         super().__init__(parent)
         self.store, self.movie = store, movie
         self.closing_approved = False
-        self.setWindowTitle('Add movie' if movie is None else f'Edit details — {movie.display_title}')
+        self.setWindowTitle('Add movie' if movie is None else f'Metadata editor — {movie.display_title}')
         self.resize(640, 700)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -776,7 +794,7 @@ class MovieEditor(QDialog):
         self.movie = self.store.get(movie_id)
         if self.first_edition is not None:
             self.first_edition.hide(); self.first_edition = None
-        self.setWindowTitle(f'Edit details — {self.movie.display_title}')
+        self.setWindowTitle(f'Metadata editor — {self.movie.display_title}')
         self.fill(self.movie)
         self.status.setText('Saved.')
         self.saved.emit(movie_id)
@@ -970,7 +988,9 @@ class EditionsDialog(QDialog):
         chosen, _ = QFileDialog.getOpenFileName(self, 'Add video file to this edition')
         if chosen:
             from .movie_scan import probe
-            self.run(lambda: self.owner.store.add_copy(edition.id, probe(chosen).copy()), 'Video file added. The file was not moved.')
+            if self.run(lambda: self.owner.store.add_copy(edition.id, probe(chosen).copy()), 'Video file added. The file was not moved.'):
+                from .online_metadata import imported
+                imported(self.owner,'movieinator',[self.movie_id])
 
     def change_location(self):
         copy = self.selected_copy()
@@ -1028,7 +1048,7 @@ class MovieImportDialog(QDialog):
         self.worker = None
         self.applying = False
         self.stop_requested = False
-        self.setWindowTitle('Import movies')
+        self.setWindowTitle('File importer')
         self.setAcceptDrops(True)
         self.resize(900, 600)
         layout = QVBoxLayout(self)
@@ -1215,7 +1235,7 @@ class MovieImportDialog(QDialog):
         file_mode = self.file_options.mode()
         self.applying = True; self.stop_requested = False
         self.confirm.setEnabled(False); self.stop_button.setEnabled(True)
-        done, failed, details = 0, 0, []
+        done, failed, details = 0, 0, []; metadata_ids=[]
         try:
             from .movie_scan import revalidate
             known = store.known_paths()
@@ -1227,9 +1247,10 @@ class MovieImportDialog(QDialog):
                     if problems:
                         raise MovieStoreError(' '.join(problems) + ' Build the preview again to review the current files.')
                     if target:
-                        store.apply_group('attach', group.editions(), movie_id=target, file_mode=file_mode)
+                        imported_id=store.apply_group('attach', group.editions(), movie_id=target, file_mode=file_mode)
                     else:
-                        store.apply_group('create', group.editions(), title=title, year=year, runtime=group.runtime(), file_mode=file_mode)
+                        imported_id=store.apply_group('create', group.editions(), title=title, year=year, runtime=group.runtime(), file_mode=file_mode)
+                    metadata_ids.append(imported_id)
                     known = store.known_paths()
                 except MovieStoreError as exc:
                     failed += 1
@@ -1260,6 +1281,8 @@ class MovieImportDialog(QDialog):
         self.result = None if not failed and not remaining else self.result
         self.confirm.setEnabled(False)
         self.owner.reload()
+        from .online_metadata import imported
+        imported(self.owner,'movieinator',metadata_ids)
 
     def stop(self):
         self.stop_requested = True

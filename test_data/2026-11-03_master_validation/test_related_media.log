@@ -1,0 +1,92 @@
+test_audio_only_book_plays_without_creating_catalog_record (tests.test_related_media.ExtendedRelatedTests.test_audio_only_book_plays_without_creating_catalog_record) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_book_read_and_series_member_selection (tests.test_related_media.ExtendedRelatedTests.test_book_read_and_series_member_selection) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_close_guard_covers_worker_lifetime (tests.test_related_media.ExtendedRelatedTests.test_close_guard_covers_worker_lifetime) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_display_never_launches_external_player (tests.test_related_media.ExtendedRelatedTests.test_display_never_launches_external_player) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_host_receives_navigation_over_actual_local_socket (tests.test_related_media.ExtendedRelatedTests.test_host_receives_navigation_over_actual_local_socket) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+This plugin does not support propagateSizeHints()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+test_hub_routes_closed_destination_navigation (tests.test_related_media.ExtendedRelatedTests.test_hub_routes_closed_destination_navigation) ... ok
+test_individual_song_plays_only_that_track (tests.test_related_media.ExtendedRelatedTests.test_individual_song_plays_only_that_track) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_unknown_and_missing_catalogs_do_not_get_initialized (tests.test_related_media.ExtendedRelatedTests.test_unknown_and_missing_catalogs_do_not_get_initialized) ... ok
+test_audio_only_book_and_path_safety (tests.test_related_media.RelatedTests.test_audio_only_book_and_path_safety) ... ok
+test_cancelled_editor_prevents_selection_and_playback (tests.test_related_media.RelatedTests.test_cancelled_editor_prevents_selection_and_playback) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_catalog_replacement_cannot_inherit_links (tests.test_related_media.RelatedTests.test_catalog_replacement_cannot_inherit_links) ... ok
+test_confirm_cancel_does_not_save_suggestion (tests.test_related_media.RelatedTests.test_confirm_cancel_does_not_save_suggestion) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_edit_direction_and_remove_from_either_side (tests.test_related_media.RelatedTests.test_edit_direction_and_remove_from_either_side) ... ok
+test_link_confirmation_saves_explicit_reverse_direction (tests.test_related_media.RelatedTests.test_link_confirmation_saves_explicit_reverse_direction) ... This plugin does not support propagateSizeHints()
+ok
+test_multiple_copies_are_explicitly_chosen (tests.test_related_media.RelatedTests.test_multiple_copies_are_explicitly_chosen) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_multiple_movies_and_soundtracks (tests.test_related_media.RelatedTests.test_multiple_movies_and_soundtracks) ... ok
+test_navigation_clears_filters_and_partial_playback (tests.test_related_media.RelatedTests.test_navigation_clears_filters_and_partial_playback) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_navigation_refuses_wrong_profile_before_reading (tests.test_related_media.RelatedTests.test_navigation_refuses_wrong_profile_before_reading) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_partial_album_qualifies_track_identity_and_disconnect (tests.test_related_media.RelatedTests.test_partial_album_qualifies_track_identity_and_disconnect) ... ok
+test_readonly_catalogs_unchanged_and_trash_excluded (tests.test_related_media.RelatedTests.test_readonly_catalogs_unchanged_and_trash_excluded) ... ok
+test_reciprocal_persistence_and_profile_isolation (tests.test_related_media.RelatedTests.test_reciprocal_persistence_and_profile_isolation) ... ok
+test_series_chooser_identifies_unavailable_members (tests.test_related_media.RelatedTests.test_series_chooser_identifies_unavailable_members) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_series_links_inherited_without_film (tests.test_related_media.RelatedTests.test_series_links_inherited_without_film) ... ok
+test_shared_button_and_on_demand_loading (tests.test_related_media.RelatedTests.test_shared_button_and_on_demand_loading) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_song_display_highlights_exact_track (tests.test_related_media.RelatedTests.test_song_display_highlights_exact_track) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_suggestions_require_no_write_and_exclude_physical (tests.test_related_media.RelatedTests.test_suggestions_require_no_write_and_exclude_physical) ... ok
+test_book_author_disambiguation_and_series_order (tests.test_related_media.RelatedValidationTests.test_book_author_disambiguation_and_series_order) ... ok
+test_invalid_navigation_snapshots_are_rejected (tests.test_related_media.RelatedValidationTests.test_invalid_navigation_snapshots_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 11.063s
+
+OK

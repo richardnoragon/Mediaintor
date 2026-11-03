@@ -1,0 +1,38 @@
+test_counts_live_updates_and_collapse (tests.test_activity_panel.ActivityPanelTests.test_counts_live_updates_and_collapse) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_full_history_includes_resolved_and_dismissed_and_filters (tests.test_activity_panel.ActivityPanelTests.test_full_history_includes_resolved_and_dismissed_and_filters) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_history_and_details_never_change_records (tests.test_activity_panel.ActivityPanelTests.test_history_and_details_never_change_records) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_hub_summary_visible_above_selected_bookinator_tab (tests.test_activity_panel.ActivityPanelTests.test_hub_summary_visible_above_selected_bookinator_tab) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_latest_links_preserve_failure_across_success_and_interruption (tests.test_activity_panel.ActivityPanelTests.test_latest_links_preserve_failure_across_success_and_interruption) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_local_pending_journal_discovered_with_module_closed (tests.test_activity_panel.ActivityPanelTests.test_local_pending_journal_discovered_with_module_closed) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_storage_corruption_visible_without_destroying_history (tests.test_activity_panel.ActivityPanelTests.test_storage_corruption_visible_without_destroying_history) ... This plugin does not support propagateSizeHints()
+ok
+test_summary_dismissal_preserves_work_and_does_not_reopen (tests.test_activity_panel.ActivityPanelTests.test_summary_dismissal_preserves_work_and_does_not_reopen) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.288s
+
+OK

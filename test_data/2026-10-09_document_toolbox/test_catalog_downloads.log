@@ -1,0 +1,20 @@
+test_movie_native_fields_and_provenance_without_personal_data (tests.test_catalog_downloads.AdapterTests.test_movie_native_fields_and_provenance_without_personal_data) ... ok
+test_music_release_and_original_year_are_distinct_tracks_retained (tests.test_catalog_downloads.AdapterTests.test_music_release_and_original_year_are_distinct_tracks_retained) ... ok
+test_paper_full_bibliography_and_author_ids (tests.test_catalog_downloads.AdapterTests.test_paper_full_bibliography_and_author_ids) ... ok
+test_policies_preserve_personal_and_nested_missing_fields (tests.test_catalog_downloads.AdapterTests.test_policies_preserve_personal_and_nested_missing_fields) ... ok
+test_response_size_and_credentials_never_follow_redirects (tests.test_catalog_downloads.AdapterTests.test_response_size_and_credentials_never_follow_redirects) ... ok
+test_stamp_rejects_nonstamp_preserves_date_precision (tests.test_catalog_downloads.AdapterTests.test_stamp_rejects_nonstamp_preserves_date_precision) ... ok
+test_transport_and_structured_value_limits (tests.test_catalog_downloads.AdapterTests.test_transport_and_structured_value_limits) ... ok
+test_all_editors_handoff_save_reload_protects_personal_data (tests.test_catalog_downloads.StoreAndUITests.test_all_editors_handoff_save_reload_protects_personal_data) ... ok
+test_artwork_cache_validates_bytes_and_keeps_content_identity (tests.test_catalog_downloads.StoreAndUITests.test_artwork_cache_validates_bytes_and_keeps_content_identity) ... ok
+test_async_cancel_and_network_failure_never_save (tests.test_catalog_downloads.StoreAndUITests.test_async_cancel_and_network_failure_never_save) ... ok
+test_catalog_metadata_changes_share_revision_conflict_boundary (tests.test_catalog_downloads.StoreAndUITests.test_catalog_metadata_changes_share_revision_conflict_boundary) ... ok
+test_review_conflicts_require_choice (tests.test_catalog_downloads.StoreAndUITests.test_review_conflicts_require_choice) ... This plugin does not support propagateSizeHints()
+ok
+test_schema2_migrations_preserve_identity_notes_and_revisions (tests.test_catalog_downloads.StoreAndUITests.test_schema2_migrations_preserve_identity_notes_and_revisions) ... ok
+test_stamp_draft_and_save (tests.test_catalog_downloads.StoreAndUITests.test_stamp_draft_and_save) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.181s
+
+OK

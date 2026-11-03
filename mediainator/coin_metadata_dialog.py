@@ -109,6 +109,8 @@ class CoinDownloadDialog(QDialog):
 
     def start(self, operation, receiver):
         if self.worker: return
+        from .online_metadata import gate
+        if not gate(self,'coininator','coin'):return
         if not self.key.text().strip(): self.status.setText('Enter your Numista API key to download catalog metadata.'); return
         self.receiver = receiver; self.set_busy(True); self.status.setText('Downloading…')
         worker = Worker(operation, metadata.Numista(self.key.text())); self.worker = worker; _workers.add(worker)

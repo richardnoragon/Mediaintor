@@ -1,0 +1,13 @@
+test_dialog_requires_conflict_review_and_exposes_all_three_modes (tests.test_metadata_choices.MetadataChoiceTests.test_dialog_requires_conflict_review_and_exposes_all_three_modes) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_keep_and_overwrite_are_explicit (tests.test_metadata_choices.MetadataChoiceTests.test_keep_and_overwrite_are_explicit) ... ok
+test_merge_fills_blanks_combines_lists_and_requires_conflict_choice (tests.test_metadata_choices.MetadataChoiceTests.test_merge_fills_blanks_combines_lists_and_requires_conflict_choice) ... ok
+test_series_name_and_number_move_together (tests.test_metadata_choices.MetadataChoiceTests.test_series_name_and_number_move_together) ... ok
+test_unknown_fields_rejected (tests.test_metadata_choices.MetadataChoiceTests.test_unknown_fields_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.051s
+
+OK

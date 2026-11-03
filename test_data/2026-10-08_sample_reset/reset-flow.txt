@@ -1,0 +1,1 @@
+PASS: real offscreen Hub closed a running Coin-inator, restored a deliberately changed disposable lab, preserved the old-run backup, and successfully relaunched. No original user lab was reset.

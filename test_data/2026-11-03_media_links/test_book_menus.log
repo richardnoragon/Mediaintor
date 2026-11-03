@@ -1,0 +1,88 @@
+test_configured_empty_databases_have_name_and_settings_details (tests.test_book_menus.BookMenuTests.test_configured_empty_databases_have_name_and_settings_details) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_menus_route_actions_and_reopen (tests.test_book_menus.BookMenuTests.test_menus_route_actions_and_reopen) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+
+  test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) (module='paperinator') ... FAIL
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+test_process_hub_database_details_for_closed_modules (tests.test_book_menus.BookMenuTests.test_process_hub_database_details_for_closed_modules) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+
+======================================================================
+FAIL: test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) (module='paperinator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/sproket01/Projects/Mediaintor/tests/test_book_menus.py", line 83, in test_other_module_menus_and_library_status
+    self.assertEqual([a.text() for a in tools.actions()], labels)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Rep[47 chars] editor…', 'File importer…', 'Bibliographies and LibreOffice…'] != ['Rep[47 chars] editor…', 'File importer…']
+
+First list contains 1 additional elements.
+First extra element 4:
+'Bibliographies and LibreOffice…'
+
++ ['Report generator…', 'Catalog exporter…', 'Metadata editor…', 'File importer…']
+- ['Report generator…',
+-  'Catalog exporter…',
+-  'Metadata editor…',
+-  'File importer…',
+-  'Bibliographies and LibreOffice…']
+
+----------------------------------------------------------------------
+Ran 4 tests in 51.802s
+
+FAILED (failures=1)

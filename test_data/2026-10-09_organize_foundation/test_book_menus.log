@@ -1,0 +1,95 @@
+test_configured_empty_databases_have_name_and_settings_details (tests.test_book_menus.BookMenuTests.test_configured_empty_databases_have_name_and_settings_details) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_menus_route_actions_and_reopen (tests.test_book_menus.BookMenuTests.test_menus_route_actions_and_reopen) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+
+  test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) (module='organizeinator') ... FAIL
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+test_process_hub_database_details_for_closed_modules (tests.test_book_menus.BookMenuTests.test_process_hub_database_details_for_closed_modules) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+
+======================================================================
+FAIL: test_other_module_menus_and_library_status (tests.test_book_menus.BookMenuTests.test_other_module_menus_and_library_status) (module='organizeinator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/run/media/sproket01/10d68e7c-8147-49ad-a503-3949560ffcbe/sproket01/Projects/Mediaintor/tests/test_book_menus.py", line 83, in test_other_module_menus_and_library_status
+    self.assertEqual([a.text() for a in tools.actions()], labels)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Rep[76 chars])', 'File references / collections…', 'Organiz[94 chars]ch…'] != ['Rep[76 chars])', 'Analyze / organize folders…', 'Undo organization batch…']
+
+First differing element 3:
+'File references / collections…'
+'Analyze / organize folders…'
+
+First list contains 3 additional elements.
+First extra element 5:
+'Find exact duplicates…'
+
+  ['Report generator…',
+   'Catalog exporter…',
+   'Metadata editor… (awaiting your input)',
+-  'File references / collections…',
+-  'Organization rules…',
+-  'Find exact duplicates…',
+   'Analyze / organize folders…',
+   'Undo organization batch…']
+
+----------------------------------------------------------------------
+Ran 4 tests in 54.868s
+
+FAILED (failures=1)

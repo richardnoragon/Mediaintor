@@ -1,0 +1,292 @@
+[
+  {
+    "module": "test_activity_panel",
+    "exit": 0,
+    "seconds": 0.5
+  },
+  {
+    "module": "test_activity_recovery",
+    "exit": 0,
+    "seconds": 0.5
+  },
+  {
+    "module": "test_book_database",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_book_menus",
+    "exit": 0,
+    "seconds": 58.5
+  },
+  {
+    "module": "test_book_metadata_dialog",
+    "exit": 0,
+    "seconds": 0.4
+  },
+  {
+    "module": "test_book_metadata_download",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_bulk",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_bulk_ui",
+    "exit": 0,
+    "seconds": 0.4
+  },
+  {
+    "module": "test_catalog_downloads",
+    "exit": 0,
+    "seconds": 0.5
+  },
+  {
+    "module": "test_coin_metadata",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_collection_ui",
+    "exit": 0,
+    "seconds": 23.6
+  },
+  {
+    "module": "test_collections",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_compatibility",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_diagnostics",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_emergency_close",
+    "exit": 0,
+    "seconds": 3.4
+  },
+  {
+    "module": "test_file_import",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_foundation",
+    "exit": 0,
+    "seconds": 0.7
+  },
+  {
+    "module": "test_help",
+    "exit": 0,
+    "seconds": 0.4
+  },
+  {
+    "module": "test_helper_install_integrity",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_hub_module_settings",
+    "exit": 0,
+    "seconds": 10.0
+  },
+  {
+    "module": "test_hub_store",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_imports",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_install_transactions",
+    "exit": 0,
+    "seconds": 3.4
+  },
+  {
+    "module": "test_integration",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_m12_feedback",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_m12_handoff",
+    "exit": 0,
+    "seconds": 0.4
+  },
+  {
+    "module": "test_m13_acceptance_fixes",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_m13_workflows",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_m14_discovery",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_m14_ui",
+    "exit": 0,
+    "seconds": 0.6
+  },
+  {
+    "module": "test_m16_hub",
+    "exit": 0,
+    "seconds": 1.6
+  },
+  {
+    "module": "test_m17_movieinator",
+    "exit": 0,
+    "seconds": 11.3
+  },
+  {
+    "module": "test_m18_musicinator",
+    "exit": 0,
+    "seconds": 2.9
+  },
+  {
+    "module": "test_m19_paperinator",
+    "exit": 0,
+    "seconds": 7.4
+  },
+  {
+    "module": "test_m19_review_fixes",
+    "exit": 0,
+    "seconds": 0.6
+  },
+  {
+    "module": "test_m1_workflow",
+    "exit": 0,
+    "seconds": 1.7
+  },
+  {
+    "module": "test_metadata",
+    "exit": 0,
+    "seconds": 0.6
+  },
+  {
+    "module": "test_metadata_choices",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_metadata_editors",
+    "exit": 0,
+    "seconds": 0.4
+  },
+  {
+    "module": "test_module_host",
+    "exit": 0,
+    "seconds": 0.6
+  },
+  {
+    "module": "test_module_processes",
+    "exit": 0,
+    "seconds": 14.1
+  },
+  {
+    "module": "test_movie_core",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_music_core",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_organize",
+    "exit": 0,
+    "seconds": 0.7
+  },
+  {
+    "module": "test_packaging",
+    "exit": 0,
+    "seconds": 3.5
+  },
+  {
+    "module": "test_paper_core",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_process_hub",
+    "exit": 0,
+    "seconds": 5.5
+  },
+  {
+    "module": "test_progress",
+    "exit": 0,
+    "seconds": 0.1
+  },
+  {
+    "module": "test_ratings",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_recovery_actions",
+    "exit": 0,
+    "seconds": 1.2
+  },
+  {
+    "module": "test_reports",
+    "exit": 0,
+    "seconds": 1.3
+  },
+  {
+    "module": "test_sample_lab",
+    "exit": 0,
+    "seconds": 0.4
+  },
+  {
+    "module": "test_search_filters",
+    "exit": 0,
+    "seconds": 0.3
+  },
+  {
+    "module": "test_snapshot",
+    "exit": 0,
+    "seconds": 0.2
+  },
+  {
+    "module": "test_user_changes_20261008",
+    "exit": 0,
+    "seconds": 0.5
+  },
+  {
+    "module": "test_workspace_failures",
+    "exit": 0,
+    "seconds": 15.8
+  },
+  {
+    "module": "test_workspace_restore",
+    "exit": 0,
+    "seconds": 1.1
+  },
+  {
+    "module": "test_workspaces",
+    "exit": 0,
+    "seconds": 0.3
+  }
+]

@@ -1,0 +1,9 @@
+test_categories_and_series (tests.test_search_filters.SearchTests.test_categories_and_series) ... ok
+test_invalid_persisted_filters_rejected (tests.test_search_filters.SearchTests.test_invalid_persisted_filters_rejected) ... ok
+test_persistence_clear_and_selection (tests.test_search_filters.SearchTests.test_persistence_clear_and_selection) ... This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.164s
+
+OK

@@ -165,7 +165,7 @@ Indexing is incremental background work with visible failures and cancellation. 
 
 Provider adapters return proposed metadata with provenance. Network requests occur only on explicit action, with bounded execution and understandable failure states. Crossref, PubMed, and arXiv are earlier candidates, not selected providers or verified integrations. Metadata provider adapters exist architecturally, but none is implemented in M19; DOI lookup (Crossref) and metadata retrieval are planned for M21.
 
-Citation formatting uses a replaceable component consuming normalized bibliographic data. The design must support the agreed formatted citations, bibliographies, BibTeX, RIS, and CSL JSON exports. Exact style coverage and component choice remain pending.
+Citation formatting uses a replaceable component consuming normalized bibliographic data. The design must support the agreed formatted citations, bibliographies, BibTeX, RIS, and CSL JSON exports. The Linux preview uses bundled citeproc-js through Node.js with APA 7, Cite Them Right Harvard, Chicago 18 author–date and notes/bibliography, and IEEE CSL styles. The Writer extension exchanges data-only JSON with a local subprocess, stores reference snapshots and citation bookmarks in ODT, and reads profile-validated library data on manual Refresh. See USER_GUIDE.md for setup and current limits.
 
 Preferred versions supply defaults, but citations to a specific highlight retain its actual version and location. Missing metadata must remain visible rather than fabricated. Linked Book-inator records are accessed through a defined integration boundary, without Paper-inator taking ownership of their catalog.
 

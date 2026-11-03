@@ -1,0 +1,21 @@
+test_book_enrichment_reads_metadata_and_checks_identity (tests.test_reports.ReportTests.test_book_enrichment_reads_metadata_and_checks_identity) ... ok
+test_central_identity_uses_user_not_device_or_profile (tests.test_reports.ReportTests.test_central_identity_uses_user_not_device_or_profile) ... ok
+test_dialog_default_generation_and_save_exact_html (tests.test_reports.ReportTests.test_dialog_default_generation_and_save_exact_html) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_every_module_has_reports_and_snapshot_and_html (tests.test_reports.ReportTests.test_every_module_has_reports_and_snapshot_and_html) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_export_cancellation_and_failure_leave_existing_file_intact (tests.test_reports.ReportTests.test_export_cancellation_and_failure_leave_existing_file_intact) ... ok
+test_five_preferences_user_module_isolation_default_replace_delete (tests.test_reports.ReportTests.test_five_preferences_user_module_isolation_default_replace_delete) ... ok
+test_html_field_exclusion_sort_and_escaping (tests.test_reports.ReportTests.test_html_field_exclusion_sort_and_escaping) ... ok
+test_preference_transactions_preserve_other_windows (tests.test_reports.ReportTests.test_preference_transactions_preserve_other_windows) ... ok
+test_print_document_to_pdf (tests.test_reports.ReportTests.test_print_document_to_pdf) ... ok
+test_rtf_save_unicode_escaping_and_whole_report_clipboard (tests.test_reports.ReportTests.test_rtf_save_unicode_escaping_and_whole_report_clipboard) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.948s
+
+OK

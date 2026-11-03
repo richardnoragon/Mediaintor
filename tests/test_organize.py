@@ -63,6 +63,8 @@ class OrganizeUITests(unittest.TestCase):
             state=defaults();state['bookinator_open']=False
             hub=Hub(SettingsStore(root/'settings.json'),state,collection_library=root/'catalogs',host_module='organizeinator')
             hub.workspaces.timer.stop();panel=hub.open_collection('organizeinator');panel.open_organizer()
+            panel.index.scan(src);panel.open_references();panel.open_rules()
+            self.assertEqual(len(panel.reference_dialog.rows),1)
             panel.source.setText(str(src));panel.destination.setText(str(root/'sorted'));panel.start_analysis()
             with patch.object(QMessageBox,'information'):
                 self.assertFalse(hub.review_close())
@@ -73,6 +75,8 @@ class OrganizeUITests(unittest.TestCase):
             wait();self.assertTrue(panel.execute_button.isEnabled());self.assertTrue((src/'a.pdf').exists())
             with patch.object(QMessageBox,'question',return_value=QMessageBox.StandardButton.Yes):panel.execute()
             wait();self.assertFalse((src/'a.pdf').exists());self.assertEqual(len(panel.items),1)
+            self.assertIn('/sorted/',panel.index.files()[0]['path'])
             panel.submit('undo',panel.run_undo,panel.items[0].fields['batch']);wait()
             self.assertTrue((src/'a.pdf').exists());self.assertEqual(panel.items[0].fields['status'],'Undone')
+            self.assertEqual(panel.index.files()[0]['path'],str(src/'a.pdf'))
             panel.shutdown();hub.deleteLater();app.processEvents()

@@ -58,7 +58,7 @@ class MetadataEditor(QDialog):
         self.activity_operation=None; self.recovery_id=None; self.draft_revision=0; self._revision_signature=None
         self.baseline=None; self.cover=None; self.busy=False; self.filling=False
         self.on_saved=lambda:None
-        self.setWindowTitle('Book metadata')
+        self.setWindowTitle('Metadata editor — Book-inator')
         self.resize(650,780)
         layout=QVBoxLayout(self); self.status=QLabel(); self.status.setWordWrap(True); layout.addWidget(self.status)
         self.review_status=QLabel();layout.addWidget(self.review_status)
@@ -103,7 +103,7 @@ class MetadataEditor(QDialog):
     def set_phase(self,phase):
         self.phase=phase
         name=self.baseline['title'] if self.baseline else self.book.title
-        self.setWindowTitle(f'Book metadata — {name} — {phase}')
+        self.setWindowTitle(f'Metadata editor — Book-inator — {name} — {phase}')
 
     def request(self, action, **values):
         if self.busy:return None
@@ -226,7 +226,12 @@ class MetadataEditor(QDialog):
     def download_metadata(self):
         if self.busy or self.baseline is None: return
         from .book_metadata_dialog import DownloadDialog
+        from .online_metadata import context,gate
+        prefs=context(self);provider=prefs.load('bookinator')['provider'] if prefs else 'openlibrary'
+        if not gate(self,'bookinator',provider):return
         dialog = DownloadDialog(self.draft(), self)
+        from .online_lookup import configure
+        configure(dialog,'bookinator',provider,True)
         if dialog.exec() == QDialog.DialogCode.Accepted and dialog.selected is not None:
             self.apply_pending(dialog.selected)
             self.status.setText('Downloaded metadata reviewed. Select Save metadata to write the draft to Calibre.')

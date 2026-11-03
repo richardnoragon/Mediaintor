@@ -1,0 +1,25 @@
+test_allowed_imports_review_each_item_and_stop_on_close (tests.test_online_metadata.OnlineTests.test_allowed_imports_review_each_item_and_stop_on_close) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_artwork_downloads_obey_consent_and_offline_fallback_does_not_poison_cache (tests.test_online_metadata.OnlineTests.test_artwork_downloads_obey_consent_and_offline_fallback_does_not_poison_cache) ... ok
+test_consent_blocks_requests_and_provider_changes_require_review (tests.test_online_metadata.OnlineTests.test_consent_blocks_requests_and_provider_changes_require_review) ... ok
+test_import_queue_requires_consent_deduplicates_and_never_contacts_for_denial (tests.test_online_metadata.OnlineTests.test_import_queue_requires_consent_deduplicates_and_never_contacts_for_denial) ... This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_numista_banknote_filter_and_mapping (tests.test_online_metadata.OnlineTests.test_numista_banknote_filter_and_mapping) ... ok
+test_preferences_are_per_profile_and_module_and_survive_reopen (tests.test_online_metadata.OnlineTests.test_preferences_are_per_profile_and_module_and_survive_reopen) ... ok
+test_preferences_not_contaminated_by_session_keys (tests.test_online_metadata.OnlineTests.test_preferences_not_contaminated_by_session_keys) ... ok
+test_settings_save_cancel_websites_and_forget_approval (tests.test_online_metadata.OnlineTests.test_settings_save_cancel_websites_and_forget_approval) ... ok
+test_source_cancel_and_new_website_approval_precede_transport (tests.test_online_metadata.OnlineTests.test_source_cancel_and_new_website_approval_precede_transport) ... ok
+test_structured_keep_overwrite_merge_preserve_private_fields (tests.test_online_metadata.OnlineTests.test_structured_keep_overwrite_merge_preserve_private_fields) ... ok
+test_structured_records_are_type_filtered_and_personal_data_excluded (tests.test_online_metadata.OnlineTests.test_structured_records_are_type_filtered_and_personal_data_excluded) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.593s
+
+OK

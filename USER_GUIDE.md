@@ -1,4 +1,6 @@
-# User guide
+# Project workflow reference
+
+For end-user instructions, use the [Hub guide and module guide links](mediaintor%20hub/USER_GUIDE.md). Each module’s Help menu opens its own guide. This older combined reference is retained for existing documentation links.
 
 This guide covers the current development source. [README](README.md) is the quick start; [TOC](TOC.md) indexes the documentation. Packaged builds carry their own [user guide](packaging/USER_GUIDE.md); consult the instructions shipped with the build you actually run.
 
@@ -97,13 +99,13 @@ Select a book, then **Tools → Edit metadata…**. M2 edits one book at a time:
 
 Conflicts show your value and Calibre's value per field, with Keep My Value / Use Calibre Value and global shortcuts. Cancel returns to the draft without writing. Failures distinguish saved fields, failed fields and unverified results. Cover recovery failures report the retained backup path.
 
-Focus regain and a 30-second timer refresh a clean catalog/editor. Dirty edits defer refresh; detected external changes produce a pending-refresh message. Access contention keeps the catalog visible and retries refresh automatically. Metadata is never automatically committed by a timer.
+**Temporary change (2026-10-08): Book-inator automatic library refresh is disabled.** Initial library loading still occurs, but timers, focus changes and edit/import callbacks do not reload it. Use **Actions → Refresh** after edits, imports or external changes. Dirty-editor, compatibility and reader-access protections still apply; if access is blocked, close other readers and request Refresh again. Re-enabling automatic refresh is a future follow-up after the redraw issue is resolved.
 
 Book-inator’s **Tools** menu also contains **Duplicates…** and **Find / review…**. General preferences remain available under **Settings → Preferences…**.
 
 ## Import ebooks and choose file handling
 
-Choose **Tools → Import ebooks…**, select files/a recursive folder, or drop local EPUB/MOBI/PDF files onto the import window. Every batch requires a preview and **Confirm and import**. All module import dialogs offer **Copy files**, **Move files** (the default), or **Leave files in place and create a link**. Select **Use this as my preference for all modules** to save your choice. Move removes each source only after its library copy is verified and catalogued. Link retains the original location (a catalog reference for movies, music and papers; a symbolic link for ebooks), so keep that location available. Invalid/unsupported files and exact-content duplicates are reported; similar titles require an explicit action.
+Choose **Tools → File importer…**, select files/a recursive folder, or drop local EPUB/MOBI/PDF files onto the import window. Every batch requires a preview and **Confirm and import**. All module import dialogs offer **Copy files**, **Move files** (the default), or **Leave files in place and create a link**. Select **Use this as my preference for all modules** to save your choice. Move removes each source only after its library copy is verified and catalogued. Link retains the original location (a catalog reference for movies, music and papers; a symbolic link for ebooks), so keep that location available. Invalid/unsupported files and exact-content duplicates are reported; similar titles require an explicit action.
 
 Choose **Create new book**, **Attach to existing book** or **Skip**. Attachments require an explicit destination and never overwrite an occupied format. If input files or relevant library state change after preview, use Retry to review the updated plan before confirming again.
 
@@ -226,7 +228,7 @@ Provider references: [TMDb](https://developer.themoviedb.org/reference/movie-det
 
 ## Reports in every module
 
-Choose **Tools → Generate report…** in any module. You can also right-click an item and choose **Generate Report from Selected Item(s)…**. The dialog works in all thirteen modules. In Book-inator, checked bulk items take precedence over the current book. **Choose report items…** lets you select several records for a report even in modules whose normal view selects one item at a time.
+Choose **Tools → Report generator…** in any module. You can also right-click an item and choose **Generate Report from Selected Item(s)…**. The dialog works in all thirteen modules. In Book-inator, checked bulk items take precedence over the current book. **Settings → Choose report items…** in the Report generator lets you select several records for a report even in modules whose normal view selects one item at a time.
 
 Choose a scope:
 
@@ -250,10 +252,16 @@ Preferences are stored centrally in `Reports.sqlite`, alongside `Hub.db`, keyed 
 
 ## Module Tools and Settings menus
 
-- **Coin, Currency, Game, Picture, Recipe, Stamp and Video:** Tools contains Generate report, Import files, Export catalog and Refresh.
-- **Document:** Tools contains Generate report, Import files and Export catalog. Refresh remains a button.
-- **Movie / Music:** Tools contains Generate report, Import files / scan folder and Refresh. Settings contains the external Player selection and Preferences.
-- **Paper:** Tools contains Generate report, Import PDFs / folder and Reload library. Settings contains the external Reader selection and Preferences.
+All module windows use the left-to-right menu order **Close, Actions, Tools, Settings, Help**. Clicking **Close** requests the same save-and-close workflow as the window’s × button, including unsaved-change prompts and active-work checks. Cancelling a prompt keeps the module open.
+
+- **Hub:** Settings → Preferences opens the shared Settings window.
+- **Every module:** Tools → Report generator opens report configuration. Its Settings menu contains Load preference, Save preference, Delete preference and Choose report items. The Generate report button still creates the report viewer.
+- **Coin, Currency, Document, Game, Picture, Recipe, Stamp and Video:** Actions contains the module-specific Add action, Edit, Attach files, Move to Trash, Restore and Refresh. Tools contains File importer and Catalog exporter.
+- **Book:** Tools contains Bulk edit / history and File importer. Refresh is under Actions.
+- **Movie / Music / Paper:** Tools contains File importer; Actions contains Refresh. External player/reader selection remains under Settings.
+- **Organize:** Refresh is under Actions. Analyze/organize, Undo and Catalog exporter remain under Tools.
+
+Import dialogs are titled File importer (Book additionally displays its phase). Catalog-export save dialogs are titled Catalog exporter.
 
 These eleven modules display the configured database filename above the catalog and in the module window's status bar. Without a configured database, they display **No database selected. Please select a database to continue**. An empty configured database still displays its name.
 
@@ -265,7 +273,7 @@ Normal launches continue to use each module's automatically configured database 
 
 Choose **Add banknote** to record an individual note or a group of identical notes. Record country and issuer, denomination and monetary unit (including historical currencies), printed date, series, Pick or other catalog references, serial number, signatures, printer, material, watermark, dimensions and front/back descriptions. Serial numbers retain leading zeros. Track condition/grade, certification, quantity, purchase and estimated collector value, storage location, tags, notes and ratings. Statuses are Owned, Wanted, Duplicate, For trade and Sold.
 
-Use **Tools** for image/PDF imports, JSON catalog export, reports and Refresh. Attach front/back scans to a selected banknote with **Attach files…**. Imports support Copy, Move and Link. Trash is recoverable. Reports use the same field selection and five saved preferences as other modules.
+Use **Tools** for File importer, Catalog exporter and Report generator. Refresh and Attach files are under **Actions**. Imports support Copy, Move and Link. Trash is recoverable. Reports use the same field selection and five saved preferences as other modules.
 
 Banknotes use `Collections/currencyinator/profiles/<profile-id>/banknotes.sqlite`. Any previous financial `catalog.sqlite` and its attachments remain untouched; they are not converted into banknotes. **Settings → Database details…** shows the new database and the preserved former database path when present. Account, transaction, balance, transfer and exchange-rate controls have been removed.
 
@@ -281,12 +289,84 @@ Launch **Organize-inator** from the Hub. It runs in its own process and uses a p
 
 Settings provides document hierarchy (by type, flat, or matching filename), companion matching (exact names or language suffixes), non-TV video placement (Movies, Home Videos or Uncategorized), and music hierarchy (preserve source folders or album folder only). `Show.S02E03` filenames route to TV Shows/Show/Season 2. Subtitle language variants and matching poster/NFO files follow their video. Shared album cover/folder artwork follows the music folder. Filesystem links are skipped during analysis.
 
-Analyze, execute and undo run in the background. Closing the module during an operation is blocked until it finishes. Other modules and the Hub stay independent. Settings includes database details; Tools also provides history reports, export and Refresh.
+Analyze, execute and undo run in the background. Closing the module during an operation is blocked until it finishes. Other modules and the Hub stay independent. Settings includes database details; Tools provides history reports and export; Actions provides Refresh.
 
 This implements the guide's initial local-file organization milestone. Metadata extraction, duplicate-content detection, OCR, AI classification, scheduling, cloud/network integrations, custom glob rules and cross-module organization requests remain future work. Matching is based on filenames and existing folders, not inferred artist metadata.
 
 ## Disposable sample lab
 
-The **Media-inator — Sample Lab** Linux launcher opens a separate profile with sample databases for all thirteen modules. Its files are under `~/Media-inator Sample Lab/2026-10-07`. Read `START HERE.md` there for import/export, reports, Trash, linked-file relocation and organization/undo scenarios. Each module has its own imports, exports and reports folder. Example reports are provided in HTML, RTF and PDF. `original-imports.zip` contains clean inputs for repeat testing.
+The **Media-inator — Sample Lab** Linux launcher opens a separate profile with sample databases for all thirteen modules. Its current files are under `~/Media-inator Sample Lab/2026-10-08-five-cases`; the earlier lab is retained. Read `START HERE.md` there for import/export, reports, Trash, linked-file relocation and organization/undo scenarios. Each module has its own imports, exports and reports folder. Example reports are provided in HTML, RTF and PDF. `original-imports.zip` contains clean inputs for repeat testing.
 
 To generate a fresh dataset in a new location, run `QT_QPA_PLATFORM=offscreen /usr/bin/python3 scripts/create_sample_lab.py /absolute/path/to/new-lab` from the project. The generator requires PyQt6, Calibre and FFmpeg, creates an independent profile, and refuses to overwrite an existing destination. The installed Sample Lab launcher remains pointed at the dated lab; generating another dataset does not retarget that launcher.
+
+## Metadata editors — 2026-10-08
+
+Book, Coin, Movie, Music, Paper and Stamp expose **Tools → Metadata editor…** for the selected catalog item. Existing editing entry points use the same editor and save/conflict checks. Select an active item first; a database is required. Download metadata retains Keep / Overwrite / Merge review.
+
+Movie, Music and Paper provide **Edit catalog fields…** inside the editor. Named fields include movie certification/IDs/credits/artwork, music release information/barcodes/labels/tracks, and paper publication details/author affiliations/ORCID. Apply changes only the draft; Save commits it to the module database. Cancel leaves the draft unchanged. Existing provider fields are preserved, source provenance is read-only, and personal notes/state are separate. These edits do not rewrite embedded file tags or change playback tracks.
+
+Book uses its existing Calibre-backed title/authors/tags/series/description/cover editor. Additional downloaded publication facts remain in the optional bibliographic description block; this change does not add Calibre custom columns. Coin and Stamp use their existing domain-specific catalog and collector fields. The guides' future analytics, valuation services and advanced integrations are not introduced by this editor update.
+
+**Awaiting user input:** Document-inator, Video-inator and Organize-inator. Their Tools menus display a disabled “Metadata editor… (awaiting your input)” action. Their existing workflows remain available. Organize also needs its editing target defined.
+
+**Currency guide clarification:** the supplied Currency guide describes coins, conflicting with the previously confirmed banknote purpose. Tools → Metadata editor exposes the existing banknote fields; guide-specific adaptations await the user’s answer. Currency-inator has not been converted back to coins.
+
+### Additional metadata guides — 2026-10-08
+
+Game, Picture, Recipe and Currency now also expose Tools → Metadata editor. The new Game/Picture/Recipe fields save into their existing catalog records and use the existing Save/Close/conflict workflow. Existing records remain readable; blank optional fields do not require a migration.
+
+- **Game:** franchise, alternate/sort titles, release date, synopsis, platform/region/version, ESRB/PEGI, artwork references, included DLC, ownership and acquisition fields; existing video and tabletop types remain supported.
+- **Picture:** caption/description/event, image properties, camera/lens/exposure fields, capture time and location/GPS fields. Latitude/longitude ranges are validated. Values describe catalog metadata; this editor does not rewrite EXIF/IPTC/XMP in image files or introduce automatic extraction/geocoding.
+- **Recipe:** source/publication details, summary, yield, total/active/passive times, difficulty/equipment, image/video references, occasion, last-cooked/count and personal modifications. Existing ingredient text remains one ingredient per line.
+- **Currency:** existing banknote identification, serial numbers, signatures, material/security features, condition, acquisition and storage fields remain available while the guide discrepancy is clarified.
+
+The guides also outline larger future capabilities. Structured recipe ingredient quantities/units, separate game edition/copy/DLC records, new online metadata providers, nutrition/pantry services and photo AI/extraction remain follow-up work. Shared five-star ratings are retained rather than changing the project's rating scale in this editor update.
+
+## Expanded Sample Lab and reset — 2026-10-08
+
+The Sample Lab launcher now uses `~/Media-inator Sample Lab/2026-10-08-five-cases`; the previous `2026-10-07` folder is retained. Every module has at least five active samples and five populated import case folders, five export/report folders with example files, and five report preferences. There are five saved workspaces; collection catalogs also contain five Trash records. Movie/Music editions and copies, Paper versions/files/notes, linked-image relocation and Organize undo batches provide further populated examples.
+
+**Reset Sample Lab…** appears only on the registered Sample Lab Hub. After confirmation it closes modules using their normal review workflow, restores databases/files/settings/report preferences from a verified baseline, clears test-created content inside the lab, and relaunches. Cancelled module close cancels the reset; unresponsive modules must be closed before reset. A dated `before-reset` backup is retained beside the lab, so resets consume additional disk space. The sibling `.baseline` folder must be retained and left unchanged. External files and other profiles/installations are outside the reset scope.
+
+`DIALOG TEST CASES.md` inventories 170 dialog classes and dialog-producing methods with five manual scenarios each (850 total). Shared dialogs and nested prompts are represented by their owning workflow; confirmation dialogs use scenarios rather than stored records. Online-provider results/credentials and native printer settings are not fabricated or automatically tested. Guide-dependent metadata commands remain marked awaiting input.
+
+Reproduce fixtures with `QT_QPA_PLATFORM=offscreen /usr/bin/python3 scripts/create_sample_lab.py /absolute/path/to/new-lab --reset-baseline`. Audit counts with `scripts/audit_sample_cases.py`; test imports/reports/undo in scratch data with `scripts/verify_sample_lab.py`. A separate launcher must set `MEDIAINATOR_SAMPLE_LAB` to that registered root and use its profile paths to expose reset.
+
+## Checkbox selection — 2026-10-08
+
+Coin, Currency, Game, Movie, Music, Picture, Recipe and Stamp now support catalog checkboxes in both Grid and List views. The shared count shows all checked items, including those hidden by the current filter. Select all search results adds the visible results; Clear selection clears every check. Checks survive sorting/filtering and refresh while their records remain available, and are cleared when the module closes. Selected-item reports use checked records, falling back to the focused item when none are checked, matching Book-inator. Editing, playback and deletion still act on the focused item; checking records does not introduce batch mutations.
+
+## Book, Movie and Music item actions
+
+The Actions menu provides **Add, Edit, Attach Files, Move to Trash, Restore**, followed by Refresh. Checked items take priority over the focused item, including checked records hidden by a search. With no checks, commands use the current item. Add always creates one new record without requiring a media file; Book requires a title and creates its entry through Calibre.
+
+Edit opens the module’s dedicated editor. For multiple checked items, an item chooser lets you open and save each record individually. Existing validation and unsaved-change prompts apply.
+
+Attach Files attaches the chosen files to every selected item. Choose Copy, Move (the default) or Link and optionally remember your preference. Files can include ebooks, video/audio, images, subtitles, booklets, reviews and other supporting documents. Open attachment uses the system’s default application. These attachments are stored separately from Calibre formats and Movie/Music editions; attaching a media file does not replace or register a native format/edition. Existing import and edition workflows remain available for that purpose. Reports include these attachments.
+
+Copy and Move keep a verified managed copy beside the module database; a file attached to several records shares that copy. Move removes the source only after the attachment records are committed. Link keeps the original file in place. Duplicate attachments are skipped and their source files retained.
+
+Move to Trash hides the chosen records from the normal view without deleting catalog data, metadata or files. Use the **Trash** checkbox to view them, check records, then choose **Actions → Restore**. Restore is enabled only in Trash; Add, Edit and Attach Files are disabled there. Book-inator stores its trash markers separately, preserving the Calibre library and ebook files. Closing during an attachment or book-creation operation waits for that operation to finish; unsaved editor changes retain their normal review prompts.
+
+Restart **Media-inator — Sample Lab** to load the updated application. Updating the launcher preserves existing sample data and the reset baseline.
+
+
+## Movie/Music soundtrack connections — requested 2026-11-02
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+## Book/Movie/Music links — requested 2026-11-03
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+## Related books, movies and music
+
+Select an item in Book-, Movie- or Music-inator and choose **Related books/movies/music**. The dialog searches the current profile's configured local catalogs, including modules that are closed. Results are grouped by Books, Movies and Music. A selector at the top lets you link an individual song from the current album, or the entire series of the current book.
+
+Suggested title matches are marked **Suggestion — not saved**. Verify the exact work/year/edition, choose Confirm suggestion, select its relationship type and direction, and confirm Save. **Search local database / Add link** finds differently named works. If there is no match, the app asks whether you want to search locally; it does not search online. Edit link changes its type/direction; Remove link removes it from both sides. Editing/removing an inherited series link affects the whole series.
+
+Choose a result and **Display / Read / Play…**. Display opens or focuses the other module and reveals the selected record. A song displays its exact track within the album; a series offers a book chooser with unavailable members marked. Ebooks offer Read, audiobooks and media offer Play; items with ebook and audio formats offer Read / Play. Choose the file format or copy when several exist. Existing reader/player settings and unsaved-edit protections apply. Audio-only books use their existing record; links never duplicate records between catalogs.
+
+New matches require accessible digital files. An album with at least one playable track qualifies and shows **Incomplete** when files are missing; playback uses the available tracks of the chosen copy. A series qualifies with at least one accessible ebook/audiobook member. Saved connections remain visible as **Unavailable** with Read/Play disabled when files or drives cannot be accessed. Reconnect the drive and choose Refresh to check again. Physical-only books, movies and music are excluded for now; possible future support is on the roadmap.
+
+Keep the Hub open for navigation between separate module windows. Relationships are stored per profile in **MediaLinks.sqlite** under application data. Back it up with settings, source catalogs and media files while the app is closed; ordinary catalog exports/reports do not back up these relationships. Installed packages need a separate update before this source feature appears there.

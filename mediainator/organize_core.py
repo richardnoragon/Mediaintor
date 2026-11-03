@@ -19,10 +19,12 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def analyze(source, destination, documents='By type', subtitles='Language suffixes', videos='Movies', music='Preserve folders'):
+def analyze(source, destination, documents='By type', subtitles='Language suffixes', videos='Movies', music='Preserve folders', rules=(), protected=()):
     if documents not in ('By type', 'Flat', 'By name') or subtitles not in ('Language suffixes', 'Exact name') or videos not in ('Movies', 'Home Videos', 'Uncategorized') or music not in ('Preserve folders', 'Album'):
         raise ValueError('Invalid organization preferences.')
     if not str(source).strip() or not str(destination).strip(): raise ValueError('Choose both source and destination folders.')
+    from .organize_library import require_unmanaged
+    require_unmanaged(source,protected);require_unmanaged(destination,protected)
     source, destination = Path(source).resolve(strict=True), Path(destination).resolve()
     if not source.is_dir() or source == destination or destination.is_relative_to(source) or source.is_relative_to(destination):
         raise ValueError('Choose separate, non-overlapping source and destination folders.')
@@ -40,7 +42,8 @@ def analyze(source, destination, documents='By type', subtitles='Language suffix
             folder = Path('Documents') / (kind if documents == 'By type' else stem if documents == 'By name' else '')
         else:
             continue
-        targets[p] = destination / folder / p.name; groups[p] = str(folder)
+        targets[p] = destination / folder / p.name; groups[p] = str(p.parent / ('__album__' if ext in AUDIO else p.stem))
+    ambiguous=set()
     for p in paths:
         if p in targets or p.suffix.lower() not in COMPANIONS: continue
         candidates = []
@@ -53,17 +56,26 @@ def analyze(source, destination, documents='By type', subtitles='Language suffix
             if match: candidates.append((target.parent / p.name, groups[main]))
         candidates = set(candidates)
         if len(candidates) == 1: targets[p], groups[p] = candidates.pop()
+        elif len(candidates)>1:ambiguous.add(p)
+    from .collection_specs import IMAGES
+    for p in paths:
+        if p in targets or p in ambiguous:continue
+        category='Images' if p.suffix.lower() in IMAGES else 'Archives' if p.suffix.lower() in {'.zip','.7z','.rar','.tar','.gz'} else 'Documents/Ebooks' if p.suffix.lower() in {'.epub','.mobi','.azw3'} else None
+        if category:targets[p]=destination/category/p.name;groups[p]=str(Path(category)/p.name)
     counts = {}
     for target in targets.values(): counts[str(target).casefold()] = counts.get(str(target).casefold(), 0) + 1
     rows = []
     for p in paths:
         target = targets.get(p)
         problem = 'Unclassified or ambiguous companion — left in place' if target is None else 'Destination already exists' if target.exists() else 'Multiple files share a destination' if counts[str(target).casefold()] > 1 else ''
-        rows.append(dict(source=str(p), target=str(target) if target else '', group=groups.get(p,''), sha256=digest(p), problem=problem))
+        rows.append(dict(source=str(p), target=str(target) if target else '', group=groups.get(p,''), sha256=digest(p), problem=problem, ambiguous=p in ambiguous))
     # A conflict blocks all companions in the same group.
     blocked = {r['group'] for r in rows if r['problem'] and r['group']}
     for row in rows:
         if row['group'] in blocked and not row['problem']: row['problem'] = 'Related file has a destination conflict'
+    if rules:
+        from .organize_library import apply_rules
+        rows=apply_rules(rows,source,destination,rules)
     return rows
 
 
@@ -92,11 +104,13 @@ class Organizer:
         with self.connect() as db:
             db.execute('UPDATE organization_moves SET state=? WHERE batch=? AND source=?', (state,batch,str(source)))
 
-    def execute(self, rows, mode='move'):
+    def execute(self, rows, mode='move', protected=()):
         if mode not in ('copy','move','link'): raise ValueError('Unknown file handling mode.')
         ready = [r for r in rows if not r['problem']]
         if not ready: raise ValueError('No files are ready to organize.')
+        from .organize_library import require_unmanaged
         for r in ready:
+            require_unmanaged(r['source'],protected);require_unmanaged(r['target'],protected)
             if Path(r['source']).is_symlink() or digest(r['source']) != r['sha256'] or os.path.lexists(r['target']):
                 raise ValueError('Files changed after preview. Analyze again.')
         batch = str(uuid4())
@@ -119,7 +133,10 @@ class Organizer:
             self.mark(batch,src,'done')
         return batch
 
-    def undo(self, batch):
+    def undo(self, batch, protected=()):
+        from .organize_library import require_unmanaged
+        for source,target,*_ in self.rows(batch):
+            require_unmanaged(source,protected);require_unmanaged(target,protected)
         for source,target,sha,mode,state in self.rows(batch):
             if state == 'undone': continue
             if state == 'planned': raise ValueError('Incomplete copy requires manual review; no files removed.')

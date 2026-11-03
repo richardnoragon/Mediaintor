@@ -1,0 +1,16 @@
+test_about_is_specific_to_each_registered_module (tests.test_help.HelpTests.test_about_is_specific_to_each_registered_module) ... ok
+test_about_matches_project_version (tests.test_help.HelpTests.test_about_matches_project_version) ... ok
+test_all_topics_offline_and_search_wraps (tests.test_help.HelpTests.test_all_topics_offline_and_search_wraps) ... ok
+test_help_reuse_and_hub_close (tests.test_help.HelpTests.test_help_reuse_and_hub_close) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support raise()
+ok
+test_missing_help_has_actionable_fallback (tests.test_help.HelpTests.test_missing_help_has_actionable_fallback) ... ok
+test_module_guides_and_circular_links (tests.test_help.HelpTests.test_module_guides_and_circular_links) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.121s
+
+OK

@@ -1,0 +1,11 @@
+test_completed_results_dismissal_preserves_history (tests.test_bulk_ui.BulkUiTests.test_completed_results_dismissal_preserves_history) ... ok
+test_pending_history_deletion_requires_confirmation_and_resolution (tests.test_bulk_ui.BulkUiTests.test_pending_history_deletion_requires_confirmation_and_resolution) ... ok
+test_preview_invalidation_and_reorder (tests.test_bulk_ui.BulkUiTests.test_preview_invalidation_and_reorder) ... ok
+test_selection_survives_filter_sort_view_and_clears_on_module_close (tests.test_bulk_ui.BulkUiTests.test_selection_survives_filter_sort_view_and_clears_on_module_close) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.118s
+
+OK

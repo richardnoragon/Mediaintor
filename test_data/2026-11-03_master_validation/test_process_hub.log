@@ -1,0 +1,21 @@
+test_force_stop_cancel_does_not_kill_module (tests.test_process_hub.ProcessHubTests.test_force_stop_cancel_does_not_kill_module) ... This plugin does not support propagateSizeHints()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+test_shared_preferences_propagate_without_duplicate_windows (tests.test_process_hub.ProcessHubTests.test_shared_preferences_propagate_without_duplicate_windows) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+test_status_and_named_workspace_restore (tests.test_process_hub.ProcessHubTests.test_status_and_named_workspace_restore) ... This plugin does not support propagateSizeHints()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+test_suite_shutdown_waits_asynchronously_and_retains_session (tests.test_process_hub.ProcessHubTests.test_suite_shutdown_waits_asynchronously_and_retains_session) ... This plugin does not support propagateSizeHints()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.418s
+
+OK

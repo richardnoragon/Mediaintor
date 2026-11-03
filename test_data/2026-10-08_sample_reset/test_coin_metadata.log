@@ -1,0 +1,16 @@
+test_async_search_preview_cancel_does_not_save (tests.test_coin_metadata.CoinTests.test_async_search_preview_cancel_does_not_save) ... ok
+test_authentication_and_failures (tests.test_coin_metadata.CoinTests.test_authentication_and_failures) ... ok
+test_download_handoff_is_a_draft_until_saved (tests.test_coin_metadata.CoinTests.test_download_handoff_is_a_draft_until_saved) ... ok
+test_normalization_preserves_units_ids_and_year_range (tests.test_coin_metadata.CoinTests.test_normalization_preserves_units_ids_and_year_range) ... ok
+test_own_database_and_hub_registration (tests.test_coin_metadata.CoinTests.test_own_database_and_hub_registration) ... ok
+test_review_choices (tests.test_coin_metadata.CoinTests.test_review_choices) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_three_policies_protect_personal_fields_and_absent_values (tests.test_coin_metadata.CoinTests.test_three_policies_protect_personal_fields_and_absent_values) ... ok
+test_type_search_and_specific_issue (tests.test_coin_metadata.CoinTests.test_type_search_and_specific_issue) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.128s
+
+OK

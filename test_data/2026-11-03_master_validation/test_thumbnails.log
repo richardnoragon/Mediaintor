@@ -1,0 +1,13 @@
+test_background_completion_and_shutdown (tests.test_thumbnails.ThumbnailTests.test_background_completion_and_shutdown) ... ok
+test_collection_override_round_trip_and_excluded_editor (tests.test_thumbnails.ThumbnailTests.test_collection_override_round_trip_and_excluded_editor) ... ok
+test_editor_override_is_draft_then_saved_and_can_reset (tests.test_thumbnails.ThumbnailTests.test_editor_override_is_draft_then_saved_and_can_reset) ... ok
+test_first_pdf_page_and_source_change_invalidation (tests.test_thumbnails.ThumbnailTests.test_first_pdf_page_and_source_change_invalidation) ... ok
+test_metadata_precedes_attachment_and_override_wins (tests.test_thumbnails.ThumbnailTests.test_metadata_precedes_attachment_and_override_wins) ... ok
+test_missing_metadata_falls_back_and_disabled_modules_have_no_sources (tests.test_thumbnails.ThumbnailTests.test_missing_metadata_falls_back_and_disabled_modules_have_no_sources) ... ok
+test_paper_preferred_version_and_manual_override (tests.test_thumbnails.ThumbnailTests.test_paper_preferred_version_and_manual_override) ... ok
+test_remote_artwork_is_bounded_and_cached (tests.test_thumbnails.ThumbnailTests.test_remote_artwork_is_bounded_and_cached) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.275s
+
+OK

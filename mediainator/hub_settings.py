@@ -43,6 +43,10 @@ class HubSettingsDialog(AppearanceDialog):
         self.database_details.setWordWrap(True)
         self.database_details.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         page_layout.addWidget(self.database_details)
+        self.online_metadata=QPushButton('Online metadata consent / websites…')
+        from .online_metadata_ui import open_settings
+        self.online_metadata.clicked.connect(lambda:open_settings(self.hub,self.module_choice.currentData()))
+        page_layout.addWidget(self.online_metadata)
         self.library = QPushButton('Choose Calibre library…')
         self.library.clicked.connect(hub.choose_library); page_layout.addWidget(self.library)
         help_text = QLabel('All modules inherit General and Appearance settings. Leave player/reader commands empty for the desktop default. Changes save when you select a value or finish editing a command.')
@@ -81,6 +85,7 @@ class HubSettingsDialog(AppearanceDialog):
         self.database_details.setVisible(module.id in DATABASE_MODULES)
         self.database_details.setText(database_details(database_path(self.hub, module.id), self.hub.state['profile_id'])
                                       if module.id in DATABASE_MODULES else '')
+        self.online_metadata.setVisible(module.id not in ('documentinator','organizeinator'))
         self.library.setVisible(module.id == 'bookinator')
         can_choose_library = self.hub.live and getattr(self.hub, 'host_module', None) in (None, 'bookinator')
         self.library.setEnabled(can_choose_library)

@@ -14,6 +14,7 @@ from .settings import SettingsError
 from .library import LibraryLoader, SnapshotLoader
 from .reader import Reader, ReaderError
 from pathlib import Path
+import sqlite3
 from .database_info import (COLLECTION_MENU_MODULES, DATABASE_MODULES, REPORT_MENU_MODULES,
                             database_path, database_name)
 
@@ -60,9 +61,9 @@ class Bookinator(QWidget):
         self.note = note = QLabel("Calibre library" if live and library else "Disposable test library" if library else "Choose a Calibre library to begin." if live else "Sample catalog · Connect a disposable test library to launch readers.")
         note.setWordWrap(True)
         layout.addWidget(note)
-        self.retry = QPushButton("Reload library")
-        self.retry.setVisible(library is not None)
-        layout.addWidget(self.retry)
+        self.retry = QAction("Refresh", self)
+        self.retry.triggered.connect(self.manual_refresh)
+        self.retry.setEnabled(library is not None)
         self.loader = (SnapshotLoader(library, self) if live else LibraryLoader(library, self)) if library else None
         self.load_progress=QProgressBar();self.load_progress.setRange(0,0);self.load_progress.hide();layout.addWidget(self.load_progress)
         self.cancel_load=QPushButton('Cancel library load');self.cancel_load.hide();layout.addWidget(self.cancel_load)
@@ -72,7 +73,6 @@ class Bookinator(QWidget):
             self.loader.loaded.connect(self.loaded)
             self.loader.failed.connect(self.load_failed)
             self.loader.busy_changed.connect(self.loading)
-            self.retry.clicked.connect(self.manual_refresh)
             if not live:
                 QTimer.singleShot(0, self.loader.load)
         bar = QHBoxLayout()
@@ -107,7 +107,7 @@ class Bookinator(QWidget):
         layout.addWidget(self.filter_panel)
         bulkbar = QHBoxLayout()
         self.bulk_count = QLabel('0 selected'); bulkbar.addWidget(self.bulk_count)
-        for title, slot in [('Select all search results', self.select_all_bulk), ('Clear selection', self.clear_bulk), ('Bulk edit / history…', self.open_bulk)]:
+        for title, slot in [('Select all search results', self.select_all_bulk), ('Clear selection', self.clear_bulk)]:
             button = QPushButton(title); button.clicked.connect(slot); bulkbar.addWidget(button)
         self.sort = QComboBox(); self.sort.addItems(['Title A–Z', 'Title Z–A', 'Author A–Z'])
         self.sort.currentIndexChanged.connect(self.render); bulkbar.addWidget(self.sort)
@@ -141,10 +141,12 @@ class Bookinator(QWidget):
         layout.addWidget(self.rating)
         self.formats = QHBoxLayout()
         layout.addLayout(self.formats)
-        self.edit_action = QAction("Edit metadata…", self)
+        self.bulk_action = QAction('Bulk edit / history…', self)
+        self.bulk_action.triggered.connect(self.open_bulk)
+        self.edit_action = QAction("Metadata editor…", self)
         self.edit_action.setEnabled(False)
         self.edit_action.triggered.connect(self.edit_metadata)
-        self.import_action = QAction('Import ebooks…', self)
+        self.import_action = QAction('File importer…', self)
         self.import_action.setEnabled(bool(library) and self.compatibility_allowed)
         self.import_action.triggered.connect(self.open_imports)
         self.discovery_action = QAction('Find / review…', self)
@@ -159,12 +161,14 @@ class Bookinator(QWidget):
         self.reader_timer.setInterval(1000)
         self.reader_timer.timeout.connect(self.reader_progress_poll)
         self.reader_timer.start()
-        if self.loader:
-            self.refresh_timer.start()
+        # Temporary: library refresh is manual until automatic redraw behavior is revisited.
         self.search.textChanged.connect(self.search_changed)
         self.filter_toggle.toggled.connect(self.search_changed)
         self.rebuild_filters()
         self.view.currentTextChanged.connect(self.change_view)
+        from .default_app_ui import open_item
+        self.grid.doubleClicked.connect(lambda *_: open_item(self, 'bookinator'))
+        self.table.doubleClicked.connect(lambda *_: open_item(self, 'bookinator'))
         self.grid.currentRowChanged.connect(self.select)
         self.table.currentCellChanged.connect(lambda row, *_: self.select(row))
         self.grid.model().checked.connect(self.sync_bulk_checks)
@@ -218,6 +222,7 @@ class Bookinator(QWidget):
         self.rendering = True
         self.grid.model().refresh_checks(); self.table.model().refresh_checks()
         self.bulk_count.setText(f'{len(self.bulk_selection)} selected')
+        if hasattr(self,'item_actions'):self.item_actions.update()
         self.rendering = False
 
     def select_all_bulk(self):
@@ -322,11 +327,13 @@ class Bookinator(QWidget):
     def set_compatibility(self, result):
         self.compatibility_allowed=result.verified
         self.import_action.setEnabled(bool(self.library) and result.verified)
-        self.retry.setEnabled(result.verified and not (self.loader and self.loader.active))
+        self.retry.setEnabled(bool(self.library) and result.verified and not (self.loader and self.loader.active))
         if not result.verified:self.note.setText('Catalog may be stale. '+result.message)
         self.render()
 
     def auto_refresh(self, explicit=False):
+        # Temporary user-requested suspension of automatic refresh (2026-10-08).
+        if not explicit: return
         if getattr(self, "recovery_handoff", False):
             self.refresh_deferred = True
             return
@@ -338,11 +345,12 @@ class Bookinator(QWidget):
             return
         from .reader import external_readers
         if external_readers(include_calibre=True):
-            self.note.setText('Waiting for library access... Close Calibre and readers; refresh retries automatically.')
+            self.note.setText('Waiting for library access... Close Calibre and readers; then use Actions → Refresh.')
             return
         self.loader.load()
 
     def edit_metadata(self, *, present=True):
+        if hasattr(self,'item_actions') and self.item_actions.trash_view.isChecked():return
         if self.bulk_active() or self.import_active():return
         from .editor import MetadataEditor
         book=next((b for b in self.books if b.id==self.state['selected_book']),None)
@@ -524,6 +532,13 @@ class Bookinator(QWidget):
                 from .discovery import empty_query
                 books=self.review_index().query(empty_query(),review_only=True)
             except (OSError,ValueError) as exc:self.note.setText('Review status unavailable: '+str(exc))
+        if hasattr(self,'item_actions') and self.library and self.rating_store:
+            try:
+                hidden=self.item_actions.store().trash_ids()
+                books=[b for b in books if (b.uuid in hidden)==self.item_actions.trash_view.isChecked()]
+                self.bulk_selection.intersection_update(b.uuid for b in books)
+            except (ValueError,OSError,sqlite3.Error) as exc:
+                books=[];self.note.setText(str(exc))
         self.visible = find_books(books, self.search.text(), **self.filter_values)
         if self.sort.currentIndex() == 1: self.visible.reverse()
         elif self.sort.currentIndex() == 2: self.visible.sort(key=lambda b: (b.author.casefold(), b.title.casefold()))
@@ -535,6 +550,7 @@ class Bookinator(QWidget):
         self.rendering = False
         self.select(selected, review_editor=not preserve_editor)
         self.bulk_count.setText(f'{len(self.bulk_selection)} selected')
+        if hasattr(self,'item_actions'):self.item_actions.update()
 
     def select(self, row, *, review_editor=True):
         if self.rendering:
@@ -627,6 +643,9 @@ class Hub(QMainWindow):
         self.help_dialog = None
         self.diagnostics_dialog = None
         self.workspace_dialog = None
+        if host_module:
+            self.close_action = self.menuBar().addAction('Close')
+            self.close_action.triggered.connect(self.close)
         workspace_menu = self.menuBar().addMenu('Workspaces')
         workspace_menu.addAction('Manage named workspaces…').triggered.connect(self.show_workspaces)
         help_menu=self.menuBar().addMenu('Help')
@@ -635,7 +654,8 @@ class Hub(QMainWindow):
         troubleshooting=help_menu.addAction('Troubleshooting');troubleshooting.triggered.connect(lambda:self.show_help('Troubleshooting'))
         installation=help_menu.addAction('Installation and upgrades');installation.triggered.connect(lambda:self.show_help('Installation and upgrades'))
         diagnostic=help_menu.addAction('Preview redacted diagnostics…');diagnostic.triggered.connect(self.show_diagnostics)
-        about=help_menu.addAction('About Media-inator');about.triggered.connect(self.show_about)
+        from .help_ui import about_name
+        about=help_menu.addAction('About '+about_name(self.host_module));about.triggered.connect(self.show_about)
         from .installation import window_title
         self.setWindowTitle(window_title())
         self.resize(1050, 760)
@@ -748,7 +768,7 @@ class Hub(QMainWindow):
 
     def show_help(self,topic='User guide'):
         from .help_ui import HelpDialog
-        if self.help_dialog is None:self.help_dialog=HelpDialog(self,topic)
+        if self.help_dialog is None:self.help_dialog=HelpDialog(self,topic,module=self.host_module or 'hub')
         else:self.help_dialog.topics.setCurrentText(topic)
         self.help_dialog.show();self.help_dialog.raise_();self.help_dialog.activateWindow()
 
@@ -761,8 +781,8 @@ class Hub(QMainWindow):
         self.diagnostics_dialog.show()
 
     def show_about(self):
-        from .help_ui import about_text
-        QMessageBox.about(self,'About Media-inator',about_text())
+        from .help_ui import about_name,about_text
+        QMessageBox.about(self,'About '+about_name(self.host_module),about_text(self.host_module))
 
     def sync_local_activity(self, library=None):
         """Discover local journals even when the catalog/module stays closed."""
@@ -817,15 +837,24 @@ class Hub(QMainWindow):
             if not hasattr(self, 'book_tools_menu'):
                 self.book_settings_menu = self.menuBar().addMenu('Settings')
                 self.book_settings_menu.addAction('Preferences…').triggered.connect(self.show_appearance)
+                from .online_metadata_ui import open_settings
+                self.book_settings_menu.addAction('Online metadata…').triggered.connect(lambda:open_settings(self.bookinator,'bookinator'))
                 self.choose_library_action = self.book_settings_menu.addAction('Choose library…')
                 self.choose_library_action.setEnabled(self.live)
                 self.choose_library_action.triggered.connect(self.choose_library)
                 self.book_tools_menu = self.menuBar().addMenu('Tools')
+                self.book_actions_menu = self.menuBar().addMenu('Actions')
                 self.tabs.currentChanged.connect(self.update_book_menus)
+            self.book_actions_menu.clear()
+            from .item_actions_ui import install
+            install(self.bookinator,'bookinator',self.book_actions_menu)
+            from .related_ui import install as install_related
+            install_related(self.bookinator, 'bookinator')
+            self.book_actions_menu.addAction(self.bookinator.retry)
             self.book_tools_menu.clear()
-            for action in (self.bookinator.report_action, self.bookinator.edit_action,
+            for action in (self.bookinator.report_action, self.bookinator.export_action, self.bookinator.edit_action,
                            self.bookinator.import_action, self.bookinator.duplicates_action,
-                           self.bookinator.discovery_action):
+                           self.bookinator.discovery_action, self.bookinator.bulk_action):
                 self.book_tools_menu.addAction(action)
             if self.prerequisites and self.prerequisites.result:self.bookinator.set_compatibility(self.prerequisites.result)
             if self.live and self.prerequisites and self.prerequisites.result and self.prerequisites.result.verified and self.bookinator.loader:
@@ -835,10 +864,24 @@ class Hub(QMainWindow):
         self.state["bookinator_open"] = True
         self.persist()
 
+    def arrange_module_menus(self):
+        if not self.host_module:
+            return
+        bar = self.menuBar()
+        # Reinsert existing actions; keep their connections and visibility intact.
+        actions = list(bar.actions())
+        for label in ('Close', 'Actions', 'Tools', 'Settings', 'Help'):
+            for action in actions:
+                if action.text() == label:
+                    bar.removeAction(action)
+                    bar.addAction(action)
+
     def update_book_menus(self):
         visible = self.bookinator is not None and self.tabs.currentWidget() is self.bookinator
         self.book_settings_menu.menuAction().setVisible(visible)
         self.book_tools_menu.menuAction().setVisible(visible)
+        self.book_actions_menu.menuAction().setVisible(visible)
+        self.arrange_module_menus()
 
     def install_module_menus(self, panel, module_id):
         if not hasattr(self, 'module_menus'):
@@ -847,29 +890,46 @@ class Hub(QMainWindow):
         if module_id not in self.module_menus:
             settings = self.menuBar().addMenu('Settings')
             tools = self.menuBar().addMenu('Tools')
-            self.module_menus[module_id] = (settings, tools)
-        settings, tools = self.module_menus[module_id]
-        settings.clear(); tools.clear()
+            actions = self.menuBar().addMenu('Actions')
+            self.module_menus[module_id] = (settings, tools, actions)
+        settings, tools, actions = self.module_menus[module_id]
+        if module_id in ('movieinator', 'musicinator'):
+            from .related_ui import install as install_related
+            install_related(panel, module_id)
+        settings.clear(); tools.clear(); actions.clear()
         settings.addAction('Preferences…').triggered.connect(self.show_appearance)
         tools.addAction(panel.report_action)
-        if module_id == 'organizeinator':
+        tools.addAction(panel.export_action)
+        from .metadata_menu import install_metadata_action
+        install_metadata_action(panel, module_id, tools)
+        if module_id == 'documentinator':
+            panel.report_action.setText('Job history report…');panel.export_action.setText('Export job history…')
+            tools.addAction(panel.log_action)
+            actions.addAction(panel.actions['add']);actions.addAction(panel.run_action);actions.addAction(panel.office_action)
+            actions.addAction(panel.retry_action);actions.addAction(panel.actions['refresh'])
+        elif module_id == 'organizeinator':
+            tools.addAction(panel.reference_action);tools.addAction(panel.rules_action);tools.addAction(panel.duplicate_action)
             tools.addAction(panel.organize_action)
             tools.addAction(panel.undo_action)
-            tools.addAction(panel.actions['export'])
-            tools.addAction(panel.actions['refresh'])
+            actions.addAction(panel.actions['refresh'])
         elif module_id in COLLECTION_MENU_MODULES:
             tools.addAction(panel.actions['import'])
-            tools.addAction(panel.actions['export'])
-            if module_id != 'documentinator':
-                tools.addAction(panel.actions['refresh'])
+            for key in ('add', 'edit', 'attach', 'remove', 'restore', 'refresh'):
+                actions.addAction(panel.actions[key])
         else:
             tools.addAction(panel.import_action)
             if module_id == 'paperinator':
+                tools.addAction(panel.bibliography_action)
                 settings.addAction(panel.reader_action)
-                tools.addAction(panel.reload_action)
+                actions.addAction(panel.reload_action)
             else:
+                from .item_actions_ui import install
+                install(panel,module_id,actions)
                 settings.addAction(panel.player_action)
-                tools.addAction(panel.reload_action)
+                actions.addAction(panel.reload_action)
+        if module_id not in ('documentinator','organizeinator'):
+            from .online_metadata_ui import open_settings
+            settings.addAction('Online metadata…').triggered.connect(lambda checked=False,p=panel,m=module_id:open_settings(p,m))
         settings.addAction('Database details…').triggered.connect(
             lambda checked=False, module=module_id: self.show_database_settings(module))
         panel.database_label = QLabel(database_name(database_path(self, module_id)), panel)
@@ -892,6 +952,7 @@ class Hub(QMainWindow):
             visible = panel is not None and self.tabs.currentWidget() is panel
             for menu in menus:
                 menu.menuAction().setVisible(visible)
+        self.arrange_module_menus()
 
     def open_collection(self, module_id):
         if self.host_module and self.host_module != module_id:
@@ -905,10 +966,16 @@ class Hub(QMainWindow):
             store = (CollectionStore(root / module_id / 'profiles' / self.state['profile_id'], module_id, self.state['profile_id'])
                      if self.live or self.collection_library else None)
             panel_type = CollectionPanel
+            if module_id == 'documentinator':
+                from .document_ui import DocumentPanel
+                panel_type = DocumentPanel
             if module_id == 'organizeinator':
                 from .organize_ui import OrganizePanel
                 panel_type = OrganizePanel
             panel = panel_type(spec, self.state, self.persist, store, self.activity)
+            if module_id in ('coininator', 'currencyinator', 'stampinator'):
+                from .collectible_discovery_ui import install as install_discovery
+                install_discovery(panel)
             self.collections[module_id] = panel
             setattr(self, module_id, panel)
             self.tabs.addTab(panel, spec.name)
@@ -1140,6 +1207,7 @@ class Hub(QMainWindow):
         self.stop_background_reads()
         self.release_snapshot()
         self.tabs.removeTab(index)
+        for view in (self.bookinator.grid, self.bookinator.table): view.model().thumbnails.shutdown()
         self.bookinator.deleteLater()
         self.bookinator = None
         self.state["bookinator_open"] = False
@@ -1150,6 +1218,8 @@ class Hub(QMainWindow):
         """Suite exit review: every open module. Paper-inator, Music-inator and Movie-inator
         first (they never close external readers or players), then Book-inator's
         editor/reader/refresh review."""
+        for panel in (self.bookinator,self.movieinator,self.musicinator):
+            if panel and hasattr(panel,'item_actions') and not panel.item_actions.review_close():return False
         from .close_review import collect, apply_editors
         editors, tasks = [], []
         for name, panel in [('Paper-inator', self.paperinator), ('Music-inator', self.musicinator), ('Movie-inator', self.movieinator)] + [(p.spec.name, p) for p in self.collections.values()]:
@@ -1160,7 +1230,7 @@ class Hub(QMainWindow):
                 drafts = [panel.editor] if panel.editor is not None else []
             editors.extend(e for e in drafts if e.dirty())
             if getattr(panel, 'future', None) is not None:
-                QMessageBox.information(self, 'Organization in progress', 'Wait for the organization operation to finish before closing.')
+                QMessageBox.information(self, 'Operation in progress', 'Wait for '+name+' to finish processing before closing.')
                 return False
             if panel.busy():
                 tasks.append((name + ' import', panel.import_dialog.stop))
@@ -1203,6 +1273,7 @@ class Hub(QMainWindow):
         return self.review_books_close()
 
     def review_books_close(self, prepared=None):
+        if self.bookinator and hasattr(self.bookinator,'item_actions') and not self.bookinator.item_actions.review_close():return False
         if self.bookinator and self.bookinator.bulk_active():
             if QMessageBox.question(self, 'Bulk operation in progress', 'Stop after verifying the current book? Pending work will be retained. Close again when verification finishes.', QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No, QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
                 self.bookinator.bulk_dialog.stop()
@@ -1360,6 +1431,11 @@ class Hub(QMainWindow):
         if not self.save_geometry():manager.cancel()
 
     def closeEvent(self, event):
+        from .related_ui import loading
+        if loading(self):
+            self.statusBar().showMessage('Wait for related-media lookup to finish before closing.')
+            event.ignore()
+            return
         controller=getattr(self,'activity_controller',None)
         if controller and controller.pending_review:controller.pending_review['cancel']()
         if self.closing:
@@ -1380,6 +1456,9 @@ class Hub(QMainWindow):
             return
         self.stop_background_reads()
         self.release_snapshot()
+        if self.bookinator and hasattr(self.bookinator,'item_actions'):self.bookinator.item_actions.close_dialogs()
+        if self.bookinator:
+            for view in (self.bookinator.grid, self.bookinator.table): view.model().thumbnails.shutdown()
         if self.movieinator:self.movieinator.shutdown()
         if self.musicinator:self.musicinator.shutdown()
         if self.paperinator:self.paperinator.shutdown()

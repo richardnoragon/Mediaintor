@@ -22,6 +22,21 @@ def main():
     app.setApplicationName("Media-inator")
     app.setOrganizationName("Media-inator")
     folder = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppConfigLocation))
+    from .sample_lab import available
+    lab_root=available(folder/'Hub.db');lab_lock=None;lab_usage=None
+    import os
+    if os.environ.get('MEDIAINATOR_SAMPLE_LAB') and lab_root is None:
+        QMessageBox.critical(None,'Sample Lab is unavailable','The registered lab or its reset baseline is missing. No lab was opened.')
+        return 1
+    if lab_root:
+        from .sample_lab import usage_lock
+        try:lab_usage=usage_lock(lab_root)
+        except ValueError as exc:
+            QMessageBox.warning(None,'Sample Lab is busy',str(exc));return 1
+        lab_lock=QLockFile(str(lab_root.with_name(lab_root.name+'.reset.lock')))
+        if not lab_lock.tryLock(0):
+            QMessageBox.warning(None,'Sample Lab is busy','Another Sample Lab Hub or reset is running. Try again after it closes.')
+            return 1
     try:
         folder.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
@@ -56,7 +71,39 @@ def main():
         return 1
     app.commitDataRequest.connect(window.commit_shutdown)
     window.show()
-    return app.exec()
+    result=app.exec()
+    if window.sample_reset_requested and lab_root and lab_lock:
+        # Acquire every module lock, including surviving windows not adopted by this Hub.
+        held=[]
+        try:
+            import fcntl
+            try:fcntl.flock(lab_usage,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except OSError:raise ValueError('A Sample Lab process is still running. Close every lab module and retry the reset.') from None
+            from .modules import MODULES
+            for module in MODULES:
+                runtime=folder/'module-runtime'/module.id
+                runtime.mkdir(parents=True,exist_ok=True)
+                module_lock=QLockFile(str(runtime/'instance.lock'))
+                if not module_lock.tryLock(0):raise ValueError('A lab module is still running. Close it and retry the reset.')
+                held.append(module_lock)
+            for module_lock in held:module_lock.unlock()
+            held.clear()
+            lock.unlock()
+            from .sample_lab import restore
+            restore(lab_root)
+            lab_lock.unlock()
+            lab_usage.close()
+            import os
+            log=lab_root/'profile/state/desktop.log';log.parent.mkdir(parents=True,exist_ok=True)
+            with log.open('a') as stream:
+                os.dup2(stream.fileno(),1);os.dup2(stream.fileno(),2)
+            os.execv(sys.executable,[sys.executable,'-m','mediainator',*sys.argv[1:]])
+        except (OSError,ValueError) as exc:
+            QMessageBox.critical(None,'Sample Lab reset did not complete',str(exc)+'\nThe lab and any dated backup remain available. Relaunch Sample Lab to continue.')
+            return 1
+        finally:
+            for module_lock in held:module_lock.unlock()
+    return result
 
 
 if __name__ == "__main__":

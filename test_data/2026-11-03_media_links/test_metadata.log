@@ -1,0 +1,31 @@
+test_authors_reorder (tests.test_metadata.MetadataTests.test_authors_reorder) ... ok
+test_busy_operation_prevents_exit (tests.test_metadata.MetadataTests.test_busy_operation_prevents_exit) ... ok
+test_cancel_exit_preserves_draft (tests.test_metadata.MetadataTests.test_cancel_exit_preserves_draft) ... ok
+test_clean_refresh_and_busy_access (tests.test_metadata.MetadataTests.test_clean_refresh_and_busy_access) ... This plugin does not support propagateSizeHints()
+ok
+test_clean_review_never_prompts (tests.test_metadata.MetadataTests.test_clean_review_never_prompts) ... ok
+test_clear_series_and_new_default (tests.test_metadata.MetadataTests.test_clear_series_and_new_default) ... ok
+test_combined_exit_cancel_preserves_everything (tests.test_metadata.MetadataTests.test_combined_exit_cancel_preserves_everything) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_combined_exit_discard_leave_reader (tests.test_metadata.MetadataTests.test_combined_exit_discard_leave_reader) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_conflict_dialog_global_choices_and_cancel (tests.test_metadata.MetadataTests.test_conflict_dialog_global_choices_and_cancel) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_description_formatting_marks_dirty (tests.test_metadata.MetadataTests.test_description_formatting_marks_dirty) ... ok
+test_dirty_refresh_defers_and_reports_detected_change (tests.test_metadata.MetadataTests.test_dirty_refresh_defers_and_reports_detected_change) ... This plugin does not support propagateSizeHints()
+ok
+test_failed_result_preserves_draft (tests.test_metadata.MetadataTests.test_failed_result_preserves_draft) ... ok
+test_invalid_tags_prevent_any_save_call (tests.test_metadata.MetadataTests.test_invalid_tags_prevent_any_save_call) ... ok
+test_partial_save_retains_only_failed_fields (tests.test_metadata.MetadataTests.test_partial_save_retains_only_failed_fields) ... ok
+test_tag_order_ignored_author_order_significant (tests.test_metadata.MetadataTests.test_tag_order_ignored_author_order_significant) ... ok
+test_tag_validation_and_finite_numbers (tests.test_metadata.MetadataTests.test_tag_validation_and_finite_numbers) ... ok
+test_three_way_conflict_and_convergence (tests.test_metadata.MetadataTests.test_three_way_conflict_and_convergence) ... ok
+test_untouched_html_draft_exact (tests.test_metadata.MetadataTests.test_untouched_html_draft_exact) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.348s
+
+OK

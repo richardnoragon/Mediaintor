@@ -104,6 +104,8 @@ class DownloadDialog(QDialog):
     def search(self):
         if self.worker is not None: return
         provider, query, key = self.provider.currentText(), self.query.text(), self.api_key.text()
+        from .online_metadata import gate
+        if not gate(self,'bookinator','google' if provider=='Google Books' else 'openlibrary'):return
         self.record = None; self.records = []; self.results.clear(); self.preview.clear()
         self.start(lambda get: providers.search(provider, query, get, key), self.show_results)
 
@@ -120,6 +122,8 @@ class DownloadDialog(QDialog):
         row = self.results.currentRow()
         if self.worker is not None or row < 0: return
         record = self.records[row]
+        from .online_metadata import gate
+        if not gate(self,'bookinator','google' if record['source']=='Google Books' else 'openlibrary'):return
         self.start(lambda get: providers.details(record, get), self.show_details)
 
     def show_details(self, record):

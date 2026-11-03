@@ -1,0 +1,18 @@
+test_book_storage_isolation_clear_and_corruption_preservation (tests.test_ratings.RatingTests.test_book_storage_isolation_clear_and_corruption_preservation) ... ok
+test_book_ui_persists_without_changing_calibre_or_reading_status (tests.test_ratings.RatingTests.test_book_ui_persists_without_changing_calibre_or_reading_status) ... This plugin does not support propagateSizeHints()
+ok
+test_failed_migration_rolls_back_ratings_and_schema (tests.test_ratings.RatingTests.test_failed_migration_rolls_back_ratings_and_schema) ... ok
+test_invalid_legacy_rating_is_preserved (tests.test_ratings.RatingTests.test_invalid_legacy_rating_is_preserved) ... ok
+test_legacy_conversion_all_values_profiles_and_once_only (tests.test_ratings.RatingTests.test_legacy_conversion_all_values_profiles_and_once_only) ... ok
+test_movie_music_uncompleted_items_rate_clear_and_rollback (tests.test_ratings.RatingTests.test_movie_music_uncompleted_items_rate_clear_and_rollback) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_paper_legacy_migration_rating_trash_restore_and_ui (tests.test_ratings.RatingTests.test_paper_legacy_migration_rating_trash_restore_and_ui) ... This plugin does not support propagateSizeHints()
+ok
+test_paper_legacy_ownership_and_failed_migration_preserve_library (tests.test_ratings.RatingTests.test_paper_legacy_ownership_and_failed_migration_preserve_library) ... ok
+test_selector_mouse_keyboard_clear_and_grey_unrated (tests.test_ratings.RatingTests.test_selector_mouse_keyboard_clear_and_grey_unrated) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.119s
+
+OK

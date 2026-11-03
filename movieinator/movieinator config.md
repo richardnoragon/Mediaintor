@@ -45,3 +45,12 @@ On the "General" tab, there are some options that we discuss below.
 -   Use buffer when reading technical parameters from files - if you add [movies from files](https://www.movienizer.com/help/add-movies-from-files-and-folders.htm), Movienizer reads technical details and saves them into its database, you can find them on the "Editions" tab of movies. This option allows using an alternative method of reading information from video files.
 
 After making any changes, click "OK" to save them and close the window.
+
+
+## Movie/Music soundtrack connections — requested 2026-11-02
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](../USER_GUIDE.md#related-books-movies-and-music), [technical design](../technical_design_media_links.md) and [validation](../test_data/2026-11-03_media_links/README.md).
+
+## Book/Movie/Music links — requested 2026-11-03
+
+Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](../USER_GUIDE.md#related-books-movies-and-music), [technical design](../technical_design_media_links.md) and [validation](../test_data/2026-11-03_media_links/README.md).

@@ -1,0 +1,11 @@
+test_blank_schema_has_no_unintended_changes (tests.test_metadata_editors.MetadataEditorTests.test_blank_schema_has_no_unintended_changes) ... ok
+test_cancel_apply_save_and_reload (tests.test_metadata_editors.MetadataEditorTests.test_cancel_apply_save_and_reload) ... ok
+test_menu_routes_to_existing_editor_and_handles_no_selection (tests.test_metadata_editors.MetadataEditorTests.test_menu_routes_to_existing_editor_and_handles_no_selection) ... ok
+test_named_nested_fields_preserve_untouched_types_and_source (tests.test_metadata_editors.MetadataEditorTests.test_named_nested_fields_preserve_untouched_types_and_source) ... ok
+test_new_guide_fields_save_and_reopen_without_losing_old_data (tests.test_metadata_editors.MetadataEditorTests.test_new_guide_fields_save_and_reopen_without_losing_old_data) ... ok
+test_waiting_modules_are_explicitly_disabled (tests.test_metadata_editors.MetadataEditorTests.test_waiting_modules_are_explicitly_disabled) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.149s
+
+OK

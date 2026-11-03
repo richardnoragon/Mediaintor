@@ -1,0 +1,18 @@
+{
+  "passed": true,
+  "checks": [
+    "extension install",
+    "menu dispatch",
+    "APA rendering",
+    "IEEE numbering",
+    "Chicago footnotes",
+    "style switching",
+    "metadata undo/redo",
+    "save/reopen refresh",
+    "citation deletion",
+    "failed edit rollback",
+    "citation insertion",
+    "document ordering",
+    "citation editing"
+  ]
+}

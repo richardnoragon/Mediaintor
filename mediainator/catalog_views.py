@@ -9,6 +9,11 @@ class CatalogModel(QAbstractTableModel):
     checked = pyqtSignal()
     def __init__(self, owner, grid=False):
         super().__init__(owner); self.owner=owner; self.grid=grid; self.books=[]; self.icons=OrderedDict()
+        from .thumbnails import ThumbnailLoader
+        self.thumbnails=ThumbnailLoader(self,'bookinator')
+        self.thumbnails.ready.connect(self.refresh_thumbnails)
+    def refresh_thumbnails(self):
+        if self.books:self.dataChanged.emit(self.index(0,0),self.index(len(self.books)-1,0),[Qt.ItemDataRole.DecorationRole])
     def replace(self, books):
         self.beginResetModel(); self.books=books; self.icons.clear(); self.endResetModel()
     def rowCount(self, parent=QModelIndex()):return 0 if parent.isValid() else len(self.books)
@@ -26,14 +31,8 @@ class CatalogModel(QAbstractTableModel):
         if role in (Qt.ItemDataRole.DisplayRole,Qt.ItemDataRole.ToolTipRole):
             values=(book.title,book.author,' / '.join(book.formats),', '.join(book.tags),self.owner.progress_summary(book),stars(getattr(self.owner, 'book_ratings', {}).get(book.uuid)))
             return '\n'.join(values) if self.grid else values[col]
-        if role==Qt.ItemDataRole.DecorationRole and self.grid:
-            key=(book.cover,book.title[:1])
-            if key not in self.icons:
-                from .window import placeholder
-                icon=QIcon(book.cover) if book.cover else QIcon()
-                self.icons[key]=icon if not icon.isNull() else placeholder(book.title or '?')
-                if len(self.icons)>128:self.icons.popitem(last=False)
-            self.icons.move_to_end(key);return self.icons[key]
+        if role==Qt.ItemDataRole.DecorationRole and col==0:
+            return self.thumbnails.icon((('image',book.cover),) if book.cover else (),book.title)
     def flags(self,index):
         flags=Qt.ItemFlag.ItemIsEnabled|Qt.ItemFlag.ItemIsSelectable
         if index.isValid() and index.column()==0 and self.books[index.row()].uuid:flags|=Qt.ItemFlag.ItemIsUserCheckable

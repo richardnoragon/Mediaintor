@@ -1,0 +1,13 @@
+test_age_disabled_rule_priority_and_traversal (tests.test_organize_foundation.FoundationTests.test_age_disabled_rule_priority_and_traversal) ... ok
+test_companion_rules_priority_conflicts_and_override (tests.test_organize_foundation.FoundationTests.test_companion_rules_priority_conflicts_and_override) ... ok
+test_duplicate_detection_rechecks_bytes_and_ignores_missing (tests.test_organize_foundation.FoundationTests.test_duplicate_detection_rechecks_bytes_and_ignores_missing) ... ok
+test_exact_rule_ties_block_and_changed_destination_blocks (tests.test_organize_foundation.FoundationTests.test_exact_rule_ties_block_and_changed_destination_blocks) ... ok
+test_managed_libraries_block_scan_preview_execution_and_undo (tests.test_organize_foundation.FoundationTests.test_managed_libraries_block_scan_preview_execution_and_undo) ... ok
+test_move_reference_and_undo_preserve_annotations (tests.test_organize_foundation.FoundationTests.test_move_reference_and_undo_preserve_annotations) ... ok
+test_references_membership_search_rescan_and_forget_preserve_files (tests.test_organize_foundation.FoundationTests.test_references_membership_search_rescan_and_forget_preserve_files) ... ok
+test_rules_keep_unrelated_documents_separate (tests.test_organize_foundation.FoundationTests.test_rules_keep_unrelated_documents_separate) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.027s
+
+OK

@@ -1,0 +1,9 @@
+test_blank_schema_has_no_unintended_changes (tests.test_metadata_editors.MetadataEditorTests.test_blank_schema_has_no_unintended_changes) ... ok
+test_cancel_apply_save_and_reload (tests.test_metadata_editors.MetadataEditorTests.test_cancel_apply_save_and_reload) ... ok
+test_menu_routes_to_existing_editor_and_handles_no_selection (tests.test_metadata_editors.MetadataEditorTests.test_menu_routes_to_existing_editor_and_handles_no_selection) ... ok
+test_named_nested_fields_preserve_untouched_types_and_source (tests.test_metadata_editors.MetadataEditorTests.test_named_nested_fields_preserve_untouched_types_and_source) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.049s
+
+OK

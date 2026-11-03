@@ -56,6 +56,19 @@ def execute(request):
                 except ValueError as exc:
                     errors[identity['uuid']] = str(exc)
             return {'records': records, 'errors': errors, 'library_uuid': api.library_id}
+        if request['action']=='create_blank':
+            from uuid import UUID
+            operation=str(UUID(request['operation_uuid']))
+            title=request.get('title','').strip();authors=request.get('authors') or ['Unknown']
+            if not title or not all(isinstance(a,str) and a.strip() for a in authors):raise ValueError('Enter a title and valid authors.')
+            matches=[i for i in api.all_book_ids() if api.field_for('uuid',i)==operation]
+            if len(matches)>1:raise ValueError('Ambiguous operation identity; refresh before retrying.')
+            if matches:book=matches[0]
+            else:
+                from calibre.ebooks.metadata.book.base import Metadata
+                metadata=Metadata(title,authors);metadata.uuid=operation
+                book=api.create_book_entry(metadata,add_duplicates=True,preserve_uuid=True)
+            return {'book':book,'current':read(),'library_uuid':api.library_id}
         current = read()
         if current['uuid'] != request['uuid']:
             raise ValueError('Book identity changed. Refresh before editing.')

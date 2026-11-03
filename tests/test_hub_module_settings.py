@@ -55,7 +55,8 @@ class HubModuleSettingsTests(unittest.TestCase):
         for module in MODULES:
             dialog.module_choice.setCurrentIndex(dialog.module_choice.findData(module.id))
             self.assertEqual(set(dialog.module_controls), {s.key for s in module.settings})
-            self.assertTrue(module.settings)
+            if module.id!='documentinator':self.assertTrue(module.settings)
+            else:self.assertEqual(module.settings,()) # File workspace has no catalog-view preference.
             for setting in module.settings:
                 if setting.choices:
                     self.assertTrue(dialog.change(setting.key, setting.choices[-1]))
@@ -68,6 +69,8 @@ class HubModuleSettingsTests(unittest.TestCase):
         for module in MODULES:
             launch_module(module.id, self.hub); panel = module_panel(module.id, self.hub)
             dialog.module_choice.setCurrentIndex(dialog.module_choice.findData(module.id))
+            if module.id=='documentinator':
+                self.assertTrue(panel.run_action.isEnabled());close_module(module.id,self.hub);continue
             setting = module.settings[0]
             new = setting.choices[-1]
             self.assertTrue(dialog.change(setting.key, new))
@@ -81,7 +84,7 @@ class HubModuleSettingsTests(unittest.TestCase):
 
     def test_general_preferences_persist_and_apply_to_future_imports(self):
         dialog = self.settings(); self.assertTrue(dialog.change('import_mode', 'copy'))
-        panel = self.hub.open_collection('documentinator')
+        panel = self.hub.open_collection('recipeinator')
         self.assertEqual(panel.open_import().file_options.mode(), 'copy')
         dialog.module_choice.setCurrentIndex(dialog.module_choice.findData('currencyinator'))
         self.assertNotIn('reporting_currency', dialog.module_controls)

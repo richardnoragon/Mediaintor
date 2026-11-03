@@ -1,0 +1,15 @@
+test_concurrent_coordinators_converge_on_one_host (tests.test_module_processes.ModuleProcessTests.test_concurrent_coordinators_converge_on_one_host) ... FAIL
+test_concurrent_coordinators_converge_on_one_host (tests.test_module_processes.ModuleProcessTests.test_concurrent_coordinators_converge_on_one_host) ... FAIL
+test_crash_error_and_force_restart (tests.test_module_processes.ModuleProcessTests.test_crash_error_and_force_restart) ... FAIL
+test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) ... 
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='bookinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='musicinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='movieinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='paperinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='organizeinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='gameinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='documentinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='stampinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='recipeinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='videoinator') ... FAIL
+  test_every_module_single_instance_focus_and_normal_close (tests.test_module_processes.ModuleProcessTests.test_every_module_single_instance_focus_and_normal_close) (module='pictureinator') ... FAIL

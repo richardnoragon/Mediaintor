@@ -1,0 +1,8 @@
+test_association_present_missing_and_failed (tests.test_default_app.DefaultAppTests.test_association_present_missing_and_failed) ... ok
+test_each_module_uses_current_file (tests.test_default_app.DefaultAppTests.test_each_module_uses_current_file) ... ok
+test_missing_default_placeholder (tests.test_default_app.DefaultAppTests.test_missing_default_placeholder) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.310s
+
+OK

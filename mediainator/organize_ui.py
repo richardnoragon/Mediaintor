@@ -1,6 +1,7 @@
 """Organization preview and recovery built on the shared collection/module UI."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from pathlib import Path
 from PyQt6.QtCore import QTimer
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLineEdit, QPushButton,
@@ -14,6 +15,13 @@ class OrganizePanel(CollectionPanel):
         super().__init__(*args,**kwargs)
         for key in ('add','edit','import','attach','remove','restore'):
             self.actions[key].setVisible(False)
+        from .organize_library import IntakeIndex
+        self.index=IntakeIndex(self.store.path) if self.store else None
+        self.reference_dialog=None;self.rules_dialog=None
+        self.reference_action=QAction('File references / collections…',self);self.reference_action.triggered.connect(self.open_references)
+        self.rules_action=QAction('Organization rules…',self);self.rules_action.triggered.connect(self.open_rules)
+        self.duplicate_action=QAction('Find exact duplicates…',self);self.duplicate_action.triggered.connect(self.find_duplicates)
+        for action in (self.reference_action,self.rules_action,self.duplicate_action):action.setEnabled(self.index is not None)
         self.setAcceptDrops(False)
         self.executor=ThreadPoolExecutor(max_workers=1)
         self.future=None;self.operation='';self.preview=[];self.dialog=None
@@ -21,6 +29,58 @@ class OrganizePanel(CollectionPanel):
         self.organize_action=QAction('Analyze / organize folders…',self);self.organize_action.triggered.connect(self.open_organizer)
         self.undo_action=QAction('Undo organization batch…',self);self.undo_action.triggered.connect(self.undo_batch)
         self.organize_action.setEnabled(self.store is not None);self.undo_action.setEnabled(self.store is not None)
+
+    def protected_roots(self):
+        hub=self.window();roots=[hub.app_data]
+        for attr in ('library','paper_library','collection_library'):
+            value=getattr(hub,attr,None)
+            if value:roots.append(Path(value))
+        for attr in ('movie_catalog','music_catalog'):
+            value=getattr(hub,attr,None)
+            if value:roots.append(Path(value).parent)
+        return [str(Path(root).resolve()) for root in roots]
+    def open_references(self):
+        if not self.index or self.busy():return
+        from .organize_library_ui import IntakeDialog
+        if not self.reference_dialog:self.reference_dialog=IntakeDialog(self)
+        self.reference_dialog.reload_groups();self.reference_dialog.show();self.reference_dialog.raise_()
+    def open_rules(self):
+        if not self.index or self.busy():return
+        from .organize_library_ui import RulesDialog
+        if not self.rules_dialog:self.rules_dialog=RulesDialog(self)
+        self.rules_dialog.show();self.rules_dialog.raise_()
+    def scan_references(self):
+        if self.busy() or not self.index:return
+        path=QFileDialog.getExistingDirectory(self,'Scan unmanaged staging folder (references only)')
+        if path:self.submit('scan',self.index.scan,path,self.protected_roots())
+    def find_duplicates(self):
+        if self.busy() or not self.index:return
+        self.submit('duplicates',self.index.duplicates,self.protected_roots())
+    def invalidate_if_open(self):
+        if self.dialog:self.invalidate()
+    def override_destination(self):
+        if self.busy() or not self.preview:return
+        row=self.preview_table.currentRow()
+        if row<0:return
+        folder,ok=QInputDialog.getText(self,'Override destination','Relative folder for this file and its companions')
+        if not ok:return
+        from .organize_library import apply_rules
+        try:
+            self.preview=apply_rules(self.preview,self.source.text(),self.destination.text(),overrides={self.preview[row]['source']:folder})
+            self.show_preview()
+        except ValueError as exc:QMessageBox.warning(self,'Invalid destination',str(exc))
+    def show_preview(self):
+        self.preview_table.setRowCount(len(self.preview))
+        for row,r in enumerate(self.preview):
+            for col,value in enumerate((r['source'],r['target'],r['problem'] or r.get('rule','Ready'))):self.preview_table.setItem(row,col,QTableWidgetItem(value))
+        self.preview_table.resizeColumnsToContents();self.execute_button.setEnabled(any(not r['problem'] for r in self.preview))
+    def sync_references(self):
+        journal=Organizer(self.store.path)
+        for batch in reversed(journal.batches()):
+            for source,target,sha,mode,state in journal.rows(batch):
+                if mode=='move':
+                    if state=='undone':self.index.relocate(target,source)
+                    elif state in ('copied','done') and not Path(source).exists() and Path(target).is_file():self.index.relocate(source,target)
 
     def busy(self):
         return getattr(self,'future',None) is not None or super().busy()
@@ -43,6 +103,7 @@ class OrganizePanel(CollectionPanel):
         report_button=QPushButton('View analysis report…');report_button.clicked.connect(self.analysis_report);row.addWidget(report_button)
         self.execute_button=QPushButton('Confirm and organize');self.execute_button.setEnabled(False);self.execute_button.clicked.connect(self.execute);row.addWidget(self.execute_button)
         self.source.textChanged.connect(self.invalidate);self.destination.textChanged.connect(self.invalidate)
+        override=QPushButton('Override selected destination…');override.clicked.connect(self.override_destination);layout.addWidget(override)
         self.dialog.show()
 
     def choose_folder(self,edit):
@@ -57,11 +118,13 @@ class OrganizePanel(CollectionPanel):
         if self.dialog:
             self.source.setEnabled(False);self.destination.setEnabled(False);self.analyze_button.setEnabled(False);self.execute_button.setEnabled(False)
         self.organize_action.setEnabled(False);self.undo_action.setEnabled(False)
+        for dialog in (self.rules_dialog,self.reference_dialog):
+            if dialog:dialog.setEnabled(False)
 
     def start_analysis(self):
         if self.busy():return
         self.preview=[]
-        self.submit('analyze',analyze,self.source.text(),self.destination.text(),self.state.get('organize_documents','By type'),self.state.get('organize_subtitles','Language suffixes'),self.state.get('organize_videos','Movies'),self.state.get('organize_music','Preserve folders'))
+        self.submit('analyze',analyze,self.source.text(),self.destination.text(),self.state.get('organize_documents','By type'),self.state.get('organize_subtitles','Language suffixes'),self.state.get('organize_videos','Movies'),self.state.get('organize_music','Preserve folders'),self.index.rules(),self.protected_roots())
 
     def analysis_report(self):
         from html import escape
@@ -75,11 +138,12 @@ class OrganizePanel(CollectionPanel):
         if self.busy() or not self.preview:return
         mode=self.file_options.mode()
         if QMessageBox.question(self,'Confirm organization',f'Organize {sum(not r["problem"] for r in self.preview)} files using {mode}? Review the preview before continuing.')!=QMessageBox.StandardButton.Yes:return
-        self.submit('execute',self.run_execute,list(self.preview),mode)
+        self.submit('execute',self.run_execute,list(self.preview),mode,self.protected_roots())
 
-    def run_execute(self,rows,mode):
+    def run_execute(self,rows,mode,protected=()):
         journal=Organizer(self.store.path)
-        batch=journal.execute(rows,mode)
+        try:batch=journal.execute(rows,mode,protected)
+        finally:self.sync_references()
         self.store.save(dict(title='Organization '+datetime.now().isoformat(timespec='seconds'),batch=batch,notes=f'{len(rows)} analyzed files; handling: {mode}',status='Completed'))
         return batch
 
@@ -88,10 +152,11 @@ class OrganizePanel(CollectionPanel):
         batches=Organizer(self.store.path).batches()
         batch,ok=QInputDialog.getItem(self,'Undo organization','Batch (newest first)',batches,0,False)
         if ok and batch and QMessageBox.question(self,'Confirm undo','Restore this batch? Changed files will stop undo for review.')==QMessageBox.StandardButton.Yes:
-            self.submit('undo',self.run_undo,batch)
+            self.submit('undo',self.run_undo,batch,self.protected_roots())
 
-    def run_undo(self,batch):
-        Organizer(self.store.path).undo(batch)
+    def run_undo(self,batch,protected=()):
+        try:Organizer(self.store.path).undo(batch,protected)
+        finally:self.sync_references()
         for item in self.store.load():
             if item.fields.get('batch')==batch:
                 self.store.save(dict(item.fields,status='Undone'),item.id,item.revision)
@@ -101,7 +166,15 @@ class OrganizePanel(CollectionPanel):
         future=self.future;self.future=None;self.worker_timer.stop()
         try:
             result=future.result()
-            if self.operation=='analyze':
+            if self.operation=='scan':
+                self.note.setText(f'{result} file references scanned; originals unchanged.')
+                if self.reference_dialog:self.reference_dialog.refresh()
+            elif self.operation=='duplicates':
+                from html import escape
+                from .report_ui import ReportViewer
+                self.duplicates_viewer=ReportViewer('<h1>Exact duplicate review</h1><p>SHA-256 and size matched. No files were removed. Results are a point-in-time check.</p>'+''.join('<h2>Group '+str(i+1)+'</h2><pre>'+escape('\n'.join(paths))+'</pre>' for i,paths in enumerate(result)),self);self.duplicates_viewer.show()
+                self.note.setText(f'{len(result)} exact-duplicate groups found. No deletion performed.')
+            elif self.operation=='analyze':
                 self.preview=result;self.preview_table.setRowCount(len(result))
                 for row,r in enumerate(result):
                     for col,value in enumerate((r['source'],r['target'],r['problem'] or 'Ready')):self.preview_table.setItem(row,col,QTableWidgetItem(value))
@@ -114,6 +187,9 @@ class OrganizePanel(CollectionPanel):
             self.preview=[];self.note.setText(str(exc))
             if self.dialog:self.preview_status.setText(str(exc)+' Review Undo organization batches if execution was interrupted.')
         self.organize_action.setEnabled(True);self.undo_action.setEnabled(True)
+        for dialog in (self.rules_dialog,self.reference_dialog):
+            if dialog:dialog.setEnabled(True)
+        if self.reference_dialog:self.reference_dialog.refresh()
         if self.dialog:
             self.source.setEnabled(True);self.destination.setEnabled(True);self.analyze_button.setEnabled(True);self.execute_button.setEnabled(any(not r['problem'] for r in self.preview))
 
@@ -125,4 +201,6 @@ class OrganizePanel(CollectionPanel):
     def unattended_close_blocked(self):return self.busy() or super().unattended_close_blocked()
 
     def shutdown(self):
+        for dialog in (self.reference_dialog,self.rules_dialog):
+            if dialog:dialog.close()
         self.worker_timer.stop();self.executor.shutdown(wait=False);super().shutdown()
