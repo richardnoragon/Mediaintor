@@ -1,0 +1,8 @@
+test_load_rejects_archive_outside_kit (tests.test_docker_testing.TestingLauncherTests.test_load_rejects_archive_outside_kit) ... ok
+test_load_rejects_corrupt_archive_before_docker_load (tests.test_docker_testing.TestingLauncherTests.test_load_rejects_corrupt_archive_before_docker_load) ... ok
+test_runtime_arguments_limit_host_access (tests.test_docker_testing.TestingLauncherTests.test_runtime_arguments_limit_host_access) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK

@@ -1,0 +1,9 @@
+test_reciprocal_navigation_starts_closed_modules_and_reuses_windows (tests.test_related_processes.RelatedProcessTests.test_reciprocal_navigation_starts_closed_modules_and_reuses_windows) ... This plugin does not support propagateSizeHints()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 4.628s
+
+OK

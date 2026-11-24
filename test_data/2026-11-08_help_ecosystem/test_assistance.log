@@ -1,0 +1,52 @@
+test_all_modules_have_guides_tasks_and_natural_task_search (tests.test_assistance.AssistanceContentTests.test_all_modules_have_guides_tasks_and_natural_task_search) ... ok
+test_practice_creates_separate_catalogs_and_synthetic_files (tests.test_assistance.AssistanceContentTests.test_practice_creates_separate_catalogs_and_synthetic_files) ... ok
+test_profile_and_module_state_are_independent_and_tips_rate_limited (tests.test_assistance.AssistanceContentTests.test_profile_and_module_state_are_independent_and_tips_rate_limited) ... ok
+test_empty_filters_catalog_errors_and_troubleshooting_do_not_write (tests.test_assistance.AssistanceUITests.test_empty_filters_catalog_errors_and_troubleshooting_do_not_write) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_guided_tasks_require_explicit_data_mode (tests.test_assistance.AssistanceUITests.test_guided_tasks_require_explicit_data_mode) ... This plugin does not support propagateSizeHints()
+ok
+test_identical_help_menu_and_bindings_in_every_module (tests.test_assistance.AssistanceUITests.test_identical_help_menu_and_bindings_in_every_module) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_interactive_tour_observes_typing_and_requires_result_verification (tests.test_assistance.AssistanceUITests.test_interactive_tour_observes_typing_and_requires_result_verification) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_onboarding_hub_then_module_once_with_skip_replay_and_profile_storage (tests.test_assistance.AssistanceUITests.test_onboarding_hub_then_module_once_with_skip_replay_and_profile_storage) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_packaged_help_assets_and_all_guides_are_installed (tests.test_assistance.AssistanceUITests.test_packaged_help_assets_and_all_guides_are_installed) ... ok
+test_palette_displays_disabled_actions_and_preserves_guards (tests.test_assistance.AssistanceUITests.test_palette_displays_disabled_actions_and_preserves_guards) ... This plugin does not support propagateSizeHints()
+ok
+test_problem_report_is_reviewed_before_any_external_draft (tests.test_assistance.AssistanceUITests.test_problem_report_is_reviewed_before_any_external_draft) ... This plugin does not support propagateSizeHints()
+ok
+test_search_history_returning_to_guides_and_context_f1 (tests.test_assistance.AssistanceUITests.test_search_history_returning_to_guides_and_context_f1) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_tooltips_and_corrupt_preferences_do_not_break_help (tests.test_assistance.AssistanceUITests.test_tooltips_and_corrupt_preferences_do_not_break_help) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 6.727s
+
+OK

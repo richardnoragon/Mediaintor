@@ -76,3 +76,9 @@ Implemented in the development source: shared **Related books/movies/music** dis
 ## Book/Movie/Music links — requested 2026-11-03
 
 Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+## ADR-008 — Shared offline assistance across the suite
+
+**Decision, 2026-11-08:** Include the Hub and every current module in one English, offline assistance ecosystem: per-profile first-use onboarding with Skip/Replay, explanatory and interactive tours, context help, actionable empty states, tooltips, searchable guides, guided tasks, troubleshooting, learning center, shortcut reference, release notes, problem reports, a command palette and occasional opt-out tips. Practice tasks use separate synthetic profiles and catalogs; real collections require an explicit choice. Existing edit/import/runtime guards remain authoritative. GitHub reports are prepared for user review and submission; nothing is sent automatically. AI assistance is deferred.
+
+Detailed requirements, owner answers, implementation choices and later amendments: [help ecosystem decisions](help_ecosystem_decisions.md).

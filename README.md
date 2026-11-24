@@ -115,3 +115,8 @@ Implemented in the development source: shared **Related books/movies/music** dis
 ## Book/Movie/Music links — requested 2026-11-03
 
 Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+
+### Help ecosystem (development source)
+
+The Hub and all current modules share English offline onboarding, tours, context help, searchable guides, guided tasks, isolated synthetic practice, troubleshooting, a learning center, shortcuts, release notes, problem reports, command search and optional weekly tips. Open the Help menu; F1 provides context, Ctrl+Shift+H searches help, and Ctrl+Shift+P finds commands. See [owner decisions](help_ecosystem_decisions.md) and [validation evidence](test_data/2026-11-08_help_ecosystem/README.md). The previous Docker/USB build predates this source implementation.

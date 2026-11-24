@@ -1,0 +1,11 @@
+test_closed_catalog_profile_and_stale_selection (tests.test_collectible_discovery.DiscoveryUITests.test_closed_catalog_profile_and_stale_selection) ... ok
+test_filters_facets_and_multi_item_navigation (tests.test_collectible_discovery.DiscoveryUITests.test_filters_facets_and_multi_item_navigation) ... ok
+test_multiple_items_in_one_module_and_unsaved_review (tests.test_collectible_discovery.DiscoveryUITests.test_multiple_items_in_one_module_and_unsaved_review) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_country_dates_status_and_overlap (tests.test_collectible_discovery.MatchingTests.test_country_dates_status_and_overlap) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.822s
+
+OK

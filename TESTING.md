@@ -226,3 +226,10 @@ Implemented in the development source: shared **Related books/movies/music** dis
 ## Book/Movie/Music links — requested 2026-11-03
 
 Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+
+## Help ecosystem validation (2026-11-08)
+
+`tests/test_assistance.py` covers all module registrations, deterministic offline search, profile/module preferences, onboarding Skip/Replay and first-use order, tips, practice isolation, context F1, interactive signal observation, explicit result verification, disabled palette commands, report review/external-draft confirmation, empty-state distinctions, troubleshooting and packaged help inventory. `tests/test_assistance_processes.py` validates a synthetic practice catalog opened by a real independent module host.
+
+The full isolated suite passed 655 tests in 75 modules; final focused reruns and visual captures are recorded in [evidence](test_data/2026-11-08_help_ecosystem/README.md). Most broad tests set `MEDIAINATOR_DISABLE_ONBOARDING=1` to keep unrelated tests deterministic; dedicated onboarding tests explicitly enable and verify first-use prompts. The environment variable does not disable manual help, tours or tasks.

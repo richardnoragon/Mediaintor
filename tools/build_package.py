@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def build(destination):
     version = tomllib.loads((ROOT/'pyproject.toml').read_text())['project']['version']
     files = {str(p.relative_to(ROOT)): p.read_bytes() for p in sorted((ROOT/'mediainator').glob('*.py'))}
-    for folder in ('citation_assets', 'writer_extension'):
+    for folder in ('citation_assets', 'writer_extension', 'help_assets'):
         for path in sorted((ROOT/'mediainator'/folder).rglob('*')):
             if path.is_file() and '__pycache__' not in path.parts:
                 files[str(path.relative_to(ROOT))] = path.read_bytes()
@@ -24,6 +24,7 @@ def build(destination):
     GUIDES = runpy.run_path(str(ROOT/'mediainator/guide_paths.py'))['GUIDES']
     for path in GUIDES.values():
         files[path] = (ROOT/path).read_bytes()
+    files['mediainator/help_assets/release-notes.md'] = (ROOT/'CHANGELOG.md').read_bytes()
     files['README.md'] = b'Media-inator personal preview. Read INSTALL.md and USER_GUIDE.md.\n'
     hashes = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())}
     build_id = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()[:16]

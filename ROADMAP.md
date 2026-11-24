@@ -207,3 +207,8 @@ Implemented in the development source: shared **Related books/movies/music** dis
 ## Collectible discovery — future status support
 
 - **COLLECTIBLE-DISCOVERY-01-D1:** Extend the shared Coin-inator / Currency-inator / Stamp-inator country and time discovery browser to wishlist (currently Wanted / Wishlist) and other collection statuses. The first version deliberately includes only records whose status is Owned, outside Trash. Future work should provide explicit status selection and apply it consistently to availability counts, greyed-out options and destination views. Requested 2026-11-03; no release date committed.
+
+
+## Assistance ecosystem follow-up
+
+The full non-AI assistance scope is implemented in development source (2026-11-08); see [owner decisions](help_ecosystem_decisions.md). **HELP-D1 — AI-assisted help/search** is deferred; essential help remains offline. Owner desktop acceptance and any Docker/USB redistribution of this new help implementation are separate delivery steps, with no release date committed.

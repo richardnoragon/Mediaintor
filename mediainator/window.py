@@ -742,6 +742,9 @@ class Hub(QMainWindow):
             if host_module not in REPORT_MENU_MODULES:
                 self.menuBar().addAction('Settings…').triggered.connect(self.show_appearance)
 
+        from .assistance_ui import install as install_assistance
+        install_assistance(self, help_menu)
+
     def show_appearance(self):
         from .hub_settings import HubSettingsDialog
         if self.appearance_dialog is None:
@@ -767,6 +770,10 @@ class Hub(QMainWindow):
             QMessageBox.warning(self, 'Workspace unavailable', str(exc))
 
     def show_help(self,topic='User guide'):
+        if hasattr(self, 'assistance'):
+            dialog = self.assistance.open_help('guide:' + self.assistance.module if topic == 'User guide' else topic)
+            dialog.topics.setCurrentText(topic)
+            return
         from .help_ui import HelpDialog
         if self.help_dialog is None:self.help_dialog=HelpDialog(self,topic,module=self.host_module or 'hub')
         else:self.help_dialog.topics.setCurrentText(topic)
@@ -1469,4 +1476,5 @@ class Hub(QMainWindow):
         if self.help_dialog:self.help_dialog.close()
         if self.diagnostics_dialog:self.diagnostics_dialog.close()
         # Preserve the module selection from before suite shutdown.
+        if hasattr(self, 'assistance'): self.assistance.shutdown()
         event.accept()

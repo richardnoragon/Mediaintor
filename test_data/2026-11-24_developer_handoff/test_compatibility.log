@@ -1,0 +1,15 @@
+test_boundaries_block_before_library_or_process (tests.test_compatibility.CompatibilityTests.test_boundaries_block_before_library_or_process) ... ok
+test_changed_during_probe_blocks (tests.test_compatibility.CompatibilityTests.test_changed_during_probe_blocks) ... ok
+test_helper_guard_before_database_import (tests.test_compatibility.CompatibilityTests.test_helper_guard_before_database_import) ... ok
+test_missing_failed_and_runtime_block (tests.test_compatibility.CompatibilityTests.test_missing_failed_and_runtime_block) ... ok
+test_old_new_and_mixed_versions_block (tests.test_compatibility.CompatibilityTests.test_old_new_and_mixed_versions_block) ... ok
+test_verified_cache_rechecks_identity (tests.test_compatibility.CompatibilityTests.test_verified_cache_rechecks_identity) ... ok
+test_version_parser_rejects_noise_and_timeout (tests.test_compatibility.CompatibilityTests.test_version_parser_rejects_noise_and_timeout) ... ok
+test_first_run_block_and_recheck_do_not_resume_work (tests.test_compatibility.GuidanceTests.test_first_run_block_and_recheck_do_not_resume_work) ... This plugin does not support propagateSizeHints()
+ok
+test_loader_blocks_without_starting_process (tests.test_compatibility.GuidanceTests.test_loader_blocks_without_starting_process) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.127s
+
+OK

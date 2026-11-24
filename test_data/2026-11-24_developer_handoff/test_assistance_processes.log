@@ -1,0 +1,10 @@
+test_practice_catalog_opens_in_separate_module_host (tests.test_assistance_processes.AssistanceProcessTests.test_practice_catalog_opens_in_separate_module_host) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+QObject::disconnect: wildcard call disconnects from destroyed signal of QNativeSocketEngine::unnamed
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.636s
+
+OK

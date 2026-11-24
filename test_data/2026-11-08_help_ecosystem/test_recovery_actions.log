@@ -1,0 +1,43 @@
+test_cancel_discard_and_delete_preserve_everything (tests.test_recovery_actions.RecoveryActionTests.test_cancel_discard_and_delete_preserve_everything) ... This plugin does not support propagateSizeHints()
+ok
+test_cancelled_module_review_does_not_reuse_an_old_dialog (tests.test_recovery_actions.RecoveryActionTests.test_cancelled_module_review_does_not_reuse_an_old_dialog) ... This plugin does not support propagateSizeHints()
+ok
+test_changed_cleanup_target_retained (tests.test_recovery_actions.RecoveryActionTests.test_changed_cleanup_target_retained) ... ok
+test_cleanup_intent_remains_in_attention_counts (tests.test_recovery_actions.RecoveryActionTests.test_cleanup_intent_remains_in_attention_counts) ... ok
+test_delete_blocked_until_separate_review_and_discard (tests.test_recovery_actions.RecoveryActionTests.test_delete_blocked_until_separate_review_and_discard) ... ok
+test_delete_preserves_independent_review_status_and_no_resurrection (tests.test_recovery_actions.RecoveryActionTests.test_delete_preserves_independent_review_status_and_no_resurrection) ... ok
+test_discard_is_not_reported_as_success_for_partly_completed_batch (tests.test_recovery_actions.RecoveryActionTests.test_discard_is_not_reported_as_success_for_partly_completed_batch) ... ok
+test_discard_requires_review_and_exact_revision (tests.test_recovery_actions.RecoveryActionTests.test_discard_requires_review_and_exact_revision) ... ok
+test_discard_retains_previously_committed_imports_and_failures (tests.test_recovery_actions.RecoveryActionTests.test_discard_retains_previously_committed_imports_and_failures) ... ok
+test_dismiss_survives_restart_and_retains_payload_and_retry (tests.test_recovery_actions.RecoveryActionTests.test_dismiss_survives_restart_and_retains_payload_and_retry) ... ok
+test_explicit_save_resolves_recovery_only_after_verified_result (tests.test_recovery_actions.RecoveryActionTests.test_explicit_save_resolves_recovery_only_after_verified_result) ... ok
+test_failed_registration_does_not_claim_recovery_resolved (tests.test_recovery_actions.RecoveryActionTests.test_failed_registration_does_not_claim_recovery_resolved) ... ok
+test_hub_review_and_cancel_do_not_execute_settings_retry (tests.test_recovery_actions.RecoveryActionTests.test_hub_review_and_cancel_do_not_execute_settings_retry) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_interrupted_delete_keeps_intent_and_resumes_after_restart (tests.test_recovery_actions.RecoveryActionTests.test_interrupted_delete_keeps_intent_and_resumes_after_restart) ... ok
+test_local_discard_and_background_refresh_keep_filtered_editor_open (tests.test_recovery_actions.RecoveryActionTests.test_local_discard_and_background_refresh_keep_filtered_editor_open) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_local_editor_discard_keeps_durable_recovery (tests.test_recovery_actions.RecoveryActionTests.test_local_editor_discard_keeps_durable_recovery) ... ok
+test_migration_failure_blocks_intent_and_file_deletion (tests.test_recovery_actions.RecoveryActionTests.test_migration_failure_blocks_intent_and_file_deletion) ... ok
+test_noop_recovery_rereads_and_refuses_changed_values (tests.test_recovery_actions.RecoveryActionTests.test_noop_recovery_rereads_and_refuses_changed_values) ... ok
+test_partial_save_persists_only_remaining_intent (tests.test_recovery_actions.RecoveryActionTests.test_partial_save_persists_only_remaining_intent) ... ok
+test_reader_retry_cancel_never_launches (tests.test_recovery_actions.RecoveryActionTests.test_reader_retry_cancel_never_launches) ... This plugin does not support propagateSizeHints()
+ok
+test_recovery_cleanup_can_resume_after_all_payloads_unlinked (tests.test_recovery_actions.RecoveryActionTests.test_recovery_cleanup_can_resume_after_all_payloads_unlinked) ... ok
+test_recovery_cleanup_tracks_generations_in_alternate_locations (tests.test_recovery_actions.RecoveryActionTests.test_recovery_cleanup_tracks_generations_in_alternate_locations) ... ok
+test_resolution_rejects_newer_revision (tests.test_recovery_actions.RecoveryActionTests.test_resolution_rejects_newer_revision) ... ok
+test_revert_descendant_retained_when_original_history_deleted (tests.test_recovery_actions.RecoveryActionTests.test_revert_descendant_retained_when_original_history_deleted) ... ok
+test_shared_import_route_opens_requested_batch_without_execution (tests.test_recovery_actions.RecoveryActionTests.test_shared_import_route_opens_requested_batch_without_execution) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_uncertain_work_cannot_be_acknowledged_or_discarded (tests.test_recovery_actions.RecoveryActionTests.test_uncertain_work_cannot_be_acknowledged_or_discarded) ... ok
+test_wrong_journal_pointer_cannot_delete_other_files (tests.test_recovery_actions.RecoveryActionTests.test_wrong_journal_pointer_cannot_delete_other_files) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.848s
+
+OK

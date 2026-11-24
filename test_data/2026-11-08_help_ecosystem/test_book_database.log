@@ -1,0 +1,9 @@
+test_bad_progress_is_not_marked_migrated (tests.test_book_database.BookDatabaseTests.test_bad_progress_is_not_marked_migrated) ... ok
+test_progress_migration_and_updates_preserve_source (tests.test_book_database.BookDatabaseTests.test_progress_migration_and_updates_preserve_source) ... ok
+test_ratings_migrate_once_preserving_json_and_profile_identity (tests.test_book_database.BookDatabaseTests.test_ratings_migrate_once_preserving_json_and_profile_identity) ... ok
+test_unknown_schema_preserved (tests.test_book_database.BookDatabaseTests.test_unknown_schema_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.017s
+
+OK

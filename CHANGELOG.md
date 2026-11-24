@@ -467,3 +467,8 @@ Implemented in the development source: shared **Related books/movies/music** dis
 ### Collectible discovery (development source, 2026-11-03)
 
 Coin-inator, Currency-inator and Stamp-inator share an owned-items discovery dialog with optional country and exact-year or inclusive time-frame filters, alias matching, dynamically disabled empty facets, multiple category/item selection and a confirmation before opening filtered destination modules. Closed-module navigation uses the current profile and configured catalogs; destination records are rechecked and unsaved edits are reviewed. Clear filters restores a full collection view. Wishlist and other statuses are tracked in the roadmap.
+
+
+### Shared assistance ecosystem (development source, 2026-11-08)
+
+The Hub and every module now share offline English onboarding with Skip/Replay, explanatory and interactive control tours, contextual F1 help, tooltips, actionable empty states, help search across guides, guided tasks with explicit data-mode choice, isolated synthetic practice, symptom-based troubleshooting, a learning center, shortcut reference, release notes, live command search and opt-out weekly tips. Reports can be edited, copied/saved or opened as a GitHub draft for manual submission. Existing runtime checks and operation confirmations remain authoritative; AI help is deferred. See `help_ecosystem_decisions.md` for the owner-approved scope and design decisions. This source implementation does not update the prior Docker/USB distribution.

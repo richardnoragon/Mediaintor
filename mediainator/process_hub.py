@@ -88,6 +88,8 @@ class ProcessHub(QMainWindow):
         self.sync_timer = QTimer(self); self.sync_timer.setInterval(1000)
         self.sync_timer.timeout.connect(self.sync_settings); self.sync_timer.start()
         QTimer.singleShot(0, self.workspaces.startup)
+        from .assistance_ui import install as install_assistance
+        install_assistance(self, help_menu)
 
     def set_status(self, module_id, status, detail=''):
         self.module_launchers.status_labels[module_id].setText(status)
@@ -226,6 +228,8 @@ class ProcessHub(QMainWindow):
         self.processes.command(module_id, 'activity')
 
     def show_help(self):
+        if hasattr(self, 'assistance'):
+            self.assistance.open_help('guide:hub'); return
         from .help_ui import HelpDialog
         if getattr(self, 'help_dialog', None) is None:
             self.help_dialog = HelpDialog(self, 'User guide')
@@ -268,6 +272,7 @@ class ProcessHub(QMainWindow):
         if not self.persist(): self.cancel_sample_reset(); event.ignore(); return
         if self.shutdown_selection is None and not self.workspaces.flush(): self.cancel_sample_reset(); event.ignore(); return
         self.closing = True
+        if hasattr(self, 'assistance'): self.assistance.shutdown()
         self.sync_timer.stop(); self.workspaces.timer.stop(); self.processes.timer.stop()
         for child in (self.appearance_dialog, self.workspace_dialog, getattr(self, 'help_dialog', None)):
             if child: child.close()

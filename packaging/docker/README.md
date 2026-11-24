@@ -64,3 +64,19 @@ This creates `dist/kubuntu-testing-kit.tar`, containing the image archive, check
 The image includes Ubuntu 26.04's verified application runtime, Calibre, LibreOffice/UNO, citation dependencies, PDF/OCR/media utilities, a lightweight desktop and noVNC. It automatically prepares synthetic Paperinator references and installs the Writer extension into its separate persistent profile. Application source is immutable inside the image. Only the chosen testing home and shared-files folders are writable host mounts. See `TESTER_README.md` for the user workflow, data locations and current limits. The original native Wayland deployment remains available independently.
 
 `--skip-build` exports the existing `--image` after validation. The kit pins the exact image ID and checks the archive before loading it. Rebuild and revalidate after source/dependency changes; runtime compatibility guards remain enabled.
+
+## Developer handoff
+
+The builder now also includes `mediainator-source.tar.gz` and `DEVELOPER.md`.
+The source snapshot includes tracked files and non-ignored new files, including
+tests and documentation; Git history, local profiles, and build outputs are
+excluded. `release.json` records the source base commit, uncommitted-state flag,
+source checksum, and build date. Default image tags use the current Berlin date.
+For an explicitly named handoff:
+
+```sh
+python3 packaging/docker/build_testing_kit.py --output dist/mediainator-developer-kit-20261124 --image mediainator:developer-20261124
+```
+
+Give the developer the resulting complete `.tar` file. Image archives remain
+local build artifacts and are not committed to GitHub.

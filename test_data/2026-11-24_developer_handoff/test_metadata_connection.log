@@ -1,0 +1,13 @@
+test_close_cancels_delivery_without_blocking (tests.test_metadata_connection.ConnectionTests.test_close_cancels_delivery_without_blocking) ... This plugin does not support propagateSizeHints()
+ok
+test_credentials_checked_without_request (tests.test_metadata_connection.ConnectionTests.test_credentials_checked_without_request) ... ok
+test_http_failure_and_invalid_api_response (tests.test_metadata_connection.ConnectionTests.test_http_failure_and_invalid_api_response) ... ok
+test_manual_url_never_sends_credentials (tests.test_metadata_connection.ConnectionTests.test_manual_url_never_sends_credentials) ... ok
+test_provider_credentials_and_secret_errors (tests.test_metadata_connection.ConnectionTests.test_provider_credentials_and_secret_errors) ... ok
+test_settings_buttons_all_modules_and_async_no_saved_permission (tests.test_metadata_connection.ConnectionTests.test_settings_buttons_all_modules_and_async_no_saved_permission) ... ok
+test_structured_page_test (tests.test_metadata_connection.ConnectionTests.test_structured_page_test) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.082s
+
+OK

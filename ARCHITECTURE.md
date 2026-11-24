@@ -142,3 +142,12 @@ Implemented in the development source: shared **Related books/movies/music** dis
 ## Book/Movie/Music links — requested 2026-11-03
 
 Implemented in the development source: shared **Related books/movies/music** discovery and reciprocal, typed links between books/series, movies and music albums/tracks. Suggestions and manual links require confirmation before saving. Results support Display / Read / Play, format/copy choice, direct Book/Music relationships without films, incomplete albums and retained unavailable links. Matching and local database search run on demand; closed destination modules open through the Hub. Only accessible digital media qualify for new matches; physical-only support remains future consideration in the roadmap. No installed-package promotion is implied. See [workflow](USER_GUIDE.md#related-books-movies-and-music), [technical design](technical_design_media_links.md) and [validation](test_data/2026-11-03_media_links/README.md).
+
+
+## Shared assistance ecosystem
+
+`assistance_core.py` binds stable assistance IDs to real module controls and stores assistance preferences per profile/module outside catalogs. `assistance_content.py` reads installed English articles and existing module guides and provides deterministic local search. `assistance_ui.py` installs the same core Help entries in the process Hub and module windows: onboarding, tours, contextual help, task choice, troubleshooting, reports and the live command palette. Interactive guidance observes control signals, while explanatory mode remains keyboard navigable; a final task check requires explicit result verification.
+
+`assistance_practice.py` prepares a fresh synthetic profile, sample files and separate catalog paths, then launches an independent Hub. It strips the Sample Lab registration environment, isolates XDG and Calibre settings and retains normal compatibility checks. Practice processes are detached from their originating Hub, so closing real-data guidance cannot terminate a practice session with unsaved edits. Practice folders are retained until the user explicitly removes them after closing all practice windows.
+
+Installed bundles include `help_assets`, guides and the assistance Python modules. No AI service is used. Problem reports collect no catalog or log data automatically and only open an external GitHub draft after explicit user action. See [decisions](help_ecosystem_decisions.md) for confirmed requirements, rationale and deferrals.

@@ -16,4 +16,4 @@ mediainator = "mediainator.__main__:main"
 include = ["mediainator*"]
 
 [tool.setuptools.package-data]
-mediainator = ["citation_assets/*", "writer_extension/*", "writer_extension/META-INF/*", "writer_extension/Scripts/python/*"]
+mediainator = ["help_assets/*", "citation_assets/*", "writer_extension/*", "writer_extension/META-INF/*", "writer_extension/Scripts/python/*"]

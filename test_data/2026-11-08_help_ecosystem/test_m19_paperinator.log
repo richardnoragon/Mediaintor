@@ -1,0 +1,67 @@
+test_hub_close_reviews_unsaved_drafts (tests.test_m19_paperinator.HubIntegrationTests.test_hub_close_reviews_unsaved_drafts) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_library_failure_is_recorded_and_retry_reloads (tests.test_m19_paperinator.HubIntegrationTests.test_library_failure_is_recorded_and_retry_reloads) ... This plugin does not support propagateSizeHints()
+ok
+test_other_profile_gets_its_own_library (tests.test_m19_paperinator.HubIntegrationTests.test_other_profile_gets_its_own_library) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_registry_launch_focus_close_and_profile_library (tests.test_m19_paperinator.HubIntegrationTests.test_registry_launch_focus_close_and_profile_library) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_restart_reopen_and_workspace_snapshot (tests.test_m19_paperinator.HubIntegrationTests.test_restart_reopen_and_workspace_snapshot) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_sample_hub_creates_nothing (tests.test_m19_paperinator.HubIntegrationTests.test_sample_hub_creates_nothing) ... This plugin does not support propagateSizeHints()
+ok
+test_settings_validation (tests.test_m19_paperinator.HubIntegrationTests.test_settings_validation) ... ok
+test_add_edit_validation_and_conflict (tests.test_m19_paperinator.PaperTabTests.test_add_edit_validation_and_conflict) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_connections_dialog (tests.test_m19_paperinator.PaperTabTests.test_connections_dialog) ... This plugin does not support propagateSizeHints()
+ok
+test_empty_library_starts_on_home_and_creates_profile_library (tests.test_m19_paperinator.PaperTabTests.test_empty_library_starts_on_home_and_creates_profile_library) ... This plugin does not support propagateSizeHints()
+ok
+test_import_preview_requires_choice_and_groups_versions (tests.test_m19_paperinator.PaperTabTests.test_import_preview_requires_choice_and_groups_versions) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+test_metadata_review_applies_checked_fields_only (tests.test_m19_paperinator.PaperTabTests.test_metadata_review_applies_checked_fields_only) ... This plugin does not support propagateSizeHints()
+ok
+test_notes_links_navigation_and_markdown_export (tests.test_m19_paperinator.PaperTabTests.test_notes_links_navigation_and_markdown_export) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_projects_organize_and_membership (tests.test_m19_paperinator.PaperTabTests.test_projects_organize_and_membership) ... This plugin does not support propagateSizeHints()
+ok
+test_quick_states_apply_to_selection_and_stay_independent (tests.test_m19_paperinator.PaperTabTests.test_quick_states_apply_to_selection_and_stay_independent) ... This plugin does not support propagateSizeHints()
+ok
+test_sample_mode_is_read_only (tests.test_m19_paperinator.PaperTabTests.test_sample_mode_is_read_only) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_search_filters_saved_searches_and_document_text (tests.test_m19_paperinator.PaperTabTests.test_search_filters_saved_searches_and_document_text) ... This plugin does not support propagateSizeHints()
+ok
+test_startup_view_preferences (tests.test_m19_paperinator.PaperTabTests.test_startup_view_preferences) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+ok
+test_trash_restore_and_permanent_deletion (tests.test_m19_paperinator.PaperTabTests.test_trash_restore_and_permanent_deletion) ... This plugin does not support propagateSizeHints()
+ok
+test_versions_files_open_and_locate (tests.test_m19_paperinator.PaperTabTests.test_versions_files_open_and_locate) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 8.593s
+
+OK

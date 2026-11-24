@@ -1,0 +1,16 @@
+test_save_and_cancel_do_not_change_settings (tests.test_workspaces.DialogTests.test_save_and_cancel_do_not_change_settings) ... This plugin does not support propagateSizeHints()
+This plugin does not support propagateSizeHints()
+This plugin does not support raise()
+This plugin does not support propagateSizeHints()
+ok
+test_capacity_replacement_and_startup (tests.test_workspaces.StoreTests.test_capacity_replacement_and_startup) ... ok
+test_corruption_owner_and_revision (tests.test_workspaces.StoreTests.test_corruption_owner_and_revision) ... ok
+test_failed_commit_preserves_original (tests.test_workspaces.StoreTests.test_failed_commit_preserves_original) ... ok
+test_names_shapes_and_size (tests.test_workspaces.StoreTests.test_names_shapes_and_size) ... ok
+test_partial_write_and_failed_commit_preserve_original (tests.test_workspaces.StoreTests.test_partial_write_and_failed_commit_preserve_original) ... ok
+test_rename_overwrite_delete_and_last_session (tests.test_workspaces.StoreTests.test_rename_overwrite_delete_and_last_session) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.104s
+
+OK
